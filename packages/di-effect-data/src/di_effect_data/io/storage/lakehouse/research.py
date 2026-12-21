@@ -1,7 +1,7 @@
 """Lakehouse research writer.
 
 Responsibility: Replace the named trading-day partitions of a research-derived DuckLake table,
-creating the table in its namespace schema when absent.
+setting the write discipline and creating the table in its namespace schema when absent.
 Usage: Call ``replace_research_partitions`` with a DuckDB connection that already has the lake
 catalog attached, inside the transaction that named the days; the caller owns the transaction.
 Boundary: No transaction; no factor derivation (that is the research job's); no export or raw write.
@@ -20,6 +20,7 @@ from di_effect_data.io.storage.lakehouse._duckdb import ensure_table
 from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
 from di_effect_data.io.storage.lakehouse.dataset import plain_identifier
 from di_effect_data.io.storage.lakehouse.dataset import require_namespace
+from di_effect_data.io.storage.lakehouse.export import apply_write_discipline
 
 # ============================================================================
 # Public API
@@ -36,9 +37,10 @@ def replace_research_partitions(
 ) -> int:
     """Make the named days of a research table hold exactly ``data``, creating it when absent.
 
-    The table is created in its namespace schema, partitioned by the declaration's trading-day
-    column, the first time it is written. Replacing deletes the named days and appends ``data``,
-    so call it inside the one transaction that owns the read and the write.
+    Once ``data`` is accepted, the write discipline is applied and the table is created in its
+    namespace schema, partitioned by the declaration's trading-day column, the first time it is
+    written. Replacing deletes the named days and appends ``data``, so call it inside the one
+    transaction that owns the read and the write.
 
     Args:
         connection: An open DuckDB connection with the lake catalog attached, inside a transaction.
@@ -61,7 +63,6 @@ def replace_research_partitions(
         raise ValueError("days must name at least one partition")
     if any(isinstance(day, datetime) or not isinstance(day, date) for day in chosen):
         raise ValueError("days must hold dates")
-    ensure_table(connection, dataset, alias=alias)
     return replace_ducklake_partitions(
         connection,
         dataset.qualified,
@@ -69,4 +70,11 @@ def replace_research_partitions(
         column=dataset.partition_column,
         values=chosen,
         alias=alias,
+        prepare=lambda: _prepare(connection, dataset, alias=alias),
     )
+
+
+def _prepare(connection: object, dataset: LakeDataset, *, alias: str) -> None:
+    """Apply the write discipline and create the table, once the rows are accepted."""
+    apply_write_discipline(connection, alias=alias)
+    ensure_table(connection, dataset, alias=alias)

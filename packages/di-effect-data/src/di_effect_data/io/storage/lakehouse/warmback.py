@@ -189,7 +189,7 @@ def _verify(
     readback: object,
 ) -> None:
     """Require the holder's read-back rows to be the day's rows the manifest stamps."""
-    label = f"{dataset.name} {day.isoformat()}"
+    label = f"{dataset.qualified} {day.isoformat()}"
     with registered(connection, readback, prefix="_lakehouse_readback") as name:
         outside = count(
             connection,

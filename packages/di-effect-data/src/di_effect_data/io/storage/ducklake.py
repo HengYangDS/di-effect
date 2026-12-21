@@ -188,6 +188,7 @@ def replace_ducklake_partitions(
     column: str,
     values: Sequence[object],
     alias: str = "lake",
+    prepare: Callable[[], None] | None = None,
 ) -> int:
     """Make the named partitions of a dataset hold exactly the given rows.
 
@@ -206,6 +207,8 @@ def replace_ducklake_partitions(
         values: The partitions to replace. A value without rows in ``data`` leaves its partition
             empty.
         alias: The name the catalog is attached under.
+        prepare: Called once the rows are accepted and before any write, to create the dataset
+            when absent.
 
     Returns:
         The number of rows appended.
@@ -235,6 +238,8 @@ def replace_ducklake_partitions(
             raise ValueError(
                 f"data holds {stray} rows whose {column} is not among the named values"
             )
+        if prepare is not None:
+            prepare()
         _execute(
             connection,
             f"DELETE FROM {alias}.{dataset} WHERE {column} IN ({placeholders})",  # noqa: S608

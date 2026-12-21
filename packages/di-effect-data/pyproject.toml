@@ -47,11 +47,10 @@ api = [
   "di-effect-adapters[httpx]",
 ]
 
-# The archive lake writes its files with pyarrow, verifies them with DuckDB, and holds a dataset
-# for one writer through di-effect-stdlib's file lock, which owns that requirement.
+# The archive lake declares its files' schema with pyarrow and reads and reconciles them with
+# DuckDB, which owns that requirement.
 archive = [
   "di-effect-data[duckdb,pyarrow]",
-  "di-effect-stdlib[filelock]",
 ]
 
 croniter = [

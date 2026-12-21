@@ -10,6 +10,7 @@ import pytest
 from attrs import evolve
 
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
+from di_effect_data.io.storage.lakehouse.export import DEFAULT_EXPIRY
 from di_effect_data.io.storage.lakehouse.research import replace_research_partitions
 from tests._lakehouse import BARS
 from tests._lakehouse import FIRST
@@ -100,6 +101,46 @@ def test_rows_outside_the_named_days_are_refused() -> None:
 
     assert _count(connection, FIRST) == 5
     assert _count(connection, SECOND) == 0
+
+
+def test_refused_rows_create_no_table_and_set_no_option() -> None:
+    connection = LakeConnection()
+
+    with pytest.raises(ValueError, match="1 rows whose dt is not among the named values"):
+        replace_research_partitions(
+            connection, RESEARCH, lake_rows(hard_rows(SECOND)[:1]), days=[FIRST]
+        )
+
+    assert connection.options == []
+    assert not any(statement.startswith("CREATE") for statement in connection.statements)
+    assert (
+        connection.raw.execute(
+            "SELECT count(*) FROM duckdb_tables() WHERE database_name = ? AND table_name = ?",
+            [connection.alias, RESEARCH.name],
+        ).fetchone()[0]
+        == 0
+    )
+
+
+def test_the_research_writer_sets_the_write_discipline() -> None:
+    connection = LakeConnection()
+
+    replace_research_partitions(connection, RESEARCH, lake_rows(hard_rows(FIRST)), days=[FIRST])
+
+    assert connection.options == [
+        ("data_inlining_row_limit", "0"),
+        ("expire_older_than", f"'{DEFAULT_EXPIRY}'"),
+    ]
+    statements = connection.statements
+    options = statements.index(
+        "SELECT option_name, value FROM lake.options() WHERE scope = 'GLOBAL'"
+    )
+    calls = [
+        index for index, statement in enumerate(statements) if statement.startswith("CALL lake.")
+    ]
+    schema = statements.index("CREATE SCHEMA IF NOT EXISTS lake.research")
+    assert calls == [options + 1, options + 2]
+    assert calls[-1] < schema
 
 
 def test_no_day_or_a_non_date_day_is_refused() -> None:

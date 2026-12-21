@@ -119,11 +119,12 @@ the backtrace pin.
 
 #### Scenario: A writer sets inlining off and a long expiry
 
-- **WHEN** the exporter or the raw landing writes a day
+- **WHEN** the exporter, the raw landing or the research replacement writes a day
 - **THEN** the catalog's inlining row limit is zero and its expiry is the long global interval
 - Acceptance:
   tests/unit/di_effect_data/io/storage/lakehouse/test_export.py::test_the_export_sets_the_catalog_options_and_partitions_the_table_once,
-  tests/unit/di_effect_data/io/storage/lakehouse/test_landing.py::test_the_landing_sets_the_write_discipline
+  tests/unit/di_effect_data/io/storage/lakehouse/test_landing.py::test_the_landing_sets_the_write_discipline,
+  tests/unit/di_effect_data/io/storage/lakehouse/test_research.py::test_the_research_writer_sets_the_write_discipline
 
 #### Scenario: A revision appends a manifest row
 

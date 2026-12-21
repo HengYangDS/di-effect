@@ -336,7 +336,7 @@ def test_the_ledger_is_created_once_and_the_mark_read() -> None:
     assert client.calls[1][1] == {
         **PARAMS,
         "ledger": "lake_warmback_marks",
-        "dataset": "bars",
+        "dataset": "curated.bars",
         "day": "2026-01-02",
     }
     assert sum(script == LEDGER_DDL for script in client.scripts()) == 1
@@ -463,7 +463,7 @@ def test_record_appends_the_next_ledger_revision() -> None:
     assert params == {
         **PARAMS,
         "ledger": "lake_warmback_marks",
-        "dataset": "bars",
+        "dataset": "curated.bars",
         "day": "2026-01-02",
         "high_water_mark": "1767346261000",
         "fingerprint": "abc123",

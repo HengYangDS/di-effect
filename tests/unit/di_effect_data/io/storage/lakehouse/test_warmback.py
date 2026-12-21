@@ -201,7 +201,7 @@ def test_a_read_back_row_outside_the_day_is_refused() -> None:
     target = MemoryTarget()
     target.corrupt = "other_day"
 
-    with pytest.raises(LakeError, match="bars 2026-01-02: the holder reads back 1 rows outside"):
+    with pytest.raises(LakeError, match="curated.bars 2026-01-02: the holder reads back 1 rows"):
         warm_back(connection, BARS, target, through=FIRST)
 
     assert target.marks == {}

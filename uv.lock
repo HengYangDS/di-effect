@@ -1636,7 +1636,6 @@ all = [
     { name = "dbt-core" },
     { name = "deltalake" },
     { name = "di-effect-adapters", extra = ["httpx", "kafka", "sftp"] },
-    { name = "di-effect-stdlib", extra = ["filelock"] },
     { name = "duckdb" },
     { name = "great-expectations" },
     { name = "numpy" },
@@ -1649,7 +1648,6 @@ api = [
     { name = "di-effect-adapters", extra = ["httpx"] },
 ]
 archive = [
-    { name = "di-effect-stdlib", extra = ["filelock"] },
     { name = "duckdb" },
     { name = "pyarrow" },
 ]
@@ -1713,8 +1711,6 @@ requires-dist = [
     { name = "di-effect-adapters", extras = ["sftp"], marker = "extra == 'sftp'", editable = "packages/di-effect-adapters" },
     { name = "di-effect-core", editable = "packages/di-effect-core" },
     { name = "di-effect-stdlib", editable = "packages/di-effect-stdlib" },
-    { name = "di-effect-stdlib", extras = ["filelock"], marker = "extra == 'all'", editable = "packages/di-effect-stdlib" },
-    { name = "di-effect-stdlib", extras = ["filelock"], marker = "extra == 'archive'", editable = "packages/di-effect-stdlib" },
     { name = "duckdb", marker = "extra == 'all'", specifier = ">=2.0.1" },
     { name = "duckdb", marker = "extra == 'archive'", specifier = ">=2.0.1" },
     { name = "duckdb", marker = "extra == 'duckdb'", specifier = ">=2.0.1" },

@@ -61,14 +61,14 @@ job append into the exported table.
 ### 3. Raw ODS landing replaces the day's partition and appends a manifest revision
 
 `land_raw_ods(connection, dataset, data, *, day, fingerprint, alias="lake", expiry=DEFAULT_EXPIRY)`
-returns `RawLanding(written, revision, rows)`. Outside the transaction it applies the write
-discipline (inlining off, long expiry). In one `run_ducklake_transaction` it creates
+returns `RawLanding(written, revision, rows)`. In one `run_ducklake_transaction` it creates
 `{alias}.lake_raw_manifest` and the raw table in its namespace when absent, registers the rows
 converted to lake types, refuses rows outside `day` and an empty day, reads the latest manifest
 revision of the day and returns `RawLanding(False, latest.revision, 0)` without writing when its
-fingerprint equals the landing's. Otherwise it deletes the day's rows, inserts the new rows,
-verifies that the day's lake stamp equals the source rows' stamp, and appends the next manifest
-revision carrying the row count and the fingerprint. Two concurrent landings of one new
+fingerprint equals the landing's. Otherwise it applies the write discipline (inlining off, long
+expiry) inside the same transaction, deletes the day's rows, inserts the new rows, verifies that
+the day's lake stamp equals the source rows' stamp, and appends the next manifest revision
+carrying the row count and the fingerprint. Two concurrent landings of one new
 fingerprint conflict at commit (partition replacement conflicts in DuckLake), the retry reads the
 other landing's manifest row and skips, so the day holds the object once. Alternative rejected:
 appending each revision's rows to the raw table, because DuckLake lets two concurrent appends both
@@ -85,8 +85,9 @@ recorded set differs from `{(revision, fingerprint, version)}`. For every chosen
 the lake partition stamp with `duckdb_stamp` and compares it with the manifest revision's stamp
 (rows, high-water mark, fingerprint); a mismatch fails the run naming the day before anything is
 written. It derives the factors from `curated.bars` itself (no `read_parquet`), then replaces the
-chosen days through `replace_research_partitions` into the `research` table, creating the table
-when absent. Each row records `source_revision`, `source_fingerprint` and `factor_version`.
+chosen days through `replace_research_partitions` into the `research` table, which applies the
+write discipline and creates the table when absent, once the rows are accepted. Each row records
+`source_revision`, `source_fingerprint` and `factor_version`.
 Alternatives rejected: reading the lake's Parquet files directly (loses the manifest check and
 cannot be pinned to the manifest's cut); keeping the manifest checksum column (the export
 manifest records revision and fingerprint).

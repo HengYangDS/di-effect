@@ -106,7 +106,7 @@ class DolphinDbWarmBackTarget(DolphinDbTable):
             ' + ":" + string(m.high_water_mark[imax(m.revision)]) }\n'
             "res"
         )
-        result = self._run(script, dataset=dataset.name, day=day.isoformat())
+        result = self._run(script, dataset=dataset.qualified, day=day.isoformat())
         text = _text(result)
         if not text.startswith("1:"):
             return None
@@ -175,7 +175,7 @@ class DolphinDbWarmBackTarget(DolphinDbTable):
         )
         self._run(
             script,
-            dataset=dataset.name,
+            dataset=dataset.qualified,
             day=day.isoformat(),
             high_water_mark=high_water_mark,
             fingerprint=fingerprint,

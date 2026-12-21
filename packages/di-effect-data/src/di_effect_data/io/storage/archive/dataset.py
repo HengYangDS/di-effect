@@ -2,8 +2,8 @@
 
 Responsibility: Declare an archived dataset: its partition column, its columns and their kinds, its
 canonical order, its watermark column, and the Arrow schema its files hold.
-Usage: Declare one ``ArchiveDataset`` per warehouse dataset and pass it to the export, the
-reconciliation and the source.
+Usage: Declare one ``ArchiveDataset`` per warehouse dataset and pass it to the reconciliation and
+to a reader.
 Boundary: No file, engine or warehouse access.
 """
 

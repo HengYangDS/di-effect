@@ -76,7 +76,7 @@ class ClickHouseWarmBackTarget:
         self._ensure_ledger()
         body = self._post(
             f"SELECT high_water_mark, fingerprint FROM {self._ledger} FINAL"  # noqa: S608
-            f" WHERE dataset = {_string(dataset.name)} AND day = {_date(day)}"
+            f" WHERE dataset = {_string(dataset.qualified)} AND day = {_date(day)}"
             " FORMAT JSONEachRow"
         )
         lines = [line for line in body.decode("utf-8").splitlines() if line.strip()]
@@ -116,10 +116,10 @@ class ClickHouseWarmBackTarget:
         """Append the day's verified mark as the next ledger revision."""
         self._ensure_ledger()
         columns = ", ".join(_LEDGER_COLUMNS)
-        scope = f" WHERE dataset = {_string(dataset.name)} AND day = {_date(day)}"
+        scope = f" WHERE dataset = {_string(dataset.qualified)} AND day = {_date(day)}"
         self._post(
             f"INSERT INTO {self._ledger} ({columns})"  # noqa: S608
-            f" SELECT {_string(dataset.name)}, {_date(day)}, coalesce(max(revision), 0) + 1,"
+            f" SELECT {_string(dataset.qualified)}, {_date(day)}, coalesce(max(revision), 0) + 1,"
             f" {_string(high_water_mark)}, {_string(fingerprint)}"
             f" FROM {self._ledger} FINAL{scope}"
         )

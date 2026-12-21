@@ -118,11 +118,11 @@ def land_raw_ods(
 ) -> RawLanding:
     """Land one day's rows of a raw ODS object into a ``raw`` lake table.
 
-    The write discipline is applied first. Then, in one DuckLake transaction, the manifest table
-    and the raw table are created when absent and the day's rows are replaced by ``data``. A
-    landing whose fingerprint equals the day's latest manifest revision writes nothing. Otherwise
-    the day's old rows are deleted, the new rows inserted, the written partition verified against
-    the landing's stamp, and the next manifest revision appended.
+    In one DuckLake transaction, the manifest table and the raw table are created when absent, and
+    the day's rows are validated. A landing whose fingerprint equals the day's latest manifest
+    revision writes nothing. Otherwise the write discipline is applied, the day's old rows are
+    deleted, the new rows inserted, the written partition verified against the landing's stamp,
+    and the next manifest revision appended.
 
     Args:
         connection: An open DuckDB connection with the lake catalog attached, in no transaction.
@@ -148,7 +148,6 @@ def land_raw_ods(
         raise TypeError(f"day must be a date, not {day!r}")
     if not isinstance(fingerprint, str) or not fingerprint.strip():
         raise ValueError("fingerprint must be a non-empty string")
-    apply_write_discipline(connection, alias=alias, expiry=expiry)
     commit = run_ducklake_transaction(
         connection,
         lambda conn: _land_day(
@@ -158,6 +157,7 @@ def land_raw_ods(
             day=day,
             fingerprint=fingerprint,
             alias=alias,
+            expiry=expiry,
         ),
         alias=alias,
     )
@@ -196,6 +196,7 @@ def _land_day(
     day: date,
     fingerprint: str,
     alias: str,
+    expiry: str,
 ) -> RawLanding:
     """Land one day in the open transaction; return what the landing wrote."""
     label = f"{dataset.qualified} {day.isoformat()}"
@@ -217,6 +218,7 @@ def _land_day(
         latest = _latest_revision(connection, dataset, day, alias=alias)
         if latest is not None and latest.fingerprint == fingerprint:
             return RawLanding(written=False, revision=latest.revision, rows=0)
+        apply_write_discipline(connection, alias=alias, expiry=expiry)
         relation = f"{alias}.{dataset.qualified}"
         execute(
             connection,

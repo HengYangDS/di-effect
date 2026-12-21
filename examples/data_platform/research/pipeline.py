@@ -27,18 +27,12 @@ from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_data.io.storage.ducklake import DuckLakeCommit
 from di_effect_data.io.storage.ducklake import connect_ducklake
 from di_effect_data.io.storage.ducklake import run_ducklake_transaction
-from di_effect_data.io.storage.lakehouse._duckdb import fetch
-from di_effect_data.io.storage.lakehouse._duckdb import table_exists
-from di_effect_data.io.storage.lakehouse._sql import date_literal
-from di_effect_data.io.storage.lakehouse._sql import quoted
 from di_effect_data.io.storage.lakehouse.dataset import LakeColumn
 from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
-from di_effect_data.io.storage.lakehouse.encoding import duckdb_stamp
-from di_effect_data.io.storage.lakehouse.export import MANIFEST_SELECT
-from di_effect_data.io.storage.lakehouse.export import MANIFEST_TABLE
 from di_effect_data.io.storage.lakehouse.export import ManifestRevision
-from di_effect_data.io.storage.lakehouse.export import apply_write_discipline
+from di_effect_data.io.storage.lakehouse.export import exported_day_stamp
+from di_effect_data.io.storage.lakehouse.export import lake_export_manifest
 from di_effect_data.io.storage.lakehouse.research import replace_research_partitions
 from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.dsl.steps import step
@@ -105,7 +99,7 @@ FROM (
         SELECT instrument, ts, open, close, volume, amount,
                ln(close / lag(close) OVER (PARTITION BY instrument ORDER BY ts)) AS log_return
         FROM {_ALIAS}.{BARS_LAKE.qualified}
-        WHERE {quoted(BARS_LAKE.partition_column)} = CAST(? AS DATE)
+        WHERE {BARS_LAKE.partition_column} = CAST(? AS DATE)
     )
     GROUP BY instrument
 )
@@ -166,7 +160,6 @@ def run_bar_factors(
         catalog=settings.catalog, data_path=settings.data_path, alias=_ALIAS
     )
     try:
-        apply_write_discipline(connection, alias=_ALIAS)
         return run_ducklake_transaction(
             connection,
             lambda lake: derive_bar_factors(lake, dataset=dataset, version=version),
@@ -198,16 +191,10 @@ def derive_bar_factors(
     """
     factors = evolve(FACTORS_LAKE, name=dataset)
     lake: DynamicValue = connection
-    if not table_exists(lake, MANIFEST_TABLE, alias=_ALIAS):
-        raise LakeError(
-            "lake: the catalog holds no lake_export_manifest; the curated bars have not been"
-            " exported"
-        )
     revisions = _latest_revisions(lake)
     if not revisions:
         return FactorWrite(days=(), rows=0)
-    exists = table_exists(lake, factors.name, alias=_ALIAS, schema=factors.namespace)
-    held = _held(lake, factors) if exists else {}
+    held = _held(lake, factors) if _exists(lake, factors) else {}
     chosen = {
         day: revision
         for day, revision in revisions.items()
@@ -249,27 +236,29 @@ def build_bar_factors_spec() -> PipelineSpec:
 
 def _latest_revisions(lake: DynamicValue) -> dict[date, ManifestRevision]:
     """Return the curated bars table's latest manifest revision per listed day, in day order."""
-    rows = fetch(
-        lake,
-        f"SELECT {MANIFEST_SELECT} FROM {_ALIAS}.{MANIFEST_TABLE}"  # noqa: S608
-        " WHERE dataset = ? ORDER BY partition_day, revision",
-        (BARS_LAKE.qualified,),
-    )
     latest: dict[date, ManifestRevision] = {}
-    for row in rows:
-        revision = ManifestRevision.from_row(row)
+    for revision in lake_export_manifest(lake, BARS_LAKE, alias=_ALIAS):
         latest[revision.partition_day] = revision
     return dict(sorted(latest.items()))
+
+
+def _exists(lake: DynamicValue, factors: LakeDataset) -> bool:
+    """Return whether the factor dataset's table exists in the lake catalog."""
+    rows = lake.sql(
+        "SELECT count(*) FROM duckdb_tables()"
+        f" WHERE database_name = '{_ALIAS}' AND schema_name = '{factors.namespace}'"
+        f" AND table_name = '{factors.name}'"
+    ).fetchall()
+    return bool(rows[0][0])
 
 
 def _held(lake: DynamicValue, factors: LakeDataset) -> dict[date, set[tuple[int, str, str]]]:
     """Return, for each day the factor dataset holds, the sources and versions its rows record."""
     held: dict[date, set[tuple[int, str, str]]] = {}
-    rows = fetch(
-        lake,
-        f"SELECT DISTINCT dt, source_revision, source_fingerprint, factor_version"  # noqa: S608
-        f" FROM {_ALIAS}.{factors.qualified}",
-    )
+    rows = lake.sql(
+        "SELECT DISTINCT dt, source_revision, source_fingerprint, factor_version"
+        f" FROM {_ALIAS}.{factors.qualified}"
+    ).fetchall()
     for day, revision, fingerprint, version in rows:
         held.setdefault(day, set()).add((int(revision), str(fingerprint), str(version)))
     return held
@@ -277,11 +266,7 @@ def _held(lake: DynamicValue, factors: LakeDataset) -> dict[date, set[tuple[int,
 
 def _check_day(lake: DynamicValue, day: date, revision: ManifestRevision) -> None:
     """Require a chosen day's curated lake rows to stamp as the manifest's latest revision."""
-    partition = (
-        f"SELECT * FROM {_ALIAS}.{BARS_LAKE.qualified}"  # noqa: S608
-        f" WHERE {quoted(BARS_LAKE.partition_column)} = {date_literal(day)}"
-    )
-    stamp = duckdb_stamp(lake, BARS_LAKE, f"({partition})")
+    stamp = exported_day_stamp(lake, BARS_LAKE, day, alias=_ALIAS)
     expected = revision.stamp()
     if stamp != expected:
         raise LakeError(

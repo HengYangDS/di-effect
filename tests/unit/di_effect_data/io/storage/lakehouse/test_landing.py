@@ -165,6 +165,7 @@ def test_rows_outside_the_day_are_refused() -> None:
         land_raw_ods(connection, RAW, source_rows(rows), day=FIRST, fingerprint="obj-1")
 
     assert "ROLLBACK" in connection.statements
+    assert connection.options == []
     assert _tables(connection) == []
     assert lake_raw_manifest(connection, RAW) == ()
 
@@ -175,6 +176,7 @@ def test_an_empty_day_or_fingerprint_is_refused() -> None:
     with pytest.raises(LakeError, match="raw.bars 2026-01-02: the landing holds no rows"):
         land_raw_ods(connection, RAW, source_rows([]), day=FIRST, fingerprint="obj-1")
     assert "ROLLBACK" in connection.statements
+    assert connection.options == []
     assert _tables(connection) == []
 
     connection.statements.clear()
@@ -208,12 +210,21 @@ def test_the_landing_sets_the_write_discipline() -> None:
         ("data_inlining_row_limit", "0"),
         ("expire_older_than", f"'{DEFAULT_EXPIRY}'"),
     ]
-    assert connection.statements[:4] == [
-        "SELECT option_name, value FROM lake.options() WHERE scope = 'GLOBAL'",
-        "CALL lake.set_option('data_inlining_row_limit', 0)",
-        "CALL lake.set_option('expire_older_than', '3650 days')",
-        "BEGIN TRANSACTION",
+    statements = connection.statements
+    assert statements[0] == "BEGIN TRANSACTION"
+    options = statements.index(
+        "SELECT option_name, value FROM lake.options() WHERE scope = 'GLOBAL'"
+    )
+    calls = [
+        index for index, statement in enumerate(statements) if statement.startswith("CALL lake.")
     ]
+    inserted = next(
+        index
+        for index, statement in enumerate(statements)
+        if statement.startswith(f"INSERT INTO {TABLE}")
+    )
+    assert calls == [options + 1, options + 2]
+    assert statements.index("BEGIN TRANSACTION") < options < calls[-1] < inserted
 
 
 def test_a_custom_alias_and_expiry_reach_the_discipline_and_the_lake() -> None:

@@ -49,7 +49,8 @@ anything.
 
 #### Scenario: A damaged listed day refuses the run
 
-- **WHEN** a listed day's lake rows are altered after they were exported, and the job runs
+- **WHEN** a listed day the job derives has its lake rows altered after they were exported, and the
+  job runs
 - **THEN** the run fails naming the day, and the factor dataset and the catalog's snapshots are
   unchanged
 - Acceptance:

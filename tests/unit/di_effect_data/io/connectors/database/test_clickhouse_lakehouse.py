@@ -238,7 +238,7 @@ def test_loaded_reads_the_mark_and_fingerprint_of_the_day(
     assert recorded == ("1767346261000", "abc123")
     assert recorder.queries()[1] == (
         "SELECT high_water_mark, fingerprint FROM lake_warmback_marks FINAL"
-        " WHERE dataset = 'bars' AND day = toDate('2026-01-02') FORMAT JSONEachRow"
+        " WHERE dataset = 'curated.bars' AND day = toDate('2026-01-02') FORMAT JSONEachRow"
     )
 
 
@@ -327,9 +327,9 @@ def test_record_appends_the_next_revision_with_escaped_values(
 
     assert recorder.queries()[1] == (
         "INSERT INTO lake_warmback_marks (dataset, day, revision, high_water_mark, fingerprint)"
-        " SELECT 'bars', toDate('2026-01-02'), coalesce(max(revision), 0) + 1,"
+        " SELECT 'curated.bars', toDate('2026-01-02'), coalesce(max(revision), 0) + 1,"
         " 'a\\'b\\\\c', 'abc123'"
-        " FROM lake_warmback_marks FINAL WHERE dataset = 'bars'"
+        " FROM lake_warmback_marks FINAL WHERE dataset = 'curated.bars'"
         " AND day = toDate('2026-01-02')"
     )
 

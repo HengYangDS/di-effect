@@ -54,7 +54,7 @@ BARS_ARCHIVE = ArchiveDataset(
     watermark="ts",
 )
 BARS_DATASET_ID = "ds://archive/bars"
-# Cron in UTC, after the lake export, so a day the export committed is checked in the same night.
+# Cron in UTC, daily: reconciliation reads the frozen archive, which receives no export.
 RECONCILE_SCHEDULE = "30 1 * * *"
 
 ENV_ROOT = "DI_EFFECT_ARCHIVE_ROOT"

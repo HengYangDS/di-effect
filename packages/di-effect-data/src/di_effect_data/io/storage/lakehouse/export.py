@@ -29,6 +29,7 @@ from di_effect_data.io.storage.lakehouse._duckdb import ensure_table
 from di_effect_data.io.storage.lakehouse._duckdb import execute
 from di_effect_data.io.storage.lakehouse._duckdb import fetch
 from di_effect_data.io.storage.lakehouse._duckdb import registered
+from di_effect_data.io.storage.lakehouse._duckdb import table_exists
 from di_effect_data.io.storage.lakehouse._sql import date_literal
 from di_effect_data.io.storage.lakehouse._sql import literal
 from di_effect_data.io.storage.lakehouse._sql import quoted
@@ -168,6 +169,41 @@ def apply_write_discipline(
         if current.get(option) == value:
             continue
         execute(connection, f"CALL {alias}.set_option('{option}', {expression})")
+
+
+def lake_export_manifest(
+    connection: object,
+    dataset: LakeDataset,
+    *,
+    alias: str = "lake",
+) -> tuple[ManifestRevision, ...]:
+    """Return every revision the manifest records for ``dataset``, in day and revision order.
+
+    Raises:
+        LakeError: The catalog holds no export manifest.
+    """
+    alias = plain_identifier(alias, field="alias")
+    if not table_exists(connection, MANIFEST_TABLE, alias=alias):
+        raise LakeError(f"{alias}: the catalog holds no {MANIFEST_TABLE}")
+    rows = fetch(
+        connection,
+        f"SELECT {MANIFEST_SELECT} FROM {alias}.{MANIFEST_TABLE}"  # noqa: S608
+        " WHERE dataset = ? ORDER BY partition_day, revision",
+        (dataset.qualified,),
+    )
+    return tuple(ManifestRevision.from_row(row) for row in rows)
+
+
+def exported_day_stamp(
+    connection: object,
+    dataset: LakeDataset,
+    day: date,
+    *,
+    alias: str = "lake",
+) -> PartitionStamp:
+    """Return the stamp of one exported day's rows in the lake table."""
+    alias = plain_identifier(alias, field="alias")
+    return duckdb_stamp(connection, dataset, f"({_partition(dataset, day, alias=alias)})")
 
 
 def export_lake(
