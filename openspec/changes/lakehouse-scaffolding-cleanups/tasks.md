@@ -20,7 +20,7 @@
 
 - [x] 3.1 Run the lakehouse and DolphinDB connector unit tests and the `lint`, `imports`, `types`
       and `deps` checks. Done when none reports a failure.
-- [ ] 3.2 Run the heavy services suite against the stack's DolphinDB. Done when the lakehouse and
+- [x] 3.2 Run the heavy services suite against the stack's DolphinDB. Done when the lakehouse and
       archive service tests pass.
 - [x] 3.3 Run `openspec validate lakehouse-scaffolding-cleanups --strict` and
       `ethos lane format --check` on the touched files. Done when neither reports a gap.
