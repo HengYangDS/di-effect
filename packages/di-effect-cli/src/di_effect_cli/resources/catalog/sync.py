@@ -9,12 +9,12 @@ Boundary: file comparison, writing and reporting only; payload generation lives 
 # Imports
 # ============================================================================
 
-import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from attrs import frozen
 
+from di_effect_cli.output import emit_line
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_stdlib.io.text import write_text
 
@@ -45,7 +45,7 @@ def sync_catalog_artifacts(artifacts: Sequence[CatalogArtifact], *, check: bool)
         for artifact in artifacts:
             target = artifact.path.resolve()
             write_text(target, artifact.text, encoding="utf-8", newline="\n", ensure_parent=True)
-            sys.stdout.write(f"Wrote {artifact.label}: {target}\n")
+            emit_line(f"Wrote {artifact.label}: {target}")
         return 0
     stale = [
         artifact
@@ -53,6 +53,6 @@ def sync_catalog_artifacts(artifacts: Sequence[CatalogArtifact], *, check: bool)
         if read_text_optional(artifact.path, encoding="utf-8") != artifact.text
     ]
     for artifact in stale:
-        sys.stdout.write(f"Resource {artifact.label} out of date: {artifact.path}\n")
-    sys.stdout.write(f"{REFRESH_HINT}\n" if stale else "Resource registry check passed.\n")
+        emit_line(f"Resource {artifact.label} out of date: {artifact.path}")
+    emit_line(REFRESH_HINT if stale else "Resource registry check passed.")
     return int(bool(stale))

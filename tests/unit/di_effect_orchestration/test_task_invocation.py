@@ -98,7 +98,9 @@ def test_main_writes_payload(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) ->
     )
 
     assert exit_code == 0
-    assert '"result": "OK"' in output.read_text(encoding="utf-8")
+    document = json.loads(output.read_text(encoding="utf-8"))
+    assert list(document) == ["schema_version", "ok", "task_id", "callable", "io_kind", "result"]
+    assert (document["schema_version"], document["ok"], document["result"]) == (1, True, "OK")
 
 
 @pytest.mark.parametrize(
@@ -149,8 +151,15 @@ def test_task_import_failures_never_execute_a_parent_fallback(
             == 1
         )
         captured = capsys.readouterr()
-        assert message in captured.err
-        assert captured.out == ""
+        record = json.loads(captured.err)
+        assert record["level"] == "error"
+        assert message in record["message"]
+        assert (record["task"], record["callable"]) == ("broken", "task_import_custody.broken.run")
+        refusal = json.loads(captured.out)
+        assert list(refusal) == ["schema_version", "ok", "problem"]
+        assert (refusal["schema_version"], refusal["ok"]) == (1, False)
+        assert list(refusal["problem"]) == ["title", "evidence", "impact", "fix"]
+        assert message in refusal["problem"]["evidence"]
         assert not output.exists()
     finally:
         sys.modules.pop("task_import_custody.broken", None)
@@ -209,8 +218,12 @@ def test_cli_refuses_non_list_inputs_without_task_execution(
         == 1
     )
     captured = capsys.readouterr()
-    assert "--inputs-json must decode to a JSON list" in captured.err
-    assert captured.out == ""
+    record = json.loads(captured.err)
+    assert record["level"] == "error"
+    assert record["message"] == "task invoke failed: --inputs-json must decode to a JSON list"
+    refusal = json.loads(captured.out)
+    assert (refusal["schema_version"], refusal["ok"]) == (1, False)
+    assert refusal["problem"]["evidence"] == "--inputs-json must decode to a JSON list"
     assert not output.exists()
 
 
@@ -221,8 +234,11 @@ def test_cli_writes_json_safe_result_to_stdout(capsys: pytest.CaptureFixture[str
     )
     captured = capsys.readouterr()
     payload = json.loads(captured.out)
+    assert list(payload) == ["schema_version", "ok", "task_id", "callable", "io_kind", "result"]
+    assert (payload["schema_version"], payload["ok"]) == (1, True)
     assert payload["task_id"] == "opaque"
     assert ast.literal_eval(payload["result"]) == {"a", "b"}
+    assert captured.out.startswith('{\n  "schema_version": 1,\n  "ok": true,\n')
     assert captured.err == ""
 
 
@@ -277,14 +293,23 @@ def test_cli_runs_the_emitted_command_line_through_the_plugin(
 
     assert done.exit_code == 0
     assert json.loads(done.stdout) == {
+        "schema_version": 1,
+        "ok": True,
+        "task_id": "upper",
         "callable": "builtins.str",
         "io_kind": "compute",
         "result": "ok",
-        "task_id": "upper",
     }
     assert done.stderr == ""
-    assert (failed.exit_code, failed.stdout) == (1, "")
-    assert failed.stderr == "--inputs-json must decode to a JSON list\n"
+    assert failed.exit_code == 1
+    refusal = json.loads(failed.stdout)
+    assert (refusal["schema_version"], refusal["ok"]) == (1, False)
+    assert refusal["problem"]["evidence"] == "--inputs-json must decode to a JSON list"
+    record = json.loads(failed.stderr)
+    assert (record["level"], record["message"]) == (
+        "error",
+        "task invoke failed: --inputs-json must decode to a JSON list",
+    )
     assert json.loads(listed.stdout)["plugins"][0]["status"] == "loaded"
 
 

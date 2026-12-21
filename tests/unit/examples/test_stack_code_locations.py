@@ -434,7 +434,9 @@ def test_dolphinscheduler_register_publishes_through_the_control_client(
     assert call["process_name"] == "a_share_daily_e2e"
     assert call["auto_start"] is False
     assert call["definition"]["name"] == "a_share_daily_e2e"
-    assert '"process_name": "a_share_daily_e2e"' in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert output.splitlines()[0] == "quant_daily_register: ok"
+    assert "process_name : a_share_daily_e2e" in output
 
 
 def test_dolphinscheduler_register_refuses_without_its_connection_environment(

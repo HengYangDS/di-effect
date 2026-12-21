@@ -15,8 +15,6 @@ HTTP client is ``di_effect_orchestration.platforms.dolphinscheduler_control``.
 # ============================================================================
 
 import argparse
-import json
-import sys
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
@@ -26,6 +24,9 @@ from di_effect_orchestration.platforms.dolphinscheduler_control import DolphinSc
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.config.env import require_env
+from di_effect_stdlib.logging.diagnostics import configure_diagnostics
+from di_effect_stdlib.logging.diagnostics import diagnostic_logger
+from di_effect_stdlib.presentation import emit_frame
 
 # isort: split
 from examples.data_platform.quant._daily_factor_pipeline._projections import (
@@ -35,6 +36,8 @@ from examples.data_platform.quant._daily_factor_pipeline._projections import (
 # ============================================================================
 # Public API
 # ============================================================================
+
+_LOGGER = diagnostic_logger(__name__)
 
 
 def register_quant_daily(
@@ -92,6 +95,7 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     """Register the quant daily workflow in DolphinScheduler and return the exit code."""
     _build_parser().parse_args(argv)
+    configure_diagnostics()
     try:
         summary = register_quant_daily(
             base_url=str(require_env("DOLPHINSCHEDULER_BASE_URL")).rstrip("/"),
@@ -104,10 +108,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             trade_date=str(get_env("DI_EFFECT_E2E_TRADE_DATE", default="2026-01-02")),
             auto_start=get_env_bool("DOLPHINSCHEDULER_AUTO_START", default=True),
         )
-    except RuntimeError as exc:
-        sys.stderr.write(f"{exc}\n")
+    except RuntimeError:
+        _LOGGER.exception(
+            "quant_daily_register failed", extra={"fields": {"command": "quant_daily_register"}}
+        )
         return 2
-    sys.stdout.write(f"DolphinScheduler definition ready: {json.dumps(summary, sort_keys=True)}\n")
+    emit_frame("quant_daily_register", "ok", sorted(summary.items()))
     return 0
 
 

@@ -14,7 +14,6 @@ under ``examples/``.
 # ============================================================================
 
 import argparse
-import sys
 from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -25,6 +24,9 @@ from di_effect_orchestration.platforms.prefect import build_prefect_deployment_r
 from di_effect_orchestration.runtime.providers.dependencies import provider_available
 from di_effect_orchestration.runtime.providers.registry import PROVIDER_PREFECT
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
+from di_effect_stdlib.logging.diagnostics import configure_diagnostics
+from di_effect_stdlib.logging.diagnostics import diagnostic_logger
+from di_effect_stdlib.presentation import emit_frame
 
 # isort: split
 from examples.data_platform.quant._daily_factor_pipeline._projections import (
@@ -37,6 +39,7 @@ from examples.data_platform.quant._daily_factor_pipeline._projections import (
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 _DEFAULT_OUTPUT = Path("build/artifacts/examples/prefect/quant_daily_deployment_registration.json")
+_LOGGER = diagnostic_logger(__name__)
 _PREFECT_AVAILABLE = provider_available(PROVIDER_PREFECT)
 _prefect_projections = build_quant_daily_prefect_projection_bundle(
     checkpoint_path=Path("snapshot_checkpoint.json"),
@@ -99,14 +102,17 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the selected operation and return the process exit code."""
     args = _build_parser().parse_args(argv)
+    configure_diagnostics()
     if args.operation == "deploy":
         output_path = write_deployment_registration(args.output)
-        sys.stdout.write(f"Prefect deployment registration payload: {output_path}\n")
+        emit_frame("quant_daily_flow deploy", "ok", [("output", output_path)])
         return 0
     try:
         quant_daily_flow()
-    except RuntimeError as exc:
-        sys.stderr.write(f"{exc}\n")
+    except RuntimeError:
+        _LOGGER.exception(
+            "quant_daily_flow run failed", extra={"fields": {"command": "quant_daily_flow run"}}
+        )
         return 1
     return 0
 

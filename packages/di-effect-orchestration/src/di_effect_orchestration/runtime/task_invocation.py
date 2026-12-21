@@ -23,7 +23,10 @@ from typing import cast
 from cyclopts import App
 from cyclopts import Parameter
 
-from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
+from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
+from di_effect_stdlib.logging.diagnostics import configure_diagnostics
+from di_effect_stdlib.logging.diagnostics import diagnostic_logger
+from di_effect_stdlib.presentation import emit_document
 
 # ============================================================================
 # CLI
@@ -32,6 +35,8 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_mappin
 app = App(name="orchestration", help="Orchestration runtime workflows.", version_flags=[])
 task_app = App(name="task", help="Orchestration task workflows.", version_flags=[])
 app.command(task_app)
+_SCHEMA_VERSION = 1
+_LOGGER = diagnostic_logger(__name__)
 
 # ============================================================================
 # Public API
@@ -101,6 +106,7 @@ def invoke(
     ] = "",
 ) -> int:
     """Run one compiled di-effect orchestration task."""
+    configure_diagnostics()
     try:
         inputs = _parse_inputs(inputs_json)
         payload = run_task_callable(
@@ -109,21 +115,38 @@ def invoke(
             inputs=inputs,
             io_kind=io_kind,
         )
-    except Exception as exc:  # noqa: BLE001 - CLI boundary must return normalized failure.
-        sys.stderr.write(str(exc) + "\n")
+    except Exception as exc:
+        _LOGGER.exception(
+            "task invoke failed", extra={"fields": {"task": task, "callable": callable_ref}}
+        )
+        emit_document(_refusal_document(exc))
         return 1
-    text = json.dumps(payload, sort_keys=True, ensure_ascii=True)
+    document: dict[str, object] = {"schema_version": _SCHEMA_VERSION, "ok": True, **payload}
     if output_json.strip():
         output_path = Path(output_json).expanduser()
-        write_json_mapping(output_path, payload, ensure_parent=True)
+        write_json_document(output_path, document, ensure_parent=True)
     else:
-        sys.stdout.write(text + "\n")
+        emit_document(document)
     return 0
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _refusal_document(exc: Exception) -> dict[str, object]:
+    """Return the refusal document for one failed invocation."""
+    return {
+        "schema_version": _SCHEMA_VERSION,
+        "ok": False,
+        "problem": {
+            "title": "task invoke failed",
+            "evidence": str(exc),
+            "impact": "The task did not run and no result was written.",
+            "fix": "Correct the task arguments or callable reference, then run the command again.",
+        },
+    }
 
 
 def _parse_inputs(raw: object) -> Sequence[object]:

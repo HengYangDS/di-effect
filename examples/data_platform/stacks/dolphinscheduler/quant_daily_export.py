@@ -14,13 +14,13 @@ is ``quant_daily_register``.
 # ============================================================================
 
 import argparse
-import sys
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
+from di_effect_stdlib.presentation import emit_frame
 
 # isort: split
 from examples.data_platform.quant._daily_factor_pipeline._projections import (
@@ -137,7 +137,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         project_code=_optional_text(args.project_code),
         token=_optional_text(args.token),
     )
-    sys.stdout.write(f"Wrote DolphinScheduler export to {output_path}\n")
+    emit_frame("quant_daily_export", "ok", [("output", output_path)])
     return 0
 
 

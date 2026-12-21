@@ -9,11 +9,11 @@ Boundary: Does not persist data or manage schemas.
 # Imports
 # ============================================================================
 
-import sys
 from pathlib import Path
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
+from di_effect_stdlib.presentation import write_stdout
 
 # ============================================================================
 # Public API
@@ -61,5 +61,4 @@ def write_json(path: Path, payload: object, *, indent: int = 2, sort_keys: bool 
 
 def emit_json(payload: object) -> None:
     """Emit JSON to stdout."""
-    sys.stdout.write(json_line(payload))
-    sys.stdout.flush()
+    write_stdout(json_line(payload))
