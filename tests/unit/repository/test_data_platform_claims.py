@@ -49,11 +49,15 @@ def test_the_blueprint_states_target_design_and_not_current_support() -> None:
 
     assert "This page is a target design" in prose
     assert "does not describe support the product has" in prose
+    sentence = next(
+        part for part in prose.split(". ") if "quant_platform_target_architecture()" in part
+    )
     target = quant_platform_target_architecture().to_dict()
-    lowered = prose.lower()
+    lowered = sentence.lower()
     roles = (
         target["primary_warehouse"],
         target["open_lakehouse"],
+        target["lakehouse_fallback"].split("-")[0],
         target["stream_ingress"]["runtime"],
     )
     assert [role for role in roles if role not in lowered] == []

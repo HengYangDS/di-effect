@@ -1,11 +1,12 @@
 """Tests for quant data-platform target architecture contracts."""
 
+import pytest
+
 from di_effect_data.platform.target_architecture import CDC_INGRESS
 from di_effect_data.platform.target_architecture import DOLPHINDB_EXECUTION_ARTIFACT
 from di_effect_data.platform.target_architecture import EXECUTION_ARTIFACTS
 from di_effect_data.platform.target_architecture import LAKE_EXCHANGE
 from di_effect_data.platform.target_architecture import LOGICAL_QUERY_ARTIFACT
-from di_effect_data.platform.target_architecture import QUANT_TARGET_ARCHITECTURE_SCHEMA_VERSION
 from di_effect_data.platform.target_architecture import STREAM_INGRESS
 from di_effect_data.platform.target_architecture import WAREHOUSE_ENGINES
 from di_effect_data.platform.target_architecture import PlatformRoleMembrane
@@ -19,7 +20,7 @@ def test_quant_platform_target_selects_primary_planes() -> None:
 
     assert validate_quant_platform_target_architecture(target) == ()
     payload = target.to_dict()
-    assert payload["schema_version"] == QUANT_TARGET_ARCHITECTURE_SCHEMA_VERSION
+    assert payload["schema_version"] == "di-effect.quant-target-architecture.v2"
     assert payload["python_floor"] == ">=3.14"
     assert payload["primary_warehouse"] == "dolphindb"
     assert payload["primary_system_of_record"] == "dolphindb"
@@ -45,9 +46,9 @@ def test_the_target_declares_the_dolphindb_engine_roles_and_tiered_storage() -> 
 
     assert payload["warehouse_engines"] == {
         "tsdb": "ticks-snapshots-bars-and-narrow-factors",
-        "pkey": "reference-data-and-cdc-mirrors",
+        "pkey": "reference-data-entity-mapping-and-cdc-mirrors",
         "iot": "latest-values-and-state",
-        "olap": "long-period-aggregates-and-wide-daily",
+        "olap": "long-period-aggregates-wide-daily-and-financial",
         "imoltp": "optional-simulated-trading",
         "vectordb": "vector-retrieval",
         "textdb": "text-retrieval",
@@ -155,12 +156,86 @@ def test_the_cdc_ingress_names_the_mechanism_for_each_source() -> None:
     }
 
 
-def test_a_cdc_source_with_another_mechanism_is_reported() -> None:
-    target = QuantPlatformTargetArchitecture(cdc_ingress={**CDC_INGRESS, "mysql": "debezium-kafka"})
+@pytest.mark.parametrize("source", sorted(CDC_INGRESS))
+def test_a_cdc_source_with_another_mechanism_is_reported(source: str) -> None:
+    target = QuantPlatformTargetArchitecture(
+        cdc_ingress={**CDC_INGRESS, source: "another-mechanism"}
+    )
 
     assert validate_quant_platform_target_architecture(target) == (
         "CDC ingress must name the declared mechanism for each source",
     )
+
+
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    [
+        (
+            QuantPlatformTargetArchitecture(open_lakehouse="iceberg-v2"),
+            ("DuckLake must be the open lakehouse",),
+        ),
+        (
+            QuantPlatformTargetArchitecture(lakehouse_fallback="delta"),
+            ("Iceberg v2 must remain the lakehouse fallback",),
+        ),
+        (
+            QuantPlatformTargetArchitecture(
+                lake_exchange={**LAKE_EXCHANGE, "export_cut": "intraday"}
+            ),
+            ("lake export must cut at a closed trading day",),
+        ),
+        (
+            QuantPlatformTargetArchitecture(
+                lake_exchange={**LAKE_EXCHANGE, "export_transport": "jdbc"}
+            ),
+            ("lake export must pull the partition by Arrow through the Python API",),
+        ),
+        (
+            QuantPlatformTargetArchitecture(
+                lake_exchange={**LAKE_EXCHANGE, "export_cursor": "statement-offset"}
+            ),
+            ("lake export must track a high-water mark and fingerprint",),
+        ),
+        (
+            QuantPlatformTargetArchitecture(
+                lake_exchange={**LAKE_EXCHANGE, "retention": "keep-all"}
+            ),
+            ("warehouse partitions past the window are deleted after export and reconciliation",),
+        ),
+        (
+            QuantPlatformTargetArchitecture(stream_ingress={**STREAM_INGRESS, "sink": "kafka"}),
+            ("stream ingress must name only the declared keys",),
+        ),
+        (
+            QuantPlatformTargetArchitecture(
+                lake_exchange={**LAKE_EXCHANGE, "export_mode": "continuous"}
+            ),
+            ("lake exchange must name only the declared keys",),
+        ),
+    ],
+    ids=[
+        "open-lakehouse",
+        "lakehouse-fallback",
+        "export-cut",
+        "export-transport",
+        "export-cursor",
+        "retention",
+        "stream-ingress-extra-key",
+        "lake-exchange-extra-key",
+    ],
+)
+def test_each_changed_target_declaration_is_reported(
+    target: QuantPlatformTargetArchitecture, expected: tuple[str, ...]
+) -> None:
+    assert validate_quant_platform_target_architecture(target) == expected
+
+
+def test_tiered_storage_options_may_be_listed_in_either_order() -> None:
+    target = QuantPlatformTargetArchitecture(
+        tiered_storage_options=("retentionHours", "hoursToColdVolume")
+    )
+
+    assert validate_quant_platform_target_architecture(target) == ()
 
 
 def test_quant_platform_target_requires_role_membrane_deletion_tests() -> None:

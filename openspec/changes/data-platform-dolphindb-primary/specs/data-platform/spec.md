@@ -36,7 +36,8 @@ on-demand load and never a dual write.
 - AND Iceberg version 2 with Lakekeeper MUST remain the fallback lake format
 - Acceptance:
   tests/unit/di_effect_data/platform/test_target_architecture.py::test_quant_platform_target_selects_primary_planes,
-  tests/unit/di_effect_data/platform/test_target_architecture.py::test_quant_platform_target_validation_rejects_peer_warehouse
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_quant_platform_target_validation_rejects_peer_warehouse,
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_each_changed_target_declaration_is_reported
 
 #### Scenario: dolphindb serves the window through its engine roles and tiered storage
 
@@ -65,7 +66,8 @@ on-demand load and never a dual write.
 - AND low-frequency bulk data MAY land in the lake first and be loaded into DolphinDB for serving
 - Acceptance:
   tests/unit/di_effect_data/platform/test_target_architecture.py::test_the_lake_exchange_is_one_way_with_on_demand_warm_back,
-  tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_lake_exchange_with_a_second_writer_is_reported
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_lake_exchange_with_a_second_writer_is_reported,
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_each_changed_target_declaration_is_reported
 
 ### Requirement: Support Claims State Current Or Target Status
 
@@ -97,9 +99,10 @@ presented as implemented support until tracked code and passing tests exist for 
 ### Requirement: CDC And Stream Tables Ingest
 
 The data platform MUST ingest high-frequency data through DolphinDB HA stream tables and process
-it with Orca as the intraday stream-graph runtime, and MUST capture upstream changes by CDC with
-one declared mechanism per source. The target contract MUST declare the stream ingress and the CDC
-mechanism of each source, and a target that departs from them MUST fail validation.
+it with Orca as the intraday stream-graph runtime. It MUST capture upstream changes by CDC where the
+source has one and ingest files, object storage and APIs through Duckle at-least-once. The target
+contract MUST declare the stream ingress and the ingress mechanism of each source, and a target that
+departs from them MUST fail validation.
 
 #### Scenario: high-frequency data enters through HA stream tables and Orca
 
@@ -110,7 +113,8 @@ mechanism of each source, and a target that departs from them MUST fail validati
   stream tables
 - Acceptance:
   tests/unit/di_effect_data/platform/test_target_architecture.py::test_the_stream_ingress_names_ha_stream_tables_and_orca,
-  tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_non_orca_stream_runtime_is_reported
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_a_non_orca_stream_runtime_is_reported,
+  tests/unit/di_effect_data/platform/test_target_architecture.py::test_each_changed_target_declaration_is_reported
 
 #### Scenario: Orca exactly-once holds only for keyed public stream tables
 
@@ -171,9 +175,9 @@ exported row.
 
 - GIVEN a DolphinDB table holds the rows of a closed trading day
 - WHEN the exporter exports that day
-- THEN it MUST pull the partition by Arrow and convert it with the lake encoding, with
-  timezone-aware timestamps as exchange-local naive timestamps and DECIMAL128 as strings cast with
-  `decimal128(s, scale)` in DolphinDB
+- THEN it MUST pull the partition by Arrow and convert it with the lake encoding: exchange-local
+  naive source timestamps MUST become timezone-aware instants in the dataset time zone, and
+  decimals MUST be cast to the declared lake precision and scale
 - AND it MUST write the data rows and the manifest row, which hold the day's high-water mark and
   fingerprint, in one DuckLake transaction
 - Acceptance:
@@ -187,7 +191,9 @@ exported row.
 - GIVEN rows of the warehouse types or of the lake types
 - WHEN the encoding converts them and stamps them
 - THEN the source rows MUST convert to the lake types and stamp alike
-- AND the lake rows MUST convert back to the warehouse types
+- AND the lake rows MUST convert back to the warehouse types, with instants as exchange-local
+  naive timestamps and DECIMAL128 carried as strings and cast with `decimal128(s, scale)` in
+  DolphinDB
 - AND a duplicate order key MUST be refused
 - Acceptance:
   tests/unit/di_effect_data/io/storage/lakehouse/test_encoding.py::test_the_source_rows_convert_to_the_lake_types_and_stamp_alike,

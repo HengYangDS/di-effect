@@ -33,5 +33,5 @@
 
 - [x] 4.1 Run the platform, repository and lakehouse unit tests, the lint and import sessions, and
       the repository format check. Done when every session passes.
-- [ ] 4.2 Have the whole change reviewed independently. Done when each finding is answered in code
+- [x] 4.2 Have the whole change reviewed independently. Done when each finding is answered in code
       or in the design.

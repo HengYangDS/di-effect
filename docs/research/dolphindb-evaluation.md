@@ -11,7 +11,7 @@ relations:
 For the versioned facts on DolphinDB 3.00 and later (releases, clients, images and the adapter
 defects found against them), read [DolphinDB Ecosystem on 3.00 and Later](dolphindb-ecosystem.md).
 
-- **Last Updated**: 2026-11-16
+- **Last Updated**: 2026-12-21
 - **Status**: Candidate
 - **Research class**: vendor and backend evaluation
 - **Source corpus**: retired March 2026 `docs/studies/vendors/dolphindb/**`

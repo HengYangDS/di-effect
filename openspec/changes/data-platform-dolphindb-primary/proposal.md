@@ -33,8 +33,9 @@ its proposal left their requirements to the delta Changes that follow in DR-0060
   storage and APIs through Duckle at-least-once.
 - **Requirement added: Lakehouse Export Of Closed Trading Days.** A lake-side exporter pulls each
   closed trading-day partition by Arrow through the DolphinDB Python API, converts it with the lake
-  encoding (exchange-local naive timestamps; DECIMAL128 as strings cast with `decimal128(s, scale)`),
-  and commits the data rows and the manifest row in one DuckLake transaction under the recorded
+  encoding (naive exchange-local timestamps become timezone-aware instants and decimals are cast to
+  the declared lake scale; warm-back reverses both and carries DECIMAL128 as strings cast with
+  `decimal128(s, scale)`), and commits the data rows and the manifest row in one DuckLake transaction under the recorded
   write discipline, leaving a high-water mark and a fingerprint. A repeat export of an unchanged day
   writes nothing; new rows append a revision; changed or removed exported rows and invalid days are
   refused with nothing written.

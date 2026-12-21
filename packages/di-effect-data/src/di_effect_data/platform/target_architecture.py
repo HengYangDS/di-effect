@@ -25,9 +25,9 @@ OPEN_LAKEHOUSE = "ducklake"
 LAKEHOUSE_FALLBACK = "iceberg-v2"
 WAREHOUSE_ENGINES = {
     "tsdb": "ticks-snapshots-bars-and-narrow-factors",
-    "pkey": "reference-data-and-cdc-mirrors",
+    "pkey": "reference-data-entity-mapping-and-cdc-mirrors",
     "iot": "latest-values-and-state",
-    "olap": "long-period-aggregates-and-wide-daily",
+    "olap": "long-period-aggregates-wide-daily-and-financial",
     "imoltp": "optional-simulated-trading",
     "vectordb": "vector-retrieval",
     "textdb": "text-retrieval",
@@ -158,7 +158,7 @@ def quant_platform_role_membranes() -> tuple[PlatformRoleMembrane, ...]:
                 "intraday-stream-state",
                 "python-epoch-truth",
             ),
-            deletion_test="Exported lake tables are rebuilt from DolphinDB partitions.",
+            deletion_test="Exported lake tables are rebuilt from manifests into another reader.",
         ),
         PlatformRoleMembrane(
             membrane_id="membrane.governance.catalog.openmetadata",
@@ -288,7 +288,7 @@ def _warehouse_role_issues(target: QuantPlatformTargetArchitecture) -> tuple[str
     issues = []
     if dict(target.warehouse_engines) != WAREHOUSE_ENGINES:
         issues.append("DolphinDB must declare the target engine roles")
-    if tuple(target.tiered_storage_options) != TIERED_STORAGE_OPTIONS:
+    if tuple(sorted(target.tiered_storage_options)) != tuple(sorted(TIERED_STORAGE_OPTIONS)):
         issues.append("tiered storage must use hoursToColdVolume and retentionHours")
     return tuple(issues)
 
@@ -304,6 +304,8 @@ def _stream_ingress_issues(target: QuantPlatformTargetArchitecture) -> tuple[str
         issues.append("Orca exactly-once requires keyed public stream tables")
     if ingress.get("ha_write") != STREAM_INGRESS["ha_write"]:
         issues.append("HA stream table writes must be at-least-once and deduplicated by key")
+    if set(ingress) - set(STREAM_INGRESS):
+        issues.append("stream ingress must name only the declared keys")
     return tuple(issues)
 
 
@@ -330,6 +332,8 @@ def _lake_exchange_issues(target: QuantPlatformTargetArchitecture) -> tuple[str,
         )
     if exchange.get("warm_back") != LAKE_EXCHANGE["warm_back"]:
         issues.append("warm-back must load on demand and never dual write")
+    if set(exchange) - set(LAKE_EXCHANGE):
+        issues.append("lake exchange must name only the declared keys")
     return tuple(issues)
 
 

@@ -72,8 +72,9 @@ membranes stay as they are.
 `validate_quant_platform_target_architecture` checks the lakehouse and its fallback, the engine
 role map, the tiered-storage options, the stream ingress values, the CDC ingress map and the lake
 exchange in its own private helper beside the existing plane, compute-role, query-boundary, artifact
-and membrane checks. Each helper returns the issues for its own values; the peer-warehouse test
-keeps its two existing issues.
+and membrane checks. Each helper returns the issues for its own values; the stream ingress and lake
+exchange helpers also refuse an undeclared key, and one parametrized test changes each checked
+declaration once. The peer-warehouse test keeps its two existing issues.
 
 ### 5. The lakehouse export and warm-back requirements bind the landed tests
 
@@ -87,8 +88,9 @@ and the real catalog tests of `tests/integration/di_effect_data/test_ducklake_la
 ### 6. Documentation follows the contract
 
 The blueprint's target statements and its sentence about what the target record names change to
-the DR-0060 target; the claims test derives the role names it expects from the contract so the two
-cannot drift silently. The evaluation note's sentence about the target record is updated the same
+the DR-0060 target; the claims test derives the role names it expects from the contract and checks
+them in the sentence that names `quant_platform_target_architecture()`, so the two cannot drift
+silently. The evaluation note's sentence about the target record is updated the same
 way. The blueprint's "What Exists Today" table keeps its eleven rows.
 
 ## Alternatives Rejected
