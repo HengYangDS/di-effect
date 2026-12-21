@@ -13,6 +13,7 @@ from collections.abc import Iterable
 from collections.abc import Mapping
 
 from di_effect_data.cdc.events.normalize import parse_ts
+from di_effect_data.cdc.events.timestamps import require_ingest_ts
 from di_effect_stdlib.runtime.time import utc_now
 
 # ============================================================================
@@ -34,10 +35,10 @@ def compute_cdc_lag_seconds(events: Iterable[Mapping[str, object]]) -> float | N
     lags = []
     for event in events:
         source_ts = event.get("source_ts")
-        ingest_ts = event.get("ingest_ts") or source_ts
-        if not source_ts or not ingest_ts:
+        if not source_ts:
             continue
-        lag = (parse_ts(str(ingest_ts)) - parse_ts(str(source_ts))).total_seconds()
+        ingest_ts = require_ingest_ts(event)
+        lag = (parse_ts(ingest_ts) - parse_ts(str(source_ts))).total_seconds()
         lags.append(lag)
     if not lags:
         return None

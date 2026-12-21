@@ -10,9 +10,10 @@ table and immutable once written; table snapshot time is a read pin and not a co
 optional provider time `source_published_at` carries a `source_published_basis` (provider field,
 provider metadata, ingest fallback, unknown, not applicable) and no path invents a time. The
 zipper is an immutable claims table plus an as-of-k derived view: the view filters
-`known_from <= k`, splits at valid-time boundaries, picks the winner per boundary by
-`(known_from, source_priority, revision)`, and yields half-open intervals. A late event appends a
-claim and changes only the view at a later k; a published row is never rewritten.
+`known_from <= k`, splits at valid-time boundaries, picks the winner per interval by valid time
+first and then by `known_from`, `source_priority` and `revision`, and yields half-open intervals.
+A late event appends a claim and changes only the view at a later k; a published row is never
+rewritten.
 
 The repository's zipper (`zipper.py:130-211`) instead sorts events by valid time and closes each
 row at the next event's valid time, so an event applied later with an earlier valid time
@@ -102,20 +103,24 @@ None), groups them by `pk`, and for each key:
 
 1. Takes every `valid_from` and explicit `valid_to` as a boundary and splits the key's timeline
    into half-open elementary intervals `[b_i, b_{i+1})`, the last open to `FAR_FUTURE_TS`.
-2. In each interval, among the claims covering it, picks the winner by
-   `(valid_from, known_from, source_priority, revision, source_position, hash)`, largest first.
-   Valid time dominates: a late claim for an earlier valid time fills the gap before the later
-   claim and never overrides it. At equal valid time the later knowledge wins; at equal knowledge
-   time the higher source priority, then the higher revision, then the later source position, and
-   the hash closes the order so it never depends on input order.
+2. In each interval, among the claims covering it, picks the winner by the largest
+   `(valid_from, known_from, source_priority, revision, source_position, finality, ingested_at,
+payload)`. Valid time dominates: a late claim for an earlier valid time fills the gap before
+   the later claim and never overrides it. At equal valid time the later knowledge wins; at equal
+   knowledge time the higher source priority, then the higher revision, then the later source
+   position, then a final claim over a provisional one, the later arrival and the payload text
+   close the order so it never depends on input order.
 3. Drops an interval with no covering claim. Consecutive intervals whose winner has the same
-   operation and payload hash are one state: an update that changes nothing creates no version.
+   valid time, payload and delete state are one state, so a claim that repeats a value at the
+   same valid time adds no version, while a claim at a later valid time keeps its boundary for a
+   later late event.
 4. Emits one zipper row per remaining interval in valid-time order with `version` numbering from
    1, `valid_from_ts` and `valid_to_ts` from the interval (`FAR_FUTURE_TS` when open),
-   `is_current` on the last row, and the winner's `op`, `payload`, `hash`, `source_ts` (the
-   winner's `valid_from`), `source_seq` (its `source_position`), `ingest_ts` (its `ingested_at`),
-   `known_from`, `source_priority`, `revision` and `finality`. A delete winner emits its closed
-   interval as a row with an empty payload.
+   `is_current` true only when the interval stays open to `FAR_FUTURE_TS`, and the winner's `op`,
+   `payload`, `hash`, `source_ts` (the winner's `valid_from`), `source_seq` (its
+   `source_position`), `ingest_ts` (its `ingested_at`), `known_from`, `source_priority`,
+   `revision` and `finality`. A delete winner emits its closed interval as a row with an empty
+   payload.
 
 Every interval is half-open and the boundaries ascend, so no interval can invert. Running the
 derivation twice on the same claims gives the same rows, and running it on the derived rows

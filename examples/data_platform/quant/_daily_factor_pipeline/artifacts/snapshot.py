@@ -13,9 +13,6 @@ import random
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
-from datetime import UTC
-from datetime import datetime
-from datetime import timedelta
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
@@ -137,6 +134,7 @@ def _build_cdc_events(
     current_rows: Iterable[Row],
     *,
     table: str,
+    ingest_ts: str,
 ) -> list[Event]:
     """Build cdc events."""
     prev_map = _snapshot_map(prev_rows)
@@ -161,7 +159,7 @@ def _build_cdc_events(
                 "op": op,
                 "source_ts": source_ts,
                 "source_seq": seq,
-                "ingest_ts": _shift_ts(source_ts, 1),
+                "ingest_ts": ingest_ts,
                 "payload": dict(current),
                 "table": table,
             }
@@ -179,18 +177,10 @@ def _build_cdc_events(
                 "op": "d",
                 "source_ts": source_ts,
                 "source_seq": seq,
-                "ingest_ts": _shift_ts(source_ts, 1),
+                "ingest_ts": ingest_ts,
                 "payload": None,
                 "table": table,
             }
         )
 
     return events
-
-
-def _shift_ts(value: str, seconds: int) -> str:
-    """Shift timestamp."""
-    shifted = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=UTC) + timedelta(
-        seconds=seconds
-    )
-    return shifted.strftime("%Y-%m-%dT%H:%M:%S")

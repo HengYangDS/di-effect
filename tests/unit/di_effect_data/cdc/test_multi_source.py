@@ -57,7 +57,7 @@ def test_build_multi_source_cdc_payload_metrics() -> None:
     assert metrics["unique_keys"] == 3
     assert metrics["overlap_keys"] == 1
     assert metrics["events_total"] == 4
-    assert metrics["latest_source"]["csv"] == 2
+    assert metrics["latest_source"] == {"rdbms": 0, "csv": 3}
 
 
 def test_fused_cdc_orders_three_sources_without_mutating_rows() -> None:
@@ -186,6 +186,23 @@ def test_fused_cdc_equal_timestamps_follow_declared_source_priority() -> None:
         {"api": api, "database": database}, ingest_ts="2026-01-01T01:00:00"
     )
     assert reversed_payload["metrics"]["latest_source"] == {"api": 1, "database": 0}
+
+
+def test_multi_source_priority_follows_the_declared_source_not_the_row_label() -> None:
+    rdbms_rows = (
+        {"order_id": 1, "updated_at": 10, "source": "vendor_a", "value": "database"},
+        {"order_id": 2, "updated_at": 10, "value": "database"},
+    )
+    csv_rows = ({"order_id": 1, "updated_at": 10, "source": "vendor_b", "value": "csv"},)
+    payload = build_multi_source_cdc_payload(rdbms_rows, csv_rows, ingest_ts="2026-01-02T00:00:00")
+    assert payload["metrics"]["latest_source"] == {"rdbms": 2, "csv": 0}
+    assert [event["op"] for event in payload["events"]] == ["c", "c", "u"]
+    assert [event["source_priority"] for event in payload["events"]] == [2, 2, 1]
+    view = merge_cdc_events(payload["events"])
+    assert [row["payload"] for row in view] == [
+        '{"order_id": 1, "value": "database"}',
+        '{"order_id": 2, "value": "database"}',
+    ]
 
 
 def test_fused_cdc_refuses_rows_without_ingest_time() -> None:

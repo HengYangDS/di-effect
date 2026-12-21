@@ -210,11 +210,143 @@ def test_merge_equals_apply_with_a_late_event() -> None:
 
 
 def test_the_derivation_is_idempotent() -> None:
-    claims = build_claims(_stream())
-    view = as_of_view(claims)
-    assert as_of_view(claims) == view
-    assert as_of_view(claims_from_view(view)) == view
-    assert merge_cdc_events(view) == view
+    events = [
+        *_stream(),
+        _event(
+            "2",
+            "c",
+            "2026-01-01T00:00:00",
+            "2026-01-01T00:00:10",
+            5.0,
+            valid_to="2026-01-01T00:04:00",
+        ),
+        _event("2", "c", "2026-01-01T00:06:00", "2026-01-01T00:06:10", 7.0, source_seq=2),
+    ]
+    view = as_of_view(build_claims(events))
+    again = as_of_view(claims_from_view(view))
+    assert again == view
+    assert as_of_view(claims_from_view(again)) == view
+    assert [row["pk"] for row in view] == ["1", "1", "1", "2", "2"]
+    assert [row["valid_from_ts"] for row in view if row["pk"] == "2"] == [
+        "2026-01-01T00:00:00",
+        "2026-01-01T00:06:00",
+    ]
+    assert [row["valid_to_ts"] for row in view if row["pk"] == "2"] == [
+        "2026-01-01T00:04:00",
+        FAR_FUTURE_TS,
+    ]
+
+
+def test_a_claim_at_a_later_valid_time_keeps_its_boundary() -> None:
+    rows = merge_cdc_events(
+        [
+            _event("1", "u", "2026-01-01T00:00:00", "2026-01-01T00:00:10", 10.0, source_seq=1),
+            _event("1", "u", "2026-01-01T00:10:00", "2026-01-01T00:10:10", 10.0, source_seq=2),
+        ]
+    )
+    assert _spans(rows) == [
+        ("2026-01-01T00:00:00", "2026-01-01T00:10:00", '{"amount": 10.0}'),
+        ("2026-01-01T00:10:00", FAR_FUTURE_TS, '{"amount": 10.0}'),
+    ]
+
+
+def test_a_spoofed_hash_does_not_merge_different_payloads() -> None:
+    events = [
+        _event(
+            "1",
+            "u",
+            "2026-01-01T00:00:00",
+            "2026-01-01T00:00:10",
+            10.0,
+            source_seq=1,
+            hash="sha256:same",
+        ),
+        _event(
+            "1",
+            "u",
+            "2026-01-01T00:05:00",
+            "2026-01-01T00:05:10",
+            20.0,
+            source_seq=2,
+            hash="sha256:same",
+        ),
+    ]
+    rows = merge_cdc_events(events)
+    assert [row["payload"] for row in rows] == ['{"amount": 10.0}', '{"amount": 20.0}']
+
+
+def test_a_final_claim_wins_a_tie_with_a_provisional_one() -> None:
+    base = _event("1", "u", "2026-01-01T00:00:00", "2026-01-01T00:00:10", 10.0)
+    provisional = {**base, "finality": "provisional", "payload": {"amount": 1.0}}
+    final = {**base, "finality": "final", "payload": {"amount": 2.0}}
+    assert [row["payload"] for row in merge_cdc_events([provisional, final])] == ['{"amount": 2.0}']
+    assert [row["payload"] for row in merge_cdc_events([final, provisional])] == ['{"amount": 2.0}']
+    assert [row["finality"] for row in merge_cdc_events([final, provisional])] == ["final"]
+
+
+def test_claim_times_are_checked() -> None:
+    with pytest.raises(ValueError, match="valid_to"):
+        build_claim(
+            _event(
+                "1",
+                "c",
+                "2026-01-01T00:05:00",
+                "2026-01-01T00:05:10",
+                1.0,
+                valid_to="2026-01-01T00:05:00",
+            )
+        )
+    with pytest.raises(ValueError, match="known_from"):
+        build_claim(
+            _event(
+                "1",
+                "c",
+                "2026-01-01T00:00:00",
+                "2026-01-01T00:05:10",
+                1.0,
+                known_from="2026-01-01T00:05:00",
+            )
+        )
+    with pytest.raises(ValueError, match="FAR_FUTURE_TS"):
+        build_claim(_event("1", "c", "2100-01-01T00:00:00", "2100-01-01T00:00:10", 1.0))
+
+
+def test_merge_equals_apply_with_an_explicit_valid_to() -> None:
+    events = [
+        _event("1", "c", "2026-01-01T00:00:00", "2026-01-01T00:00:10", 10.0, source_seq=1),
+        _event(
+            "1",
+            "u",
+            "2026-01-01T00:05:00",
+            "2026-01-01T00:05:10",
+            20.0,
+            source_seq=2,
+            valid_to="2026-01-01T00:10:00",
+        ),
+        _event("1", "u", "2026-01-01T00:07:00", "2026-01-01T00:20:10", 30.0, source_seq=3),
+    ]
+    merged = merge_cdc_events(events)
+    applied = apply_cdc_events(apply_cdc_events([], events[:2]), events[2:])
+    assert applied == merged
+    assert _spans(merged) == [
+        ("2026-01-01T00:00:00", "2026-01-01T00:05:00", '{"amount": 10.0}'),
+        ("2026-01-01T00:05:00", "2026-01-01T00:07:00", '{"amount": 20.0}'),
+        ("2026-01-01T00:07:00", FAR_FUTURE_TS, '{"amount": 30.0}'),
+    ]
+
+
+def test_merge_equals_apply_when_a_late_event_arrives_after_a_repeated_value() -> None:
+    unchanged = _event("1", "u", "2026-01-01T00:00:00", "2026-01-01T00:00:10", 10.0, source_seq=1)
+    repeat = _event("1", "u", "2026-01-01T00:10:00", "2026-01-01T00:10:10", 10.0, source_seq=2)
+    late = _event("1", "u", "2026-01-01T00:05:00", "2026-01-01T00:20:10", 12.0, source_seq=3)
+    merged = merge_cdc_events([unchanged, repeat, late])
+    applied = apply_cdc_events(merge_cdc_events([unchanged, repeat]), [late])
+    assert applied == merged
+    assert _spans(merged) == [
+        ("2026-01-01T00:00:00", "2026-01-01T00:05:00", '{"amount": 10.0}'),
+        ("2026-01-01T00:05:00", "2026-01-01T00:10:00", '{"amount": 12.0}'),
+        ("2026-01-01T00:10:00", FAR_FUTURE_TS, '{"amount": 10.0}'),
+    ]
 
 
 def test_the_winner_at_equal_knowledge_time_follows_priority_then_revision() -> None:

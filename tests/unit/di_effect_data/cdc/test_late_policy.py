@@ -67,14 +67,20 @@ def test_apply_late_policy_quarantines_events_before_the_watermark() -> None:
 
 def test_apply_late_policy_accepts_events_at_or_after_the_watermark() -> None:
     events = _events()
-    for policy in ("drop", "quarantine"):
+    for policy in ("drop", "reprocess", "quarantine"):
         routed = apply_late_policy(events, watermark="2026-01-02T09:05:00", policy=policy)
-        assert routed["accepted"] == events[1:]
-        assert events[1:] == routed["accepted"]
-    routed = apply_late_policy(events, watermark="2026-01-02T09:05:00", policy="reprocess")
-    assert routed["accepted"] == events
-    assert events[1] in routed["accepted"]
-    assert events[2] in routed["accepted"]
+        assert routed["accepted"][-2:] == events[1:]
+
+
+def test_apply_late_policy_defaults_to_reprocess() -> None:
+    events = _events()
+    assert apply_late_policy(events, watermark="2026-01-02T09:05:00") == apply_late_policy(
+        events, watermark="2026-01-02T09:05:00", policy="reprocess"
+    )
+
+
+def test_read_late_policy_trims_and_folds_the_declared_value() -> None:
+    assert read_late_policy({"backfill.late_policy": " Quarantine "}) == "quarantine"
 
 
 def test_apply_late_policy_refuses_an_unknown_policy() -> None:

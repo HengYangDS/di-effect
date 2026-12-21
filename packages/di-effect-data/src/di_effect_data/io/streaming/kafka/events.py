@@ -84,11 +84,12 @@ def _event_from_message(message: object, *, value_format: str) -> _Event:
         event["op"] = "c"
 
     timestamp = getattr(message, "timestamp", None)
-    source_ts = event.get("source_ts")
-    if source_ts is None:
-        formatted = _format_kafka_timestamp(timestamp)
-        if formatted is not None:
-            event["source_ts"] = formatted
+    formatted = _format_kafka_timestamp(timestamp)
+    if event.get("source_ts") is None and formatted is not None:
+        event["source_ts"] = formatted
+    # The broker timestamp is the recorded arrival time when the payload carries none.
+    if not event.get("ingest_ts") and formatted is not None:
+        event["ingest_ts"] = formatted
 
     for attr, key_name in (
         ("topic", "kafka.topic"),

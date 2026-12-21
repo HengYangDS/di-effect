@@ -12,7 +12,6 @@ Boundary: Does not perform ingestion or storage.
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
-from itertools import chain
 
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc.events.normalize import normalize_cdc_events
@@ -44,18 +43,18 @@ def build_fused_cdc_payload(
     ``ts_field``.
     """
     ingest = _require_ingest_ts(ingest_ts)
-    all_rows = []
-    source_counts = {}
+    pairs: list[tuple[str, Mapping[str, object]]] = []
+    source_counts: dict[str, int] = {}
     for name, rows in sources.items():
         rows_list = list(rows)
         source_counts[name] = len(rows_list)
         for row in rows_list:
             row_dict = dict(row)
             row_dict[source_field] = name
-            all_rows.append(row_dict)
+            pairs.append((name, row_dict))
 
     return _fuse_cdc_rows(
-        all_rows,
+        pairs,
         source_counts,
         key_field=key_field,
         ts_field=ts_field,
@@ -98,13 +97,15 @@ def build_multi_source_cdc_payload(
 ) -> dict[str, object]:
     """Build a CDC payload from multiple source rows.
 
-    ``rdbms_rows`` is the declared primary source and wins an equal timestamp over ``csv_rows``.
+    ``rdbms_rows`` is the declared primary source and wins an equal timestamp over ``csv_rows``,
+    whatever the rows' ``source`` label says.
     """
     ingest = _require_ingest_ts(ingest_ts)
     rdbms_list = list(rdbms_rows)
     csv_list = list(csv_rows)
+    pairs = [("rdbms", row) for row in rdbms_list] + [("csv", row) for row in csv_list]
     return _fuse_cdc_rows(
-        chain(rdbms_list, csv_list),
+        pairs,
         {"rdbms": len(rdbms_list), "csv": len(csv_list)},
         key_field=key_field,
         ts_field=ts_field,
@@ -127,7 +128,7 @@ def _require_ingest_ts(value: object) -> str:
 
 
 def _fuse_cdc_rows(
-    rows: Iterable[Mapping[str, object]],
+    pairs: Iterable[tuple[str, Mapping[str, object]]],
     source_counts: Mapping[str, int],
     *,
     key_field: str,
@@ -145,19 +146,18 @@ def _fuse_cdc_rows(
     latest_rank: dict[str, tuple[int, int]] = {}
     priorities = {name: len(source_counts) - index for index, name in enumerate(source_counts)}
 
-    combined_sorted = sorted(rows, key=lambda item: normalize_int(item[ts_field]))
+    combined_sorted = sorted(pairs, key=lambda item: normalize_int(item[1][ts_field]))
     excluded_fields = {source_field, ts_field}
-    for row in combined_sorted:
+    for origin, row in combined_sorted:
         pk = str(row[key_field])
-        source = str(row[source_field])
-        priority = priorities.get(source, 0)
-        sources_by_pk.setdefault(pk, set()).add(source)
+        priority = priorities.get(origin, 0)
+        sources_by_pk.setdefault(pk, set()).add(origin)
         seq_by_pk[pk] = seq_by_pk.get(pk, 0) + 1
         ts_value = normalize_int(row[ts_field])
         rank = (ts_value, priority)
         if pk not in latest_rank or rank >= latest_rank[pk]:
             latest_rank[pk] = rank
-            latest_source[pk] = source
+            latest_source[pk] = origin
         if after_fields is None:
             after = {key: row[key] for key in row if key not in excluded_fields}
         else:
@@ -167,7 +167,7 @@ def _fuse_cdc_rows(
         events.append(
             {
                 "pk": pk,
-                "op": "c" if source == create_source and seq_by_pk[pk] == 1 else "u",
+                "op": "c" if origin == create_source and seq_by_pk[pk] == 1 else "u",
                 "source_ts": _to_ts(ts_value),
                 "source_seq": seq_by_pk[pk],
                 "ingest_ts": ingest_ts,

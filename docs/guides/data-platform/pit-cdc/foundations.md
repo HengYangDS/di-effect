@@ -44,8 +44,10 @@ knowledge time. A provider time is recorded only with the basis that says where 
 no path invents a time: an event without `ingest_ts` is refused rather than given `source_ts`, and
 a provider time without a basis is refused. A table snapshot time is a read pin, not a column.
 
-Events are ordered by `pk`, then `source_ts`, then `source_seq`. `ingest_ts` never decides the
-order.
+Claims keep the arrival order of the events they come from. The view groups them by `pk` in
+ascending valid time; at equal valid time the later `known_from` (which defaults to `ingest_ts`),
+then the higher `source_priority`, the higher `revision`, the later `source_position` and the
+payload text decide the winner.
 
 `binlog_events_to_cdc` in `di_effect_data.cdc.binlog` turns binlog row events (`write_rows`,
 `update_rows`, `delete_rows`, or `insert`, `update`, `delete`) into CDC events; `pk_spec` names the
@@ -70,21 +72,24 @@ the event states one), `event_time`, `ingested_at` (from `ingest_ts`), `known_fr
 pair.
 
 The view splits each key's valid time at every claim's `valid_from` and `valid_to` into half-open
-intervals, and in each interval picks the claim that states the key by
-`(valid_from, known_from, source_priority, revision, source_position)`, largest first: the latest
-valid time wins, a later knowledge time wins at equal valid time, and a late claim for an earlier
-valid time fills the interval before the later claim and never overrides it. An interval that no
-claim covers is dropped, and consecutive intervals with the same operation and payload hash are
-one state. Each remaining interval becomes a row with
+intervals, and in each interval picks the claim that states the key by the largest
+`(valid_from, known_from, source_priority, revision, source_position, finality, ingested_at,
+payload)`: the latest valid time wins, a later knowledge time wins at equal valid time, a final
+claim wins a tie with a provisional one, and a late claim for an earlier valid time fills the
+interval before the later claim and never overrides it. An interval that no claim covers is
+dropped. Consecutive intervals whose winner has the same valid time, payload and delete state are
+one state, so a claim that repeats a value at the same valid time adds no version, while a claim
+at a later valid time keeps its boundary for a later late event. Each remaining interval becomes a
+row with
 
-| Field                                     | Holds                                                         |
-| ----------------------------------------- | ------------------------------------------------------------- |
-| `valid_from_ts`, `valid_to_ts`            | the half-open valid interval; the open end is `FAR_FUTURE_TS` |
-| `is_current`, `version`                   | the last interval is current; versions number from 1 per key  |
-| `pk`, `op`, `payload`, `hash`             | the winning claim's state; a delete has an empty payload      |
-| `source_ts`, `source_seq`                 | the winning claim's valid time and source position            |
-| `ingest_ts`, `known_from`                 | its arrival time and publication time                         |
-| `source_priority`, `revision`, `finality` | its priority, revision and finality                           |
+| Field                                     | Holds                                                                                        |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `valid_from_ts`, `valid_to_ts`            | the half-open valid interval; the open end is `FAR_FUTURE_TS`                                |
+| `is_current`, `version`                   | current only when the interval stays open to `FAR_FUTURE_TS`; versions number from 1 per key |
+| `pk`, `op`, `payload`, `hash`             | the winning claim's state; a delete has an empty payload                                     |
+| `source_ts`, `source_seq`                 | the winning claim's valid time and source position                                           |
+| `ingest_ts`, `known_from`                 | its arrival time and publication time                                                        |
+| `source_priority`, `revision`, `finality` | its priority, revision and finality                                                          |
 
 The intervals are half-open and their boundaries ascend, so no row can have an inverted interval,
 and deriving the view again from the same claims gives the same rows. A late event appends a claim

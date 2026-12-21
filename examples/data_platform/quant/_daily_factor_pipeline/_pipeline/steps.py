@@ -52,13 +52,16 @@ def _make_build_cdc_step(*, checkpoint_path: Path, trade_date: str) -> object:
         store = FileCheckpointStore(str(checkpoint_path))
         prev_payload = store.load(CHECKPOINT_KEY) or {}
         prev_rows = prev_payload.get("rows") or []
-        events = _build_cdc_events(prev_rows, snapshot, table=TABLE_NAME)
+        ingest_ts = _ts_for(trade_date, 8)
+        events = _build_cdc_events(prev_rows, snapshot, table=TABLE_NAME, ingest_ts=ingest_ts)
         normalized = normalize_cdc_events(events)
-        store.save(CHECKPOINT_KEY, {"rows": snapshot, "updated_at": _ts_for(trade_date, 8)})
+        store.save(CHECKPOINT_KEY, {"rows": snapshot, "updated_at": ingest_ts})
         zipper_state_path = checkpoint_path.parent / "zipper_state.json"
         zipper_rows = _load_zipper_state(zipper_state_path)
         if not zipper_rows and prev_rows:
-            baseline_events = _build_cdc_events([], prev_rows, table=TABLE_NAME)
+            baseline_events = _build_cdc_events(
+                [], prev_rows, table=TABLE_NAME, ingest_ts=ingest_ts
+            )
             zipper_rows = apply_cdc_events(zipper_rows, baseline_events)
         zipper_rows = apply_cdc_events(zipper_rows, normalized)
         _save_zipper_state(zipper_state_path, zipper_rows, updated_at=_ts_for(trade_date, 9))

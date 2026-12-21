@@ -44,6 +44,11 @@ def test_compute_cdc_lag_seconds_empty() -> None:
     assert compute_cdc_lag_seconds([{"source_ts": None}]) is None
 
 
+def test_compute_cdc_lag_seconds_refuses_an_event_without_ingest_ts() -> None:
+    with pytest.raises(ValueError, match="ingest_ts"):
+        compute_cdc_lag_seconds([{"source_ts": "2026-01-01T00:00:00"}])
+
+
 def test_compute_pit_merge_latency_s() -> None:
     assert compute_pit_merge_latency_s("2026-01-01T00:00:00", "2026-01-01T00:00:10") == 10.0
 
