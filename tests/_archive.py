@@ -9,7 +9,6 @@ test can check DuckDB's or a warehouse's digest against a third account of the s
 # ============================================================================
 
 import hashlib
-from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from datetime import date
@@ -22,7 +21,6 @@ from pathlib import Path
 from di_effect_data.io.storage.archive.dataset import ArchiveColumn
 from di_effect_data.io.storage.archive.dataset import ArchiveDataset
 from di_effect_data.io.storage.archive.dataset import PartitionDigest
-from di_effect_data.io.storage.archive.layout import partition_name
 
 # ============================================================================
 # Test Data
@@ -77,59 +75,6 @@ def hard_rows(day: date) -> list[dict[str, object]]:
         # A string outside ASCII, whose length is counted in bytes, and a null double.
         _bar("浦发银行", at, None, 300, "中文", day),
     ]
-
-
-class MemorySource:
-    """A warehouse held in memory, whose digest is the reference encoding's.
-
-    ``table`` turns a day's rows and the declared schema into what ``fetch`` returns: a real Arrow
-    table where pyarrow is installed, a double elsewhere.
-    """
-
-    def __init__(
-        self,
-        table: Callable[[list[dict[str, object]], object], object],
-        days: Sequence[date],
-    ) -> None:
-        self.table = table
-        self.rows: dict[date, list[dict[str, object]]] = {day: hard_rows(day) for day in days}
-        self.fail_fetch: date | None = None
-        self.wrong_digest: date | None = None
-        self.schema: object | None = None
-
-    def describe(self) -> Mapping[str, str]:
-        return {"engine": "memory", "version": "1"}
-
-    def partitions(self, dataset: ArchiveDataset, through: date) -> Sequence[date]:
-        return [day for day in self.rows if day <= through and dataset is BARS]
-
-    def digest(self, dataset: ArchiveDataset, day: date) -> PartitionDigest:
-        digest = reference_digest(dataset, self.rows[day])
-        if day == self.wrong_digest:
-            return PartitionDigest(rows=digest.rows, watermark=digest.watermark, checksum="0" * 32)
-        return digest
-
-    def fetch(self, dataset: ArchiveDataset, day: date) -> object:
-        if day == self.fail_fetch:
-            raise ConnectionError("the warehouse went away")
-        return self.table(self.rows[day], self.schema or dataset.arrow_schema())
-
-
-def archive_tree(root: Path) -> dict[str, bytes]:
-    """Return every file of BARS under an archive root except the lock, with its bytes."""
-    home = root / BARS.name
-    if not home.exists():
-        return {}
-    return {
-        path.relative_to(home).as_posix(): path.read_bytes()
-        for path in sorted(home.rglob("*"))
-        if path.is_file() and path.name != "_writer.lock"
-    }
-
-
-def published_file(root: Path, day: date) -> Path:
-    """Return the path of a published day's file of BARS."""
-    return root / BARS.name / partition_name(BARS, day) / "part-0.parquet"
 
 
 def reference_digest(

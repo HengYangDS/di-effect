@@ -1,12 +1,12 @@
 """Lakehouse export.
 
-Responsibility: Pull closed trading-day partitions from a warehouse source into a DuckLake table,
-one transaction per day, appending the manifest row with the partition's stamp and enforcing the
-DuckLake write discipline.
+Responsibility: Pull closed trading-day partitions from a warehouse source into a ``curated``
+DuckLake table, one transaction per day, appending the manifest row with the partition's stamp and
+enforcing the DuckLake write discipline.
 Usage: Call ``export_lake`` with a DuckDB connection that already has the lake catalog attached, a
-declaration and a ``LakeSource``.
+``curated`` declaration and a ``LakeSource``.
 Boundary: No catalog or DuckLake extension management; no warehouse dialect (that is the source's);
-no delete, update or replacement of lake rows.
+no delete, update or replacement of lake rows; no writer for the ``raw`` or ``research`` namespace.
 """
 
 # ============================================================================
@@ -25,10 +25,10 @@ from attrs import frozen
 
 from di_effect_data.io.storage.ducklake import run_ducklake_transaction
 from di_effect_data.io.storage.lakehouse._duckdb import count
+from di_effect_data.io.storage.lakehouse._duckdb import ensure_table
 from di_effect_data.io.storage.lakehouse._duckdb import execute
 from di_effect_data.io.storage.lakehouse._duckdb import fetch
 from di_effect_data.io.storage.lakehouse._duckdb import registered
-from di_effect_data.io.storage.lakehouse._duckdb import table_exists
 from di_effect_data.io.storage.lakehouse._sql import date_literal
 from di_effect_data.io.storage.lakehouse._sql import literal
 from di_effect_data.io.storage.lakehouse._sql import quoted
@@ -36,6 +36,7 @@ from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
 from di_effect_data.io.storage.lakehouse.dataset import PartitionStamp
 from di_effect_data.io.storage.lakehouse.dataset import plain_identifier
+from di_effect_data.io.storage.lakehouse.dataset import require_namespace
 from di_effect_data.io.storage.lakehouse.encoding import check_order_key
 from di_effect_data.io.storage.lakehouse.encoding import duckdb_converted_sql
 from di_effect_data.io.storage.lakehouse.encoding import duckdb_row_sql
@@ -149,22 +150,24 @@ def apply_write_discipline(
     alias: str = "lake",
     expiry: str = DEFAULT_EXPIRY,
 ) -> None:
-    """Set the catalog options of the DuckLake write discipline; idempotent.
+    """Set the catalog options of the DuckLake write discipline; idempotent without a write.
 
     Inlining is turned off so exported rows are always written as data files, and expiry is made a
-    long global interval because DuckLake has no per-table expiry.
+    long global interval because DuckLake has no per-table expiry. An option that already holds its
+    value is not set again, so a second writer of a catalog that already carries the discipline
+    writes nothing.
     """
     alias = plain_identifier(alias, field="alias")
     if not isinstance(expiry, str) or not expiry.strip():
         raise ValueError("expiry must be a non-empty interval")
-    execute(
-        connection,
-        f"CALL {alias}.set_option('data_inlining_row_limit', 0)",
-    )
-    execute(
-        connection,
-        f"CALL {alias}.set_option('expire_older_than', {literal(expiry)})",
-    )
+    current = _catalog_options(connection, alias=alias)
+    for option, value, expression in (
+        ("data_inlining_row_limit", "0", "0"),
+        ("expire_older_than", expiry, literal(expiry)),
+    ):
+        if current.get(option) == value:
+            continue
+        execute(connection, f"CALL {alias}.set_option('{option}', {expression})")
 
 
 def export_lake(
@@ -195,10 +198,11 @@ def export_lake(
         expiry: The DuckLake ``expire_older_than`` interval the discipline sets.
 
     Raises:
-        LakeError: The source changed or removed exported rows; a day holds no rows, rows outside
-            the day, a null order column or a duplicate order key; or the written lake rows do not
-            stamp as the source's rows.
+        LakeError: The declaration is not in the ``curated`` namespace; the source changed or
+            removed exported rows; a day holds no rows, rows outside the day, a null order column
+            or a duplicate order key; or the written lake rows do not stamp as the source's rows.
     """
+    require_namespace(dataset, "curated")
     alias = plain_identifier(alias, field="alias")
     descriptor = dict(source.describe())
     engine = str(descriptor.get("engine", ""))
@@ -230,6 +234,17 @@ def export_lake(
 # ============================================================================
 
 
+def _catalog_options(connection: object, *, alias: str) -> dict[str, str]:
+    """Return the catalog's current global option values."""
+    rows = fetch(
+        connection,
+        f"SELECT option_name, value FROM {alias}.options()"  # noqa: S608
+        " WHERE scope = 'GLOBAL'",
+        refusal=f"duckdb could not read the options of catalog {alias!r}",
+    )
+    return {str(name): str(value) for name, value in rows}
+
+
 def _chosen_days(
     dataset: LakeDataset,
     source: LakeSource,
@@ -259,7 +274,7 @@ def _export_day(
     """Export one day in the open transaction; return whether it wrote a revision."""
     label = f"{dataset.name} {day.isoformat()}"
     execute(connection, _manifest_ddl(alias))
-    _ensure_table(connection, dataset, alias=alias)
+    ensure_table(connection, dataset, alias=alias)
     latest = _latest_revision(connection, dataset, day, alias=alias)
     with _source_rows(connection, dataset, source, day, label=label) as day_rows:
         check_order_key(connection, dataset, day_rows, day=day)
@@ -269,7 +284,7 @@ def _export_day(
         if latest is not None and latest.stamp() == stamp:
             return False
         partition = _partition(dataset, day, alias=alias)
-        written = f"{alias}.{dataset.name}"
+        written = f"{alias}.{dataset.qualified}"
         if latest is None:
             execute(connection, f"INSERT INTO {written} SELECT * FROM {day_rows}")  # noqa: S608
             _verify(connection, dataset, partition, stamp, label=label)
@@ -295,7 +310,7 @@ def _export_day(
         execute(
             connection,
             f"INSERT INTO {written} SELECT s.* FROM {day_rows} AS s"  # noqa: S608
-            f" WHERE NOT EXISTS (SELECT 1 FROM {alias}.{dataset.name} AS l"
+            f" WHERE NOT EXISTS (SELECT 1 FROM {alias}.{dataset.qualified} AS l"
             f" WHERE l.{quoted(dataset.partition_column)} = {date_literal(day)} AND {keys})",
         )
         _verify(connection, dataset, partition, stamp, label=label)
@@ -341,21 +356,6 @@ def _manifest_ddl(alias: str) -> str:
     return f"CREATE TABLE IF NOT EXISTS {alias}.{MANIFEST_TABLE} ({columns})"
 
 
-def _ensure_table(connection: object, dataset: LakeDataset, *, alias: str) -> None:
-    """Create the dataset table partitioned by its trading-day column when absent."""
-    if table_exists(connection, dataset.name, alias=alias):
-        return
-    execute(
-        connection,
-        f"CREATE TABLE IF NOT EXISTS {alias}.{dataset.name} ({dataset.duckdb_columns()})",
-    )
-    execute(
-        connection,
-        f"ALTER TABLE {alias}.{dataset.name}"
-        f" SET PARTITIONED BY ({quoted(dataset.partition_column)})",
-    )
-
-
 def _latest_revision(
     connection: object,
     dataset: LakeDataset,
@@ -368,7 +368,7 @@ def _latest_revision(
         connection,
         f"SELECT {MANIFEST_SELECT} FROM {alias}.{MANIFEST_TABLE}"  # noqa: S608
         " WHERE dataset = ? AND partition_day = ? ORDER BY revision DESC LIMIT 1",
-        (dataset.name, day),
+        (dataset.qualified, day),
     )
     return ManifestRevision.from_row(rows[0]) if rows else None
 
@@ -376,7 +376,7 @@ def _latest_revision(
 def _partition(dataset: LakeDataset, day: date, *, alias: str) -> str:
     """Return the query that reads one day's rows of the lake table."""
     return (
-        f"SELECT * FROM {alias}.{dataset.name}"  # noqa: S608
+        f"SELECT * FROM {alias}.{dataset.qualified}"  # noqa: S608
         f" WHERE {quoted(dataset.partition_column)} = {date_literal(day)}"
     )
 
@@ -442,7 +442,7 @@ def _append_manifest(
         connection,
         f"INSERT INTO {alias}.{MANIFEST_TABLE} VALUES ({placeholders})",  # noqa: S608
         (
-            dataset.name,
+            dataset.qualified,
             day,
             revision,
             stamp.rows,

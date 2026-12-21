@@ -24,10 +24,11 @@ pipelines for orchestrators, and describing data for catalogs and lineage. Start
   snapshot, catalog and lineage payloads, redaction, audit events, telemetry.
 - [IR Execution Architecture](ir-execution-architecture.md): the pipeline IR, its hashes and the
   audit envelope.
-- [DuckLake Research Zone](ducklake-research-zone.md): a research dataset's snapshots, pinned reads,
-  refused write conflicts, and small writes held inside the catalog.
-- [Archive Lake](archive-lake.md): the daily export of a warehouse dataset into Parquet, its
-  manifest, and the reconciliation that quarantines a damaged partition.
+- [DuckLake Research Zone](ducklake-research-zone.md): the lake's `raw`, `curated` and `research`
+  namespaces and their one writer each, the export and raw manifests, pinned reads and refused
+  write conflicts, and the research factors derived from curated bars.
+- [Archive Lake](archive-lake.md): the frozen read-only archive of a warehouse dataset in Parquet,
+  its manifest, and the reconciliation that reports a disagreeing partition without changing it.
 - [Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md): which package integrates
   which external system.
 - [Quant Blueprint](quant-platform-blueprint.md): a target design for a quant data platform.

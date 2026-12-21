@@ -1,18 +1,14 @@
 """Archive-lake manifest.
 
-Responsibility: Own the manifest record of one archived dataset, its byte-stable serialisation, and
-its atomic replacement.
-Usage: The export and the reconciliation read and replace it; a reader trusts a partition only when
-the manifest lists it.
-Boundary: No partition files and no digest computation.
+Responsibility: Own the manifest record of one archived dataset and its byte-stable serialisation.
+Usage: The reconciliation reads it; a reader trusts a partition only when the manifest lists it.
+Boundary: No partition files, no digest computation and no write.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import os
-import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -149,20 +145,6 @@ def read_manifest(path: Path) -> ArchiveManifest | None:
         return _parsed(parse_json_mapping(text))
     except (ValueError, TypeError, KeyError) as exc:
         raise ArchiveError(f"{path.name} is not a readable manifest: {exc}") from None
-
-
-def write_manifest(path: Path, manifest: ArchiveManifest) -> None:
-    """Replace a manifest atomically: a reader sees the old one or the new one, never a part."""
-    handle, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
-    try:
-        with os.fdopen(handle, "wb") as stream:
-            stream.write(manifest_bytes(manifest))
-            stream.flush()
-            os.fsync(stream.fileno())
-        Path(temporary).replace(path)
-    except BaseException:
-        Path(temporary).unlink(missing_ok=True)
-        raise
 
 
 # ============================================================================

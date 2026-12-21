@@ -21,8 +21,14 @@ import dagster
 import pytest
 
 from examples.data_platform.archive.pipeline import ENV_ROOT
-from examples.data_platform.research.pipeline import ENV_CATALOG
-from examples.data_platform.research.pipeline import ENV_DATA
+from examples.data_platform.lakehouse.pipeline import ENV_CATALOG
+from examples.data_platform.lakehouse.pipeline import ENV_DATA
+from examples.data_platform.lakehouse.pipeline import ENV_DATABASE
+from examples.data_platform.lakehouse.pipeline import ENV_ENDPOINT
+from examples.data_platform.lakehouse.pipeline import ENV_PASSWORD
+from examples.data_platform.lakehouse.pipeline import ENV_TABLE
+from examples.data_platform.lakehouse.pipeline import ENV_TIMEZONE
+from examples.data_platform.lakehouse.pipeline import ENV_USER
 from tests._factories import repository_root
 
 # ============================================================================
@@ -34,8 +40,18 @@ pytestmark = pytest.mark.integration
 REPOSITORY = "examples.data_platform.stacks.dagster.repository"
 # Dagster's command loads the module in a child process; generous for a slow host.
 VALIDATE_TIMEOUT_SECONDS = 120
-# The three variables the research job reads when a run starts.
-JOB_SETTINGS = (ENV_ROOT, ENV_CATALOG, ENV_DATA)
+# Every variable the archive, lakehouse and research jobs read when a run starts.
+JOB_SETTINGS = (
+    ENV_ROOT,
+    ENV_CATALOG,
+    ENV_DATA,
+    ENV_TIMEZONE,
+    ENV_ENDPOINT,
+    ENV_USER,
+    ENV_PASSWORD,
+    ENV_DATABASE,
+    ENV_TABLE,
+)
 # A fresh interpreter is the only way to be sure no earlier import reused a module built with the
 # settings present.
 _LOAD_RESEARCH_LOCATION = """
@@ -74,14 +90,14 @@ def test_the_code_location_loads_with_its_jobs_schedules_and_sensor() -> None:
     sensors = {sensor.name for sensor in definitions.sensors or ()}
 
     assert {
-        "archive_bars_export",
         "archive_bars_reconcile",
         "hot_path_l1_skeleton",
+        "lake_bars_export",
         "research_bar_factors",
     } <= jobs
     assert {
-        "archive_bars_export_schedule",
         "archive_bars_reconcile_schedule",
+        "lake_bars_export_schedule",
         "research_bar_factors_schedule",
     } <= schedules
     assert sensors == {"hot_path_l1_skeleton_event_sensor"}
@@ -120,9 +136,10 @@ def test_the_research_code_location_loads_without_the_job_settings() -> None:
 
     assert completed.returncode == 0, completed.stderr
     payload = json.loads(completed.stdout.strip().splitlines()[-1])
-    assert "research_bar_factors" in payload["jobs"]
+    assert {"lake_bars_export", "research_bar_factors"} <= set(payload["jobs"])
     factors = payload["schedules"]["research_bar_factors_schedule"]
+    lake_export = payload["schedules"]["lake_bars_export_schedule"]
     reconcile = payload["schedules"]["archive_bars_reconcile_schedule"]
     _minute, _hour, day, month, weekday = factors.split()
     assert (day, month, weekday) == ("*", "*", "*")
-    assert _minutes(factors) > _minutes(reconcile)
+    assert 0 < _minutes(lake_export) < _minutes(reconcile) < _minutes(factors)

@@ -4,8 +4,8 @@ Responsibility: Bind a DolphinDB DFS table to a session — validated location p
 ``loadTable`` script prefix, ``describe()``, the column-type lookup, the checked-declaration set
 and the select-one-day script — and hold the template that checks a declaration against the
 table's column types.
-Usage: ``DolphinDbArchiveSource``, ``DolphinDbLakeSource`` and ``DolphinDbWarmBackTarget`` extend
-the bases here and supply their own type rules and error.
+Usage: ``DolphinDbLakeSource`` and ``DolphinDbWarmBackTarget`` extend the bases here and supply
+their own type rules and error.
 Boundary: No session lifecycle; no row conversion.
 """
 

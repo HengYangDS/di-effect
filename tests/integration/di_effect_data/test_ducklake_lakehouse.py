@@ -1,15 +1,18 @@
-"""Acceptance of the lakehouse export and warm-back against a real DuckLake catalog.
+"""Acceptance of the lakehouse export, raw landing and warm-back against a real DuckLake catalog.
 
 They run only when a catalog and a data directory are named in the environment, as the other
-DuckLake integration tests do. The export reads a warehouse held in a DuckDB temporary table, so
-every statement the export and the warm-back issue is DuckLake's own.
+DuckLake integration tests do. The export and raw landing read a warehouse held in a DuckDB
+temporary table, so every statement they and the warm-back issue is DuckLake's own.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import json
 import os
+import subprocess
+import sys
 from collections.abc import Iterator
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -34,11 +37,17 @@ except ImportError:  # pragma: no cover - the extras are optional
 import di_effect_data.io.storage.ducklake as ducklake_module
 from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
+from di_effect_data.io.storage.lakehouse.encoding import duckdb_stamp
 from di_effect_data.io.storage.lakehouse.export import MANIFEST_TABLE
 from di_effect_data.io.storage.lakehouse.export import LakeExport
 from di_effect_data.io.storage.lakehouse.export import export_lake
+from di_effect_data.io.storage.lakehouse.landing import RawLanding
+from di_effect_data.io.storage.lakehouse.landing import RawManifestRevision
+from di_effect_data.io.storage.lakehouse.landing import lake_raw_manifest
+from di_effect_data.io.storage.lakehouse.landing import land_raw_ods
 from di_effect_data.io.storage.lakehouse.warmback import WarmBack
 from di_effect_data.io.storage.lakehouse.warmback import warm_back
+from tests._factories import repository_root
 from tests._lakehouse import BARS
 from tests._lakehouse import SOURCE_TYPES
 from tests._lakehouse import hard_rows
@@ -77,6 +86,50 @@ ADDED = {
     "trade_day": SECOND,
     "dt": SECOND,
 }
+
+# Each contender lands the same new object for one day, starting together, then reports what its
+# landing did. The catalog and the data directory reach it through the environment.
+_LAND_CHILD = """
+import json, os, sys, time
+from datetime import date
+from pathlib import Path
+
+from attrs import evolve
+
+from di_effect_data.io.storage.ducklake import connect_ducklake
+from di_effect_data.io.storage.lakehouse.landing import land_raw_ods
+from tests._lakehouse import BARS, SOURCE_TYPES, hard_rows
+
+dataset, day_text, fingerprint, barrier, name = sys.argv[1:6]
+dataset = evolve(BARS, namespace="raw", name=dataset)
+day = date.fromisoformat(day_text)
+connection = connect_ducklake(
+    catalog=os.environ["DI_EFFECT_DUCKLAKE_CATALOG"],
+    data_path=os.environ["DI_EFFECT_DUCKLAKE_DATA"],
+)
+rows = hard_rows(day)[:3]
+columns = list(SOURCE_TYPES)
+select = ", ".join(f'CAST(? AS {kind}) AS "{column}"' for column, kind in SOURCE_TYPES.items())
+parameters = [row[column] for row in rows for column in columns]
+connection.execute(
+    "CREATE TEMP TABLE _land_source AS "
+    + " UNION ALL ".join(f"SELECT {select}" for _ in rows),
+    parameters,
+)
+root = Path(barrier)
+(root / name).touch()
+deadline = time.monotonic() + 60
+while len(list(root.iterdir())) < 2 and time.monotonic() < deadline:
+    time.sleep(0.05)
+landing = land_raw_ods(
+    connection, dataset, connection.sql("SELECT * FROM _land_source"), day=day,
+    fingerprint=fingerprint,
+)
+connection.close()
+print(json.dumps({"written": landing.written, "revision": landing.revision, "rows": landing.rows}))
+"""
+CHILD_TIMEOUT_SECONDS = 120
+
 
 # ============================================================================
 # Fakes
@@ -182,7 +235,8 @@ def _count(connection: object, dataset: LakeDataset, day: date, snapshot: int | 
     pin = "" if snapshot is None else f" AT (VERSION => {snapshot})"
     return int(
         connection.execute(
-            f"SELECT count(*) FROM lake.{dataset.name}{pin} WHERE dt = DATE '{day.isoformat()}'"
+            f"SELECT count(*) FROM lake.{dataset.qualified}{pin}"
+            f" WHERE dt = DATE '{day.isoformat()}'"
         ).fetchone()[0]
     )
 
@@ -194,7 +248,7 @@ def _manifest(
     return connection.execute(
         f"SELECT partition_day, revision, rows, high_water_mark, fingerprint"
         f" FROM lake.{MANIFEST_TABLE}{pin} WHERE dataset = ? ORDER BY partition_day, revision",
-        [dataset.name],
+        [dataset.qualified],
     ).fetchall()
 
 
@@ -252,11 +306,12 @@ def test_the_write_discipline_options_and_partitioning_hold(
     assert options["data_inlining_row_limit"] == "0"
     assert options["expire_older_than"] == "3650 days"
     partitions = sorted(
-        path.parent.name for path in (data / "main" / dataset.name).rglob("dt=*/ducklake-*.parquet")
+        path.parent.name
+        for path in (data / "curated" / dataset.name).rglob("dt=*/ducklake-*.parquet")
     )
     assert partitions == ["dt=2026-01-02", "dt=2026-01-05"]
     files = connection.execute(
-        f"SELECT count(*) FROM ducklake_list_files('lake', '{dataset.name}')"
+        f"SELECT count(*) FROM ducklake_list_files('lake', '{dataset.name}', schema => 'curated')"
     ).fetchone()[0]
     assert files == 2
 
@@ -346,3 +401,85 @@ def test_warm_back_from_a_pinned_snapshot_loads_once_and_skips_on_repeat(
 
     assert current == WarmBack(loaded=(SECOND,), unchanged=(FIRST,))
     assert target.tables[SECOND].num_rows == 6
+
+
+def test_a_raw_day_lands_once_per_fingerprint(
+    lake: tuple[object, LakeDataset, Path],
+) -> None:
+    connection, _curated, _data = lake
+    raw = evolve(BARS, namespace="raw", name=f"raw_bars_{uuid4().hex[:10]}")
+    source = WarehouseSource(connection, raw, (FIRST, SECOND))
+    stamp = reference_stamp(raw, hard_rows(FIRST))
+    landing = land_raw_ods(
+        connection, raw, source.fetch(raw, FIRST), day=FIRST, fingerprint="object-1"
+    )
+
+    assert landing == RawLanding(written=True, revision=1, rows=5)
+    assert _count(connection, raw, FIRST) == 5
+    assert lake_raw_manifest(connection, raw) == (
+        RawManifestRevision(raw.qualified, FIRST, 1, 5, "object-1"),
+    )
+    partition = f"SELECT * FROM lake.{raw.qualified} WHERE dt = DATE '{FIRST.isoformat()}'"
+    assert duckdb_stamp(connection, raw, f"({partition})") == stamp
+    before = _snapshot(connection)
+
+    again = land_raw_ods(
+        connection, raw, source.fetch(raw, FIRST), day=FIRST, fingerprint="object-1"
+    )
+
+    assert again == RawLanding(written=False, revision=1, rows=0)
+    assert _snapshot(connection) == before
+    assert _count(connection, raw, FIRST) == 5
+    assert len(lake_raw_manifest(connection, raw)) == 1
+
+
+def test_two_landings_of_one_object_leave_it_once(
+    lake: tuple[object, LakeDataset, Path],
+    tmp_path: Path,
+) -> None:
+    connection, _curated, _data = lake
+    raw = evolve(BARS, namespace="raw", name=f"raw_bars_{uuid4().hex[:10]}")
+    source = WarehouseSource(connection, raw, (FIRST,))
+    land_raw_ods(connection, raw, source.fetch(raw, FIRST), day=FIRST, fingerprint="seed")
+    barrier = tmp_path / "barrier"
+    barrier.mkdir()
+
+    contenders = [
+        subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                _LAND_CHILD,
+                raw.name,
+                FIRST.isoformat(),
+                "object-2",
+                str(barrier),
+                name,
+            ],
+            cwd=repository_root(),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        for name in ("a", "b")
+    ]
+    outcomes: list[dict[str, object]] = []
+    try:
+        for process in contenders:
+            output, errors = process.communicate(timeout=CHILD_TIMEOUT_SECONDS)
+            assert process.returncode == 0, errors
+            outcomes.append(json.loads(output.strip().splitlines()[-1]))
+    finally:
+        for process in contenders:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+
+    assert sorted(outcome["written"] for outcome in outcomes) == [False, True]
+    assert [outcome["revision"] for outcome in outcomes] == [2, 2]
+    assert sorted(outcome["rows"] for outcome in outcomes) == [0, 3]
+    assert _count(connection, raw, FIRST) == 3
+    assert [(r.revision, r.rows, r.fingerprint) for r in lake_raw_manifest(connection, raw)] == [
+        (1, 5, "seed"),
+        (2, 3, "object-2"),
+    ]

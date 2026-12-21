@@ -1,7 +1,6 @@
-"""Dagster projections of the archive-lake pipelines.
+"""Dagster projection of the archive-lake reconciliation pipeline.
 
-Responsibility: compile the archive's export and reconcile specs once and project each into
-Dagster definitions.
+Responsibility: compile the archive reconcile spec once and project it into Dagster definitions.
 Usage: import from the Dagster code location and focused tests.
 Boundary: compilation and projection wiring only; adapter semantics stay in platform modules.
 """
@@ -15,7 +14,6 @@ from di_effect_orchestration.runtime.compilation import compile_orchestration_so
 from di_effect_orchestration.runtime.projection_bundle import OrchestrationProjectionBundle
 
 # isort: split
-from examples.data_platform.archive.pipeline import build_archive_export_spec
 from examples.data_platform.archive.pipeline import build_archive_reconcile_spec
 
 # ============================================================================
@@ -23,9 +21,8 @@ from examples.data_platform.archive.pipeline import build_archive_reconcile_spec
 # ============================================================================
 
 
-def build_archive_dagster_projection_bundles() -> tuple[OrchestrationProjectionBundle, ...]:
-    """Return the Dagster projections of the export and the reconcile pipelines, in that order."""
-    return tuple(
-        build_dagster_projection_bundle(compile_orchestration_source(spec, None))
-        for spec in (build_archive_export_spec(), build_archive_reconcile_spec())
+def build_archive_dagster_projection_bundle() -> OrchestrationProjectionBundle:
+    """Return the Dagster projection of the archive reconcile pipeline."""
+    return build_dagster_projection_bundle(
+        compile_orchestration_source(build_archive_reconcile_spec(), None)
     )

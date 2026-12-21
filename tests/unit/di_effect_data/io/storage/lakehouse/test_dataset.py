@@ -8,6 +8,8 @@ import pytest
 
 from di_effect_data.io.storage.lakehouse.dataset import LakeColumn
 from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
+from di_effect_data.io.storage.lakehouse.dataset import LakeError
+from di_effect_data.io.storage.lakehouse.dataset import require_namespace
 from tests._lakehouse import BARS
 
 # ============================================================================
@@ -26,6 +28,7 @@ def _dataset(**overrides: object) -> LakeDataset:
     """Return a valid declaration with some fields replaced."""
     fields: dict[str, object] = {
         "name": "bars",
+        "namespace": "curated",
         "partition_column": "dt",
         "columns": (
             LakeColumn("symbol", "string"),
@@ -167,3 +170,19 @@ def test_a_date_watermark_is_accepted() -> None:
     dataset = _dataset(watermark="dt")
 
     assert dataset.column(dataset.watermark).kind == "date"
+
+
+def test_a_qualified_name_joins_the_namespace_and_the_name() -> None:
+    assert BARS.namespace == "curated"
+    assert BARS.qualified == "curated.bars"
+
+
+def test_a_namespace_outside_the_set_is_refused() -> None:
+    with pytest.raises(ValueError, match="namespace 'staging' must be one of"):
+        _dataset(namespace="staging")
+
+
+def test_a_writer_accepts_only_its_namespace() -> None:
+    assert require_namespace(BARS, "curated") is BARS
+    with pytest.raises(LakeError, match="curated writer refuses a 'raw' declaration"):
+        require_namespace(_dataset(namespace="raw"), "curated")

@@ -1,7 +1,8 @@
 """DuckDB calls shared by the lakehouse modules.
 
 Responsibility: Run statements and queries with an engine error turned into a ``LakeError``, ask
-whether a catalog table exists, and hold registered rows under a fresh name for one block.
+whether a catalog table exists, create a declared table in its namespace schema, and hold
+registered rows under a fresh name for one block.
 Usage: Internal to the lakehouse package.
 Boundary: No connection lifecycle and no transaction; the caller owns both.
 """
@@ -18,6 +19,8 @@ from typing import cast
 from uuid import uuid4
 
 from di_effect_core.typing.dynamic import DynamicValue
+from di_effect_data.io.storage.lakehouse._sql import quoted
+from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
 from di_effect_data.runtime.integrations.dependencies import data_runtime_optional_dependency
 from di_effect_data.runtime.integrations.registry import DEPENDENCY_DUCKDB
@@ -67,13 +70,32 @@ def count(connection: object, statement: str, parameters: Sequence[object] = ())
     return int(cast("int", fetch(connection, statement, parameters)[0][0] or 0))
 
 
-def table_exists(connection: object, name: str, *, alias: str) -> bool:
-    """Return whether a table of that name exists in the catalog's main schema."""
+def table_exists(
+    connection: object,
+    name: str,
+    *,
+    alias: str,
+    schema: str = "main",
+) -> bool:
+    """Return whether a table of that name exists in the catalog's named schema."""
     statement = (
         "SELECT count(*) FROM duckdb_tables()"
-        " WHERE database_name = ? AND schema_name = 'main' AND table_name = ?"
+        " WHERE database_name = ? AND schema_name = ? AND table_name = ?"
     )
-    return bool(count(connection, statement, (alias, name)))
+    return bool(count(connection, statement, (alias, schema, name)))
+
+
+def ensure_table(connection: object, dataset: LakeDataset, *, alias: str) -> None:
+    """Create the dataset's namespace schema and table when absent, partitioned by its day."""
+    if table_exists(connection, dataset.name, alias=alias, schema=dataset.namespace):
+        return
+    relation = f"{alias}.{dataset.qualified}"
+    execute(connection, f"CREATE SCHEMA IF NOT EXISTS {alias}.{dataset.namespace}")
+    execute(connection, f"CREATE TABLE IF NOT EXISTS {relation} ({dataset.duckdb_columns()})")
+    execute(
+        connection,
+        f"ALTER TABLE {relation} SET PARTITIONED BY ({quoted(dataset.partition_column)})",
+    )
 
 
 @contextmanager

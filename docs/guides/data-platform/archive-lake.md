@@ -6,28 +6,31 @@ relations:
   part_of: README.md
 ---
 
-# Data Platform - The Archive Lake
+# Data Platform - The Frozen Archive Lake
 
-The archive lake keeps a cold copy of warehouse datasets as plain Parquet. Each dataset is exported
-once a day and checked by a second engine, so a backtest that reads it can tell a verified partition
-from a half-written or damaged one. `di_effect_data.io.storage.archive` owns the contract, and
-`di_effect_data.io.connectors.database.dolphindb.archive` reads from DolphinDB.
+The archive lake keeps a cold copy of warehouse datasets as plain Parquet. It is frozen read-only:
+it accepts no new export. Its storage package declares datasets, reads manifests, encodes rows and
+reconciles the archive, and holds no operation that writes a partition or a manifest. New history
+goes to the lake's `curated` namespace through the lakehouse export described in the
+[DuckLake Research Zone](ducklake-research-zone.md) guide. `di_effect_data.io.storage.archive` owns
+the contract.
 
 ## Layout
 
 ```text
 <root>/<dataset>/<partition column>=<yyyy-MM-dd>/part-0.parquet
-<root>/<dataset>/_manifest.json     the partitions a reader may trust, written last
-<root>/<dataset>/_quarantine/       partitions reconciliation took out, each with finding.json
-<root>/<dataset>/_writer.lock       held by the one export or reconciliation running
+<root>/<dataset>/_manifest.json     the partitions a reader may trust
 ```
 
 The files hold the declared columns; the partition column is carried by the path, so a reader with
 Hive partitioning types it as a date and prunes by it.
 
 **A reader trusts a partition only when the manifest lists it.** A directory the manifest does not
-name is mid-write or left by a crash, and is ignored. The manifest also records each partition's row
-count, watermark and checksum, so a reader can prove what it read.
+name is ignored. The manifest also records the encoding version, the column kinds, and each
+partition's row count, watermark and checksum, so a reader can prove what it read.
+
+An archive root left with `_writer.lock` or `_quarantine` entries from earlier exports is read as it
+is: reconciliation ignores them, and the owner may delete them.
 
 ## Declaring a dataset
 
@@ -48,48 +51,35 @@ BARS = ArchiveDataset(
 )
 ```
 
-`order` must identify each row of a day: an export refuses a day in which two rows share it or one
-holds a null. A `double` declares the decimals its checksum keeps, and a `timestamp` its unit. The
-DolphinDB source compares the declaration with the table's column types and refuses a mismatch by
-naming the column. A changed declaration is a new dataset: the export refuses a manifest written for
-another one.
+`order` must identify each row of a day. A `double` declares the decimals its checksum keeps, and a
+`timestamp` its unit. A changed declaration is a new dataset: reconciliation refuses a manifest
+written for another one by naming the dataset.
 
-## The two operations
+## Reconciliation
 
-| Call                                               | What it does                                                                                          |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `export_archive(dataset, source, root, through=…)` | Exports every closed day up to `through` that the manifest does not list; `days=` names them instead. |
-| `reconcile_archive(dataset, root)`                 | Recomputes every listed partition with DuckDB and quarantines each that disagrees.                    |
+| Call                               | What it does                                                                                                                |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `reconcile_archive(dataset, root)` | Recomputes every listed partition with DuckDB and compares it and the listed files with the manifest; reports each finding. |
 
 ```python
-from datetime import date
-
-from di_effect_adapters.database.dolphindb.sessions.wrapper import DolphinDbSession
-from di_effect_data.io.connectors.database.dolphindb.archive import DolphinDbArchiveSource
-from di_effect_data.io.storage.archive.export import export_archive
 from di_effect_data.io.storage.archive.reconcile import reconcile_archive
 
-session = DolphinDbSession("warehouse:8848", user=user, password=password)
-source = DolphinDbArchiveSource(session, database="dfs://market", table="bars")
-export_archive(BARS, source, "/data/archive", through=date(2026, 1, 5))
 report = reconcile_archive(BARS, "/data/archive")
 assert report.clean, report.findings
 ```
 
-An export stages every chosen day, writes its file with the declared schema, recomputes the digest
-over the file with DuckDB, and publishes only when it equals the digest DolphinDB computed on the
-server. If any day fails, nothing is published. A published day is never rewritten: exporting it
-again does nothing when the warehouse still agrees, and is refused when the warehouse changed it.
+For each partition the manifest lists, reconciliation reads the listed files, computes the row
+count, watermark and checksum with DuckDB, an engine other than the one that wrote them, and
+reports any file that is missing, unreadable or different. It refuses an archive that has no
+manifest.
 
-Reconciliation removes a disagreeing partition from the manifest first, then moves its files to
-`_quarantine/`. The next export writes that day again from the warehouse, so a corruption is caught,
-reported, and repaired without an operator.
+Reconciliation is read-only: it takes no lock, rewrites no manifest, moves or deletes no file, and
+creates no directory. A root the caller can only read reconciles, and a disagreeing partition stays
+listed and in place; the archive reads as unclean.
 
-The [archive example](../../../examples/data_platform/archive/README.md) schedules both operations
-in Dagster and lists the settings it reads from the environment.
-
-Install the `archive` extra of `di-effect-data`. The DolphinDB source also needs the `dolphindb`
-extra of `di-effect-adapters`.
+The [archive example](../../../examples/data_platform/archive/README.md) schedules reconciliation in
+Dagster and lists the settings it reads from the environment. Reconciliation reads Parquet through
+DuckDB; the archive's own Parquet encoding needs the `archive` extra of `di-effect-data`.
 
 ## The checksum
 
@@ -102,22 +92,23 @@ differently.
 
 ## Recovery
 
-| What happened                         | What the archive does                             | What to do                                  |
-| ------------------------------------- | ------------------------------------------------- | ------------------------------------------- |
-| An export failed                      | Nothing was published; the manifest is unchanged. | Run it again.                               |
-| A partition was damaged               | Reconciliation quarantined it and failed its run. | Nothing: the next export writes it again.   |
-| The warehouse changed a published day | The export refuses the day.                       | Decide the correction; it is not automatic. |
-| A day's order is not a key            | The export refuses the day.                       | Fix the duplicate rows in the warehouse.    |
-| The warehouse is down                 | The archive stays readable up to its watermarks.  | Run the export when the warehouse is back.  |
+| What happened                      | What reconciliation does                                     | What to do                                                      |
+| ---------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------- |
+| A partition's files are missing    | Reports the partition missing; the archive is unclean.       | Restore the files; the archive accepts no new export.           |
+| A partition's files are unreadable | Reports the partition unreadable with the reason.            | Restore the original files, or migrate the dataset to the lake. |
+| A partition's rows or size differ  | Reports a mismatch; the files and manifest stay as they are. | Restore the original files, or migrate the dataset to the lake. |
+| The archive has no manifest        | Refuses the archive.                                         | Point at the dataset root that holds its manifest.              |
 
 ## Limits
 
-- The archive root is a POSIX filesystem. Object storage and replication need a lock and a
-  manifest-then-files check of their own.
-- Each digest builds one string per partition in both engines. A day of minute bars is well within
+- The archive package writes nothing: it cannot export or repair a partition. New history comes
+  only from the lake's curated export.
+- No archive dataset is registered in the lake catalog: registration hands its files to compaction
+  and expiry, which its read-only licence and classification policy forbids. It retires when its
+  last dataset is migrated and reconciled.
+- Each checksum builds one string per partition in DuckDB. A day of minute bars is well within
   that; a much larger partition should be split finer.
-- A double that is NaN, infinite, or too large for an integer at its scale cannot be encoded. The
-  staged verification fails and the export refuses the day.
-- Reconciliation compares the archive with its manifest, not with the warehouse.
+- A double that is NaN, infinite, or too large for an integer at its scale cannot be encoded;
+  reconciliation reports the partition unreadable or a mismatch.
 
 Back: [Data Platform Guide](README.md)

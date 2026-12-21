@@ -1,38 +1,32 @@
 """Archive-lake reconciliation.
 
 Responsibility: Recompute every published partition with DuckDB, an engine other than the one that
-wrote its files, and quarantine and unlist each partition that disagrees with the manifest.
-Usage: Schedule ``reconcile_archive`` after the export; a report that is not clean fails the run.
-A reader checks one listed partition with ``partition_finding`` before it trusts the files.
-Boundary: Compares the archive with its manifest, not with the warehouse; repairs nothing itself
-(the next export writes an unlisted day again).
+wrote its files, and report each partition that disagrees with the manifest. The archive is frozen
+read-only, so reconciliation changes nothing.
+Usage: Schedule ``reconcile_archive`` over a frozen archive; a report that is not clean fails the
+run. A reader checks one listed partition with ``partition_finding`` before it trusts the files.
+Boundary: Compares the archive with its manifest, not with the warehouse; writes nothing and holds
+no lock.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import tempfile
 from datetime import date
 from pathlib import Path
 from typing import Literal
 
-from attrs import evolve
 from attrs import frozen
 
 from di_effect_data.io.storage.archive.dataset import ArchiveDataset
 from di_effect_data.io.storage.archive.dataset import ArchiveError
 from di_effect_data.io.storage.archive.encoding import duckdb_digest
 from di_effect_data.io.storage.archive.layout import MANIFEST
-from di_effect_data.io.storage.archive.layout import QUARANTINE
-from di_effect_data.io.storage.archive.layout import hold_dataset
 from di_effect_data.io.storage.archive.layout import partition_name
 from di_effect_data.io.storage.archive.manifest import PartitionEntry
 from di_effect_data.io.storage.archive.manifest import check_manifest
-from di_effect_data.io.storage.archive.manifest import entry_record
 from di_effect_data.io.storage.archive.manifest import read_manifest
-from di_effect_data.io.storage.archive.manifest import write_manifest
-from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 
 # ============================================================================
 # Types and Constants
@@ -63,7 +57,7 @@ class ArchiveReconciliation:
 
     Attributes:
         checked: Every day the manifest listed when the reconciliation started.
-        findings: The days it quarantined and removed from the manifest.
+        findings: The days that disagree with the manifest; they stay listed and in place.
     """
 
     checked: tuple[date, ...]
@@ -81,41 +75,30 @@ class ArchiveReconciliation:
 
 
 def reconcile_archive(dataset: ArchiveDataset, root: Path | str) -> ArchiveReconciliation:
-    """Check every published partition of a dataset against its manifest.
+    """Check every published partition of a dataset against its manifest, writing nothing.
 
-    A partition that disagrees is first removed from the manifest, so no reader trusts it, and then
-    moved to ``_quarantine/`` beside a ``finding.json``. Every other partition stays in place.
+    A partition that disagrees is reported and left in place and listed; the archive is unclean
+    until its owner decides what to do with it. A directory left by an earlier export, such as a
+    writer lock or a quarantine directory, is ignored.
 
     Raises:
-        ArchiveError: The dataset is held by another writer, has no manifest, or its manifest
-            belongs to another declaration.
+        ArchiveError: The dataset has no manifest, or its manifest belongs to another declaration.
     """
-    with hold_dataset(Path(root), dataset) as home:
-        manifest = read_manifest(home / MANIFEST)
-        if manifest is None:
-            raise ArchiveError(
-                f"{dataset.name}: no manifest under the archive root; nothing has been exported"
-                " there, or the root is not the archive's"
-            )
-        check_manifest(manifest, dataset)
-        listed = sorted(manifest.partitions.items())
-        findings = [
-            finding
-            for key, entry in listed
-            if (finding := partition_finding(dataset, Path(root), date.fromisoformat(key), entry))
-            is not None
-        ]
-        if findings:
-            reported = {finding.day.isoformat() for finding in findings}
-            write_manifest(
-                home / MANIFEST,
-                evolve(
-                    manifest,
-                    partitions={key: entry for key, entry in listed if key not in reported},
-                ),
-            )
-            for finding in findings:
-                _quarantine(home, dataset, finding, manifest.partitions[finding.day.isoformat()])
+    home = Path(root) / dataset.name
+    manifest = read_manifest(home / MANIFEST)
+    if manifest is None:
+        raise ArchiveError(
+            f"{dataset.name}: no manifest under the archive root; nothing has been exported"
+            " there, or the root is not the archive's"
+        )
+    check_manifest(manifest, dataset)
+    listed = sorted(manifest.partitions.items())
+    findings = [
+        finding
+        for key, entry in listed
+        if (finding := partition_finding(dataset, Path(root), date.fromisoformat(key), entry))
+        is not None
+    ]
     return ArchiveReconciliation(
         checked=tuple(date.fromisoformat(key) for key, _ in listed),
         findings=tuple(findings),
@@ -163,30 +146,3 @@ def partition_finding(
     if differences:
         return ArchiveFinding(day=day, kind="mismatch", detail="; ".join(differences))
     return None
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _quarantine(
-    home: Path,
-    dataset: ArchiveDataset,
-    finding: ArchiveFinding,
-    entry: PartitionEntry,
-) -> None:
-    """Move a reported partition's files out of the published paths, beside the finding."""
-    name = partition_name(dataset, finding.day)
-    (home / QUARANTINE).mkdir(exist_ok=True)
-    holder = Path(tempfile.mkdtemp(prefix=f"{name}.", dir=home / QUARANTINE))
-    directory = home / name
-    if directory.exists():
-        directory.replace(holder / name)
-    record = {
-        "detail": finding.detail,
-        "kind": finding.kind,
-        "partition": finding.day.isoformat(),
-        "replaced_entry": entry_record(entry),
-    }
-    write_json_mapping(holder / "finding.json", record)

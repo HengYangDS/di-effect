@@ -1,4 +1,4 @@
-"""Tests for the archive lake's dataset declaration and its writer lock."""
+"""Tests for the archive lake's dataset declaration."""
 
 # ============================================================================
 # Imports
@@ -7,15 +7,16 @@
 from datetime import date
 from pathlib import Path
 
+import duckdb
 import pytest
 
 import di_effect_data.io.storage.archive.dataset as dataset_module
 from di_effect_data.io.storage.archive.dataset import ArchiveColumn
 from di_effect_data.io.storage.archive.dataset import ArchiveDataset
-from di_effect_data.io.storage.archive.dataset import ArchiveError
-from di_effect_data.io.storage.archive.layout import hold_dataset
 from di_effect_data.io.storage.archive.layout import partition_name
 from tests._archive import BARS
+from tests._archive import hard_rows
+from tests._archive import write_with_duckdb
 
 # ============================================================================
 # Fakes
@@ -159,14 +160,29 @@ def test_a_partition_directory_is_named_with_an_iso_date() -> None:
     assert partition_name(BARS, date(2026, 1, 2)) == "dt=2026-01-02"
 
 
-def test_a_second_holder_of_a_dataset_is_refused(tmp_path: Path) -> None:
-    with hold_dataset(tmp_path, BARS) as home:
-        assert home == tmp_path / "bars"
-        with (
-            pytest.raises(ArchiveError, match="held by another export or reconciliation"),
-            hold_dataset(tmp_path, BARS),
-        ):
-            pass
+def test_a_hive_read_types_the_partition_column_as_a_date(tmp_path: Path) -> None:
+    first, second = date(2026, 1, 2), date(2026, 1, 5)
+    for day in (first, second):
+        write_with_duckdb(
+            tmp_path / BARS.name / partition_name(BARS, day) / "part-0.parquet", hard_rows(day)
+        )
+    glob = str(tmp_path / BARS.name / "dt=*" / "*.parquet").replace("'", "''")
+    connection = duckdb.connect()
+    try:
+        columns = connection.execute(
+            f"DESCRIBE SELECT * FROM read_parquet('{glob}', hive_partitioning = true)"
+        ).fetchall()
+        typed = {row[0]: row[1] for row in columns}
+        distinct = connection.execute(
+            f"SELECT DISTINCT dt FROM read_parquet('{glob}', hive_partitioning = true) ORDER BY dt"
+        ).fetchall()
+        filtered = connection.execute(
+            f"SELECT count(*) FROM read_parquet('{glob}', hive_partitioning = true)"
+            " WHERE dt = DATE '2026-01-02'"
+        ).fetchone()[0]
+    finally:
+        connection.close()
 
-    with hold_dataset(tmp_path, BARS):
-        pass
+    assert typed["dt"] == "DATE"
+    assert distinct == [(first,), (second,)]
+    assert filtered == len(hard_rows(first))

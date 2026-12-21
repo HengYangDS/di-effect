@@ -235,6 +235,7 @@ def test_a_partition_column_that_is_not_a_date_is_refused() -> None:
 def test_a_microsecond_timestamp_has_nothing_to_match() -> None:
     dataset = LakeDataset(
         name="bars",
+        namespace="curated",
         partition_column="dt",
         columns=(
             LakeColumn("symbol", "string"),

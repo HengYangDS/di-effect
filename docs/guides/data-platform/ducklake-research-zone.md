@@ -6,11 +6,15 @@ relations:
   part_of: README.md
 ---
 
-# Data Platform - The DuckLake Research Zone
+# Data Platform - The DuckLake Lake and Research Zone
 
-A research dataset is a table in a DuckLake catalog: a Postgres database that records snapshots,
-plus the Parquet files the table's data is written to. `di_effect_data.io.storage.ducklake` gives
-six operations over it, and it keeps the catalog's connection string out of every message it raises.
+A DuckLake catalog records snapshots over Parquet files. The lake holds three policy namespaces:
+`raw` for raw ODS landing, `curated` for exported history in the facts zone, and `research` for
+research-derived data. A namespace is neither an authorization nor a retention boundary; the
+catalog is. `di_effect_data.io.storage.ducklake` gives six operations over the adapter and keeps the
+catalog's connection string out of every message it raises;
+`di_effect_data.io.storage.lakehouse` declares lake tables and holds the one writer of each
+namespace.
 
 ## Configuration
 
@@ -41,19 +45,73 @@ an exception is safe.
 | `run_ducklake_transaction(…)`    | Runs a read-and-write in one transaction, again when a conflict refuses it. |
 | `replace_ducklake_partitions(…)` | Makes the named partitions hold exactly the given rows.                     |
 
+Each operation's dataset argument is a plain table name in the catalog's `main` schema, or a
+qualified `namespace.table` of two plain identifiers. A replace-mode write creates the namespace
+schema and the table when absent. The adapter holds no namespace policy: the lakehouse writers do.
+
 ```python
 import pyarrow as pa
 
-ducklake.write_ducklake_dataset(connection, "factor", pa.Table.from_pylist(rows), mode="replace")
+ducklake.write_ducklake_dataset(
+    connection, "research.factor", pa.Table.from_pylist(rows), mode="replace"
+)
 
 snapshots = ducklake.list_ducklake_snapshots(connection)
 pinned = ducklake.read_ducklake_dataset(
-    connection, "factor", snapshot=snapshots[-1].snapshot_id
+    connection, "research.factor", snapshot=snapshots[-1].snapshot_id
 )
 ```
 
-`mode="replace"` creates the dataset when it does not exist, so the first write of a dataset needs
-no separate DDL.
+## Declaring a lake table
+
+A lake table is declared once as a `LakeDataset`: its name, namespace, partition column, columns
+and their kinds, order, watermark and exchange-local time zone.
+
+```python
+from di_effect_data.io.storage.lakehouse.dataset import LakeColumn, LakeDataset
+
+BARS = LakeDataset(
+    name="bars",
+    namespace="curated",
+    partition_column="dt",
+    columns=(
+        LakeColumn("instrument", "string"),
+        LakeColumn("ts", "timestamp", unit="ms"),
+        LakeColumn("close", "double", scale=4),
+        LakeColumn("volume", "integer"),
+        LakeColumn("dt", "date"),
+    ),
+    order=("instrument", "ts"),
+    watermark="ts",
+    time_zone="Asia/Shanghai",
+)
+```
+
+The namespace must be one of `raw`, `curated` or `research`, and the table's `qualified` name is
+`namespace.name`. A naive timestamp from the source is read in the declared exchange-local time
+zone; the lake stores instants as `TIMESTAMP WITH TIME ZONE`.
+
+## One writer per namespace
+
+| Namespace  | Writer                                                               | What it does                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `curated`  | `export_lake(connection, dataset, source, *, through, …)`            | Pulls closed days from a warehouse source (`LakeSource`, such as `DolphinDbLakeSource`) into `curated.<name>`, one transaction per day. Each published day appends a revision to `lake_export_manifest` carrying its row count, high-water mark and fingerprint. A day whose source stamp equals its latest revision writes nothing; a day whose exported rows the source changed or removed is refused. |
+| `raw`      | `land_raw_ods(connection, dataset, data, *, day, fingerprint, …)`    | Replaces one day's partition with a source object's rows in one transaction and appends a `lake_raw_manifest` revision carrying the row count and the object's fingerprint. A repeated fingerprint writes nothing; rows outside the day, no rows, or an empty fingerprint are refused.                                                                                                                   |
+| `research` | `replace_research_partitions(connection, dataset, data, *, days, …)` | Replaces the named days (delete, then append), creating the table in the `research` schema when absent; call it inside the transaction that read what it writes.                                                                                                                                                                                                                                         |
+
+Each writer refuses a declaration in another namespace before it reads or writes the catalog. The
+first write creates the namespace schema and the table, partitioned by the declared day column.
+Both manifest tables stay in the catalog's `main` schema, and their `dataset` column records the
+qualified name.
+
+Before a writer commits, `apply_write_discipline` sets the catalog's options: row inlining is off so
+exported rows are always written as data files, and expiry is a long global interval (3650 days by
+default), because DuckLake has no per-table expiry. An option that already holds its value is not
+set again, so a catalog that carries the discipline is not written to.
+
+Partitions are stamped with lake encoding v1 (`lakehouse.encoding`): the row count, the maximum of
+the watermark column and the MD5 of the encoded rows in declared order. The exporter and the raw
+landing verify that the written partition stamps as the source rows before recording the revision.
 
 ## Two behaviours that surprise callers
 
@@ -61,9 +119,10 @@ no separate DDL.
 `DuckLakeError` naming the version, and returns no rows. The same holds for an instant after the
 last snapshot or before the first.
 
-**A small dataset has no files.** DuckLake inlines a small write into the catalog, so a dataset can
-hold rows while its directory holds no Parquet file. Never infer a dataset's size or emptiness from
-its files; read the row count through the catalog.
+**A small dataset has no files.** DuckLake inlines a small write into the catalog, so a dataset
+written outside the lakehouse write discipline can hold rows while its directory holds no Parquet
+file. Never infer a dataset's size or emptiness from its files; read the row count through the
+catalog.
 
 ## Read, then write, in one transaction
 
@@ -75,10 +134,10 @@ the next attempt reads what the other writer committed:
 
 ```python
 def derive(lake: object) -> int:
-    current = ducklake.read_ducklake_dataset(lake, "factor")
+    current = ducklake.read_ducklake_dataset(lake, "research.factor")
     rows = recompute(current)
     return ducklake.replace_ducklake_partitions(
-        lake, "factor", rows, column="dt", values=[day]
+        lake, "research.factor", rows, column="dt", values=[day]
     )
 
 
@@ -92,31 +151,44 @@ the caller unchanged; a commit refused for another reason, or refused on every a
 caller already holds aborts it, and DuckDB offers no way to ask whether a connection is in one.
 
 Which concurrent changes conflict is DuckLake's rule, not this module's. Two transactions that both
-only insert into a table both commit, so two writers that each add the same day leave it twice. A
-transaction that deletes from a table that another inserted into is refused, also when its delete
-matched no row. `replace_ducklake_partitions` deletes before it inserts, so of two transactions that
-replace partitions of one dataset at once, only one commits; a derived dataset written that way
-cannot hold a day twice. `tests/integration/di_effect_data/` and
-`tests/integration/examples/test_research_factor_job.py` prove these with two operating-system
-processes, because one interpreter cannot.
+only insert into a table both commit. A transaction that deletes from a table another inserted into
+is refused, also when its delete matched no row. The raw landing replaces a day by deleting before
+it inserts, and the research writer does the same, so of two transactions that replace the same
+partition at once only one commits and the retried one reads what the other recorded.
+`tests/integration/di_effect_data/` and `tests/integration/examples/test_research_factor_job.py`
+prove these with two operating-system processes, because one interpreter cannot.
 
 ## A derived dataset: the daily bar factors
 
-The [research example](../../../examples/data_platform/research/README.md) is the first job built on
-these operations. Each day after the archive's reconciliation, it reads the bars archive's manifest,
-checks each day it is about to use with the archive's own partition check, and derives one row per
-instrument and day with DuckDB over the published files. Each row records the day's checksum and the
-factor version, and a run rewrites only the days whose checksum or version changed, so raising the
-version recomputes the history while the old version stays readable at an earlier snapshot.
+The [lakehouse example](../../../examples/data_platform/lakehouse/README.md) exports closed days of
+DolphinDB bars into `curated.bars` every night, after the exchange has closed the day. The
+[research example](../../../examples/data_platform/research/README.md) runs after it. It reads the
+export manifest's latest revision per listed day of `curated.bars`; before deriving a chosen day it
+computes that day's lake partition stamp and compares it with the revision's stamp (rows, high-water
+mark and fingerprint), and a mismatch fails the run naming the day before anything is written. It
+derives one row per instrument and day with DuckDB over `curated.bars` itself and replaces the
+chosen days in `research.bar_factors_daily` through `replace_research_partitions`. Each row records
+`source_revision`, `source_fingerprint` and `factor_version`. A run rewrites only the days whose
+revision, fingerprint or version changed, so raising the version recomputes the history while the
+old version stays readable at an earlier snapshot.
+
+## The archive lake
+
+The archive lake is frozen read-only and is not registered in this catalog; its files are reconciled
+in place. See [Archive Lake](archive-lake.md).
 
 ## Limits
 
+- Namespaces do not enforce authorization or retention; grants and deletion belong to the catalog.
 - Snapshots are numbered per catalog, not per dataset, and an inlined write's change record names a
   file rather than a table. Every listed version is a valid pin for any dataset that existed at it,
   but the list cannot be narrowed to one dataset.
+- Expiry is a single catalog-wide option; DuckLake 1.1 has no per-table expiry.
 - The `ducklake` DuckDB extension is installed and loaded by DuckDB on first attach. On a host with
   neither network nor a pre-seeded extension cache, that attach fails; the error names the alias.
-- Provisioning the catalog, running the export job and landing the archive files belong to the
-  platform's own changes, not to this module.
+- Existing `main`-schema tables from earlier lakehouse runs are not migrated; a caller migrating
+  one starts a `curated` table.
+- Provisioning the catalog, the warehouse connection and the schedules belongs to the platform's
+  own changes, not to these modules.
 
 Back: [Data Platform Guide](README.md)

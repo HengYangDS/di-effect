@@ -1,15 +1,15 @@
 """Research-lake daily bar factors spec source.
 
 Responsibility:
-    Derive the research lake's daily bar factors from the archive lake's verified bars, and build
+    Derive the research lake's daily bar factors from the curated lake's verified bars, and build
     the daily pipeline that runs the derivation.
 Usage:
     Import the spec builder from the projection helpers; Dagster runs the step through the
     examples' code location. The settings are read when the step runs, never at import.
 Boundary:
     The derivation and its pipeline only; DuckLake's transaction and partition semantics stay in
-    ``di_effect_data.io.storage.ducklake``, the archive's contract and its checks in
-    ``di_effect_data.io.storage.archive``.
+    ``di_effect_data.io.storage.ducklake``, the lakehouse contract and its stamps in
+    ``di_effect_data.io.storage.lakehouse``.
 """
 
 # ============================================================================
@@ -19,32 +19,35 @@ Boundary:
 import os
 from collections.abc import Mapping
 from datetime import date
-from pathlib import Path
 
+from attrs import evolve
 from attrs import frozen
 
 from di_effect_core.typing.dynamic import DynamicValue
-from di_effect_data.io.storage.archive.dataset import ArchiveError
-from di_effect_data.io.storage.archive.layout import MANIFEST
-from di_effect_data.io.storage.archive.layout import partition_name
-from di_effect_data.io.storage.archive.manifest import PartitionEntry
-from di_effect_data.io.storage.archive.manifest import check_manifest
-from di_effect_data.io.storage.archive.manifest import read_manifest
-from di_effect_data.io.storage.archive.reconcile import partition_finding
 from di_effect_data.io.storage.ducklake import DuckLakeCommit
 from di_effect_data.io.storage.ducklake import connect_ducklake
-from di_effect_data.io.storage.ducklake import replace_ducklake_partitions
 from di_effect_data.io.storage.ducklake import run_ducklake_transaction
-from di_effect_data.io.storage.ducklake import write_ducklake_dataset
+from di_effect_data.io.storage.lakehouse._duckdb import fetch
+from di_effect_data.io.storage.lakehouse._duckdb import table_exists
+from di_effect_data.io.storage.lakehouse._sql import date_literal
+from di_effect_data.io.storage.lakehouse._sql import quoted
+from di_effect_data.io.storage.lakehouse.dataset import LakeColumn
+from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
+from di_effect_data.io.storage.lakehouse.dataset import LakeError
+from di_effect_data.io.storage.lakehouse.encoding import duckdb_stamp
+from di_effect_data.io.storage.lakehouse.export import MANIFEST_SELECT
+from di_effect_data.io.storage.lakehouse.export import MANIFEST_TABLE
+from di_effect_data.io.storage.lakehouse.export import ManifestRevision
+from di_effect_data.io.storage.lakehouse.export import apply_write_discipline
+from di_effect_data.io.storage.lakehouse.research import replace_research_partitions
 from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.dsl.steps import step
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_stdlib.config.env import require_env
 
 # isort: split
-from examples.data_platform.archive.pipeline import BARS_ARCHIVE
-from examples.data_platform.archive.pipeline import BARS_DATASET_ID
-from examples.data_platform.archive.pipeline import ENV_ROOT
+from examples.data_platform.lakehouse.pipeline import BARS_LAKE
+from examples.data_platform.lakehouse.pipeline import BARS_LAKE_DATASET_ID
 
 # ============================================================================
 # Types and Constants
@@ -55,20 +58,42 @@ from examples.data_platform.archive.pipeline import ENV_ROOT
 FACTOR_VERSION = "1"
 FACTORS_DATASET = "bar_factors_daily"
 FACTORS_DATASET_ID = "ds://research/bar_factors_daily"
-# Cron in UTC, after the archive's reconciliation at 01:30, so a day it unlists that night is not
-# derived.
+FACTORS_LAKE = LakeDataset(
+    name=FACTORS_DATASET,
+    namespace="research",
+    partition_column="dt",
+    columns=(
+        LakeColumn("dt", "date"),
+        LakeColumn("instrument", "string"),
+        LakeColumn("ret", "double", scale=6),
+        LakeColumn("volatility", "double", scale=6),
+        LakeColumn("volume", "integer"),
+        LakeColumn("amount", "double", scale=2),
+        LakeColumn("vwap", "double", scale=6),
+        LakeColumn("zscore", "double", scale=6),
+        LakeColumn("source_revision", "integer"),
+        LakeColumn("source_fingerprint", "string"),
+        LakeColumn("factor_version", "string"),
+    ),
+    order=("instrument",),
+    watermark="dt",
+    time_zone="Asia/Shanghai",
+)
+# Cron in UTC, after the lake export at 00:30, so a day the export committed is derived the same
+# morning.
 FACTORS_SCHEDULE = "0 2 * * *"
 
 ENV_CATALOG = "DI_EFFECT_DUCKLAKE_CATALOG"
 ENV_DATA = "DI_EFFECT_DUCKLAKE_DATA"
 
 _ALIAS = "lake"
-# One day's factors over its listed files: one row per instrument. Its parameters are the day, the
-# manifest's checksum, the factor version, and the list of files.
-_DAY_FACTORS = """
+# One day's factors over the curated bars of that day: one row per instrument. Its parameters are
+# the day, the manifest revision and fingerprint, the factor version, and the day again.
+_DAY_FACTORS = f"""
 SELECT CAST(? AS DATE) AS dt, instrument, ret, volatility, volume, amount, vwap,
        (ret - avg(ret) OVER ()) / nullif(stddev_samp(ret) OVER (), 0) AS zscore,
-       CAST(? AS VARCHAR) AS source_checksum, CAST(? AS VARCHAR) AS factor_version
+       CAST(? AS BIGINT) AS source_revision, CAST(? AS VARCHAR) AS source_fingerprint,
+       CAST(? AS VARCHAR) AS factor_version
 FROM (
     SELECT instrument,
            arg_max(close, ts) / arg_min(open, ts) - 1 AS ret,
@@ -79,7 +104,8 @@ FROM (
     FROM (
         SELECT instrument, ts, open, close, volume, amount,
                ln(close / lag(close) OVER (PARTITION BY instrument ORDER BY ts)) AS log_return
-        FROM read_parquet(?, hive_partitioning = false)
+        FROM {_ALIAS}.{BARS_LAKE.qualified}
+        WHERE {quoted(BARS_LAKE.partition_column)} = CAST(? AS DATE)
     )
     GROUP BY instrument
 )
@@ -88,9 +114,8 @@ FROM (
 
 @frozen
 class ResearchSettings:
-    """Where the archive is, and the DuckLake catalog the factors are written to."""
+    """The DuckLake catalog the factors are read from and written to."""
 
-    archive_root: Path
     catalog: str
     data_path: str
 
@@ -103,7 +128,6 @@ class ResearchSettings:
             return str(require_env(key, environ=values, case_insensitive=False))
 
         return cls(
-            archive_root=Path(required(ENV_ROOT)),
             catalog=required(ENV_CATALOG),
             data_path=required(ENV_DATA),
         )
@@ -133,7 +157,7 @@ def run_bar_factors(
     dataset: str = FACTORS_DATASET,
     version: str = FACTOR_VERSION,
 ) -> DuckLakeCommit[FactorWrite]:
-    """Derive every listed day whose source or factor version changed, in one retried transaction.
+    """Derive each listed day whose source or version changed, in one retried transaction.
 
     Returns:
         What the committed transaction wrote, and how many attempts it took.
@@ -142,11 +166,10 @@ def run_bar_factors(
         catalog=settings.catalog, data_path=settings.data_path, alias=_ALIAS
     )
     try:
+        apply_write_discipline(connection, alias=_ALIAS)
         return run_ducklake_transaction(
             connection,
-            lambda lake: derive_bar_factors(
-                lake, settings.archive_root, dataset=dataset, version=version
-            ),
+            lambda lake: derive_bar_factors(lake, dataset=dataset, version=version),
             alias=_ALIAS,
         )
     finally:
@@ -155,67 +178,59 @@ def run_bar_factors(
 
 def derive_bar_factors(
     connection: object,
-    archive_root: Path,
     *,
     dataset: str = FACTORS_DATASET,
     version: str = FACTOR_VERSION,
 ) -> FactorWrite:
-    """Write the factors of every listed day whose checksum or version differs from the dataset's.
+    """Write the factors of every listed day whose lake revision or version differs.
 
     It runs inside the transaction its caller holds, as ``run_ducklake_transaction`` provides: it
-    reads what the dataset holds, checks and derives the chosen days, and replaces them. Replacing
-    deletes before it inserts, so of two overlapping runs DuckLake refuses one commit, and that run
-    derives again from what the other wrote.
+    reads the export manifest and what the factor dataset records, verifies each chosen day's lake
+    rows against the manifest's latest revision, derives the chosen days from the curated table,
+    and replaces them in the research namespace. Replacing deletes before it inserts, so of two
+    overlapping runs DuckLake refuses one commit, and that run derives again from what the other
+    wrote.
 
     Raises:
-        ArchiveError: The archive has no manifest or another declaration's, or a chosen day fails
-            the archive's partition check; nothing has been written.
+        LakeError: The catalog has no export manifest, or a chosen day's lake rows do not stamp as
+            the manifest's latest revision for the day; nothing has been written.
         ValueError: ``dataset`` is not a plain identifier.
     """
-    if not (dataset.isascii() and dataset.isidentifier()):
-        raise ValueError(f"dataset must be a plain identifier, not {dataset!r}")
+    factors = evolve(FACTORS_LAKE, name=dataset)
     lake: DynamicValue = connection
-    manifest = read_manifest(archive_root / BARS_ARCHIVE.name / MANIFEST)
-    if manifest is None:
-        raise ArchiveError(
-            f"{BARS_ARCHIVE.name}: no manifest under the archive root; nothing has been exported"
-            " there, or the root is not the archive's"
+    if not table_exists(lake, MANIFEST_TABLE, alias=_ALIAS):
+        raise LakeError(
+            "lake: the catalog holds no lake_export_manifest; the curated bars have not been"
+            " exported"
         )
-    check_manifest(manifest, BARS_ARCHIVE)
-    exists = bool(
-        lake.execute(
-            "SELECT count(*) FROM duckdb_tables()"
-            " WHERE database_name = ? AND schema_name = 'main' AND table_name = ?",
-            [_ALIAS, dataset],
-        ).fetchall()[0][0]
-    )
-    held = _held(lake, dataset) if exists else {}
-    chosen: dict[date, PartitionEntry] = {}
-    for key, entry in sorted(manifest.partitions.items()):
-        day = date.fromisoformat(key)
-        if held.get(day) != {(entry.checksum, version)}:
-            chosen[day] = entry
+    revisions = _latest_revisions(lake)
+    if not revisions:
+        return FactorWrite(days=(), rows=0)
+    exists = table_exists(lake, factors.name, alias=_ALIAS, schema=factors.namespace)
+    held = _held(lake, factors) if exists else {}
+    chosen = {
+        day: revision
+        for day, revision in revisions.items()
+        if held.get(day) != {(revision.revision, revision.fingerprint, version)}
+    }
     if not chosen:
         return FactorWrite(days=(), rows=0)
-    for day, entry in chosen.items():
-        finding = partition_finding(BARS_ARCHIVE, archive_root, day, entry)
-        if finding is not None:
-            raise ArchiveError(f"bars {day.isoformat()} {finding.kind}: {finding.detail}")
-    rows = _factors(lake, archive_root, chosen, version)
+    for day, revision in chosen.items():
+        _check_day(lake, day, revision)
+    rows = _factors(lake, chosen, version)
     days = tuple(chosen)
-    if exists:
-        written = replace_ducklake_partitions(
-            lake, dataset, rows, column="dt", values=days, alias=_ALIAS
-        )
-    else:
-        written = write_ducklake_dataset(lake, dataset, rows, mode="replace", alias=_ALIAS)
+    written = replace_research_partitions(lake, factors, rows, days=days, alias=_ALIAS)
     return FactorWrite(days=days, rows=written)
 
 
 def build_bar_factors_spec() -> PipelineSpec:
-    """Build the daily pipeline that derives the bar factors from the archive."""
+    """Build the daily pipeline that derives the bar factors from the curated lake."""
 
-    @step(name="derive_bar_factors", inputs=(BARS_DATASET_ID,), outputs=(FACTORS_DATASET_ID,))
+    @step(
+        name="derive_bar_factors",
+        inputs=(BARS_LAKE_DATASET_ID,),
+        outputs=(FACTORS_DATASET_ID,),
+    )
     def _derive_bar_factors() -> None:
         run_bar_factors(ResearchSettings.from_environ())
 
@@ -232,29 +247,58 @@ def build_bar_factors_spec() -> PipelineSpec:
 # ============================================================================
 
 
-def _held(lake: DynamicValue, dataset: str) -> dict[date, set[tuple[str, str]]]:
-    """Return, for each day the dataset holds, the checksums and versions its rows record."""
-    held: dict[date, set[tuple[str, str]]] = {}
-    rows = lake.execute(
-        f"SELECT DISTINCT dt, source_checksum, factor_version FROM {_ALIAS}.{dataset}"  # noqa: S608 - a checked identifier
-    ).fetchall()
-    for day, checksum, version in rows:
-        held.setdefault(day, set()).add((checksum, version))
+def _latest_revisions(lake: DynamicValue) -> dict[date, ManifestRevision]:
+    """Return the curated bars table's latest manifest revision per listed day, in day order."""
+    rows = fetch(
+        lake,
+        f"SELECT {MANIFEST_SELECT} FROM {_ALIAS}.{MANIFEST_TABLE}"  # noqa: S608
+        " WHERE dataset = ? ORDER BY partition_day, revision",
+        (BARS_LAKE.qualified,),
+    )
+    latest: dict[date, ManifestRevision] = {}
+    for row in rows:
+        revision = ManifestRevision.from_row(row)
+        latest[revision.partition_day] = revision
+    return dict(sorted(latest.items()))
+
+
+def _held(lake: DynamicValue, factors: LakeDataset) -> dict[date, set[tuple[int, str, str]]]:
+    """Return, for each day the factor dataset holds, the sources and versions its rows record."""
+    held: dict[date, set[tuple[int, str, str]]] = {}
+    rows = fetch(
+        lake,
+        f"SELECT DISTINCT dt, source_revision, source_fingerprint, factor_version"  # noqa: S608
+        f" FROM {_ALIAS}.{factors.qualified}",
+    )
+    for day, revision, fingerprint, version in rows:
+        held.setdefault(day, set()).add((int(revision), str(fingerprint), str(version)))
     return held
+
+
+def _check_day(lake: DynamicValue, day: date, revision: ManifestRevision) -> None:
+    """Require a chosen day's curated lake rows to stamp as the manifest's latest revision."""
+    partition = (
+        f"SELECT * FROM {_ALIAS}.{BARS_LAKE.qualified}"  # noqa: S608
+        f" WHERE {quoted(BARS_LAKE.partition_column)} = {date_literal(day)}"
+    )
+    stamp = duckdb_stamp(lake, BARS_LAKE, f"({partition})")
+    expected = revision.stamp()
+    if stamp != expected:
+        raise LakeError(
+            f"{BARS_LAKE.qualified} {day.isoformat()}: the lake rows read as {stamp},"
+            f" the manifest holds {expected}; the factors are not written"
+        )
 
 
 def _factors(
     lake: DynamicValue,
-    archive_root: Path,
-    chosen: Mapping[date, PartitionEntry],
+    chosen: Mapping[date, ManifestRevision],
     version: str,
 ) -> object:
-    """Derive the chosen days' factors with DuckDB, as one Arrow table."""
+    """Derive the chosen days' factors with DuckDB over the curated table, as one Arrow table."""
     parameters: list[object] = []
-    for day, entry in chosen.items():
-        directory = archive_root / BARS_ARCHIVE.name / partition_name(BARS_ARCHIVE, day)
-        files = [str(directory / item.path) for item in entry.files]
-        parameters += [day, entry.checksum, version, files]
+    for day, revision in chosen.items():
+        parameters += [day, revision.revision, revision.fingerprint, version, day]
     statement = " UNION ALL ".join(f"({_DAY_FACTORS})" for _ in chosen)
     return lake.sql(statement, params=parameters).to_arrow_table()
 
@@ -262,8 +306,8 @@ def _factors(
 def _catalog_metadata() -> dict[str, object]:
     """Return the catalog metadata of the pipeline.
 
-    The step reads and writes through the archive and DuckLake packages itself, so it declares no
-    connector metadata for the kit to run.
+    The step reads and writes through the lakehouse and DuckLake packages itself, so it declares
+    no connector metadata for the kit to run.
     """
     return {
         "catalog.name": "research_bar_factors",

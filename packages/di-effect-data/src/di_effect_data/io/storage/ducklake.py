@@ -159,16 +159,17 @@ def write_ducklake_dataset(
 
     Args:
         connection: An open DuckDB connection with the catalog attached.
-        dataset: The dataset's name inside the catalog.
+        dataset: The dataset's name inside the catalog, or ``namespace.table`` for a table in a
+            namespace schema.
         data: An Arrow table, pandas or polars frame, or a Parquet path or glob.
         mode: ``"append"`` adds rows; ``"replace"`` makes the dataset hold exactly these rows, and
-            creates it when it does not exist yet.
+            creates it, and its namespace schema, when they do not exist yet.
         alias: The name the catalog is attached under.
 
     Returns:
         The number of rows the statement wrote.
     """
-    dataset = _identifier(dataset, field="dataset")
+    dataset = _qualified(dataset, field="dataset")
     alias = _identifier(alias, field="alias")
     mode = _checked_mode(mode)
     source, release = _source(connection, data)
@@ -199,7 +200,7 @@ def replace_ducklake_partitions(
 
     Args:
         connection: An open DuckDB connection with the catalog attached, inside a transaction.
-        dataset: The dataset's name inside the catalog; it must exist.
+        dataset: The dataset's name inside the catalog, or ``namespace.table``; it must exist.
         data: The new rows, in any form ``write_ducklake_dataset`` accepts.
         column: The partition column.
         values: The partitions to replace. A value without rows in ``data`` leaves its partition
@@ -213,7 +214,7 @@ def replace_ducklake_partitions(
         ValueError: ``values`` is empty, or ``data`` holds a row whose ``column`` is not among
             them; nothing has been written.
     """
-    dataset = _identifier(dataset, field="dataset")
+    dataset = _qualified(dataset, field="dataset")
     column = _identifier(column, field="column")
     alias = _identifier(alias, field="alias")
     named = tuple(values)
@@ -307,7 +308,7 @@ def read_ducklake_dataset(
 
     Args:
         connection: An open DuckDB connection with the catalog attached.
-        dataset: The dataset's name inside the catalog.
+        dataset: The dataset's name inside the catalog, or ``namespace.table``.
         snapshot: A catalog version to pin, or ``None`` for the current state.
         as_of: An instant to pin, or ``None``. Mutually exclusive with ``snapshot``.
         alias: The name the catalog is attached under.
@@ -318,7 +319,7 @@ def read_ducklake_dataset(
     Raises:
         DuckLakeError: The engine refused the read, including an unknown snapshot identifier.
     """
-    dataset = _identifier(dataset, field="dataset")
+    dataset = _qualified(dataset, field="dataset")
     alias = _identifier(alias, field="alias")
     statement = f"SELECT * FROM {alias}.{dataset}{_pin(snapshot=snapshot, as_of=as_of)}"  # noqa: S608
     return _arrow(connection, statement, alias=alias, dataset=dataset)
@@ -385,6 +386,15 @@ def _identifier(value: str, *, field: str) -> str:
     return value
 
 
+def _qualified(value: str, *, field: str) -> str:
+    """Return ``name`` or ``namespace.name``, each part a plain SQL identifier."""
+    value = normalize_non_empty_str(value, field=field)
+    parts = value.split(".")
+    if len(parts) not in (1, 2) or any(_IDENTIFIER.match(part) is None for part in parts):
+        raise ValueError(f"{field} must be a plain identifier or namespace.name, not {value!r}")
+    return value
+
+
 def _literal(value: str) -> str:
     """Return a value as a quoted SQL string literal."""
     return "'" + value.replace("'", "''") + "'"
@@ -433,8 +443,17 @@ def _write(connection: object, source: str, *, mode: str, alias: str, dataset: s
     relation = f"{alias}.{dataset}"
     if mode == _APPEND:
         statement = f"INSERT INTO {relation} SELECT * FROM {source}"  # noqa: S608
-    else:
-        statement = f"CREATE OR REPLACE TABLE {relation} AS SELECT * FROM {source}"  # noqa: S608
+        cursor = _execute(connection, statement, alias=alias, dataset=dataset)
+        return _rows_written(cursor)
+    if "." in dataset:
+        namespace = dataset.split(".", 1)[0]
+        _execute(
+            connection,
+            f"CREATE SCHEMA IF NOT EXISTS {alias}.{namespace}",
+            alias=alias,
+            dataset=dataset,
+        )
+    statement = f"CREATE OR REPLACE TABLE {relation} AS SELECT * FROM {source}"  # noqa: S608
     cursor = _execute(connection, statement, alias=alias, dataset=dataset)
     return _rows_written(cursor)
 

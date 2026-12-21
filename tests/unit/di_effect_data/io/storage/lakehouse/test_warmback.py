@@ -9,6 +9,7 @@ from datetime import datetime
 from datetime import timedelta
 
 import pytest
+from attrs import evolve
 
 from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
@@ -90,7 +91,7 @@ def _stamp(connection: LakeConnection, day: date) -> tuple[int, str, str]:
     """Return the latest manifest revision's rows, high-water mark and fingerprint."""
     row = connection.raw.execute(
         "SELECT rows, high_water_mark, fingerprint FROM lake.lake_export_manifest"
-        " WHERE dataset = 'bars' AND partition_day = ? ORDER BY revision DESC LIMIT 1",
+        " WHERE dataset = 'curated.bars' AND partition_day = ? ORDER BY revision DESC LIMIT 1",
         [day],
     ).fetchone()
     return int(row[0]), str(row[1]), str(row[2])
@@ -311,14 +312,7 @@ def test_days_after_through_are_not_warmed_back() -> None:
 
 def test_another_datasets_manifest_rows_are_ignored() -> None:
     connection, _source = exported()
-    other = BARS.__class__(
-        name="other",
-        partition_column=BARS.partition_column,
-        columns=BARS.columns,
-        order=BARS.order,
-        watermark=BARS.watermark,
-        time_zone=BARS.time_zone,
-    )
+    other = evolve(BARS, name="other")
 
     assert warm_back(connection, other, MemoryTarget(), through=SECOND) == WarmBack((), ())
 

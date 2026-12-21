@@ -467,7 +467,14 @@ EXAMPLE_CATALOG = (
         subject="data_platform",
         leaf="archive",
         proof_kind="spec-source",
-        support_boundary="archive export and reconcile specs before Dagster projection",
+        support_boundary="archive reconcile spec before Dagster projection",
+    ),
+    ExampleCatalogEntry(
+        "examples/data_platform/lakehouse/pipeline.py",
+        subject="data_platform",
+        leaf="lakehouse",
+        proof_kind="spec-source",
+        support_boundary="lakehouse curated export spec before Dagster projection",
     ),
     ExampleCatalogEntry(
         "examples/data_platform/research/pipeline.py",
@@ -541,10 +548,7 @@ DATA_PLATFORM_SPEC_SOURCE_PATHS = _catalog_paths(
     proof_kind="spec-source",
 )
 
-DATA_PLATFORM_E2E_EXAMPLE_PATH = _single_catalog_path(
-    subject="data_platform",
-    e2e_opt_in=True,
-)
+DATA_PLATFORM_E2E_EXAMPLE_PATH = _single_catalog_path(subject="data_platform", e2e_opt_in=True)
 
 PUBLIC_PAYLOAD_EXAMPLE_PATHS = _catalog_paths(proof_kind="payload")
 

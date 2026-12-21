@@ -1,13 +1,13 @@
-"""Archive-lake export and reconciliation spec source.
+"""Archive-lake reconciliation spec source.
 
 Responsibility:
-    Declare the bars dataset of the archive lake, read the archive's settings from the environment,
-    and build the two daily pipelines that export bars from DolphinDB and reconcile the archive.
+    Declare the bars dataset of the frozen archive lake, read the archive's root from the
+    environment, and build the daily pipeline that reconciles the archive.
 Usage:
-    Import the spec builders from the projection helpers; Dagster runs the steps through the
+    Import the spec builder from the projection helpers; Dagster runs the step through the
     examples' code location. The settings are read when a step runs, never at import.
 Boundary:
-    Spec construction and the two step bodies only; the archive's contract stays in
+    Spec construction and the step body only; the archive's contract stays in
     ``di_effect_data.io.storage.archive``.
 """
 
@@ -18,22 +18,14 @@ Boundary:
 import os
 from collections.abc import Callable
 from collections.abc import Mapping
-from datetime import date
-from datetime import datetime
-from datetime import timedelta
 from pathlib import Path
 from typing import cast
-from zoneinfo import ZoneInfo
 
 from attrs import frozen
 
-from di_effect_adapters.database.dolphindb.sessions.wrapper import DolphinDbSession
-from di_effect_data.io.connectors.database.dolphindb.archive import DolphinDbArchiveSource
 from di_effect_data.io.storage.archive.dataset import ArchiveColumn
 from di_effect_data.io.storage.archive.dataset import ArchiveDataset
 from di_effect_data.io.storage.archive.dataset import ArchiveError
-from di_effect_data.io.storage.archive.export import ArchiveExport
-from di_effect_data.io.storage.archive.export import export_archive
 from di_effect_data.io.storage.archive.reconcile import ArchiveReconciliation
 from di_effect_data.io.storage.archive.reconcile import reconcile_archive
 from di_effect_data.pipeline.dsl.steps import pipeline
@@ -62,54 +54,25 @@ BARS_ARCHIVE = ArchiveDataset(
     watermark="ts",
 )
 BARS_DATASET_ID = "ds://archive/bars"
-# Cron in UTC. The export runs after the warehouse has closed the previous day in the configured
-# timezone; the reconciliation runs an hour later, so a failure of either shows in its own run.
-EXPORT_SCHEDULE = "30 0 * * *"
+# Cron in UTC, after the lake export, so a day the export committed is checked in the same night.
 RECONCILE_SCHEDULE = "30 1 * * *"
 
 ENV_ROOT = "DI_EFFECT_ARCHIVE_ROOT"
-ENV_TIMEZONE = "DI_EFFECT_ARCHIVE_TIMEZONE"
-ENV_ENDPOINT = "DI_EFFECT_ARCHIVE_DOLPHINDB_ENDPOINT"
-ENV_USER = "DI_EFFECT_ARCHIVE_DOLPHINDB_USER"
-ENV_PASSWORD = "DI_EFFECT_ARCHIVE_DOLPHINDB_PASSWORD"  # noqa: S105 - the variable's name, not a value
-ENV_DATABASE = "DI_EFFECT_ARCHIVE_DOLPHINDB_DATABASE"
-ENV_TABLE = "DI_EFFECT_ARCHIVE_DOLPHINDB_TABLE"
 
 
 @frozen
 class ArchiveSettings:
-    """Where the archive lives, where the warehouse is, and when a day closes."""
+    """Where the frozen archive lives."""
 
     root: Path
-    timezone: ZoneInfo
-    endpoint: str
-    user: str
-    password: str
-    database: str
-    table: str
 
     @classmethod
     def from_environ(cls, environ: Mapping[str, str] | None = None) -> ArchiveSettings:
         """Read every setting from the environment; a missing one fails naming its variable."""
         values = os.environ if environ is None else environ
-
-        def required(key: str) -> str:
-            return str(require_env(key, environ=values, case_insensitive=False))
-
         return cls(
-            root=Path(required(ENV_ROOT)),
-            timezone=ZoneInfo(required(ENV_TIMEZONE)),
-            endpoint=required(ENV_ENDPOINT),
-            user=required(ENV_USER),
-            password=required(ENV_PASSWORD),
-            database=required(ENV_DATABASE),
-            table=required(ENV_TABLE),
+            root=Path(str(require_env(ENV_ROOT, environ=values, case_insensitive=False))),
         )
-
-    def last_closed_day(self, now: datetime | None = None) -> date:
-        """Return yesterday in the settings' timezone, the last day the warehouse has closed."""
-        current = now.astimezone(self.timezone) if now is not None else datetime.now(self.timezone)
-        return current.date() - timedelta(days=1)
 
 
 # ============================================================================
@@ -117,26 +80,11 @@ class ArchiveSettings:
 # ============================================================================
 
 
-def run_bars_export(settings: ArchiveSettings, *, now: datetime | None = None) -> ArchiveExport:
-    """Export every closed day of bars the archive does not list yet."""
-    session = DolphinDbSession(settings.endpoint, user=settings.user, password=settings.password)
-    try:
-        source = DolphinDbArchiveSource(session, database=settings.database, table=settings.table)
-        return export_archive(
-            BARS_ARCHIVE,
-            source,
-            settings.root,
-            through=settings.last_closed_day(now),
-        )
-    finally:
-        _close(session)
-
-
 def run_bars_reconcile(settings: ArchiveSettings) -> ArchiveReconciliation:
     """Reconcile the bars archive, raising when it is not clean so the run fails.
 
     Raises:
-        ArchiveError: A partition was quarantined; the message lists each finding.
+        ArchiveError: A partition disagrees with the manifest; the message lists each finding.
     """
     report = reconcile_archive(BARS_ARCHIVE, settings.root)
     if not report.clean:
@@ -148,23 +96,8 @@ def run_bars_reconcile(settings: ArchiveSettings) -> ArchiveReconciliation:
     return report
 
 
-def build_archive_export_spec() -> PipelineSpec:
-    """Build the daily pipeline that exports bars into the archive."""
-
-    @step(name="export_bars", outputs=(BARS_DATASET_ID,))
-    def _export_bars() -> None:
-        run_bars_export(ArchiveSettings.from_environ())
-
-    return (
-        pipeline("archive_bars_export", metadata=_catalog_metadata())
-        .schedule(EXPORT_SCHEDULE)
-        .steps(_step_callable(_export_bars))
-        .build()
-    )
-
-
 def build_archive_reconcile_spec() -> PipelineSpec:
-    """Build the daily pipeline that reconciles the bars archive."""
+    """Build the daily pipeline that reconciles the frozen bars archive."""
 
     @step(
         name="reconcile_bars",
@@ -188,10 +121,10 @@ def build_archive_reconcile_spec() -> PipelineSpec:
 
 
 def _catalog_metadata() -> dict[str, object]:
-    """Return the catalog metadata both pipelines carry.
+    """Return the catalog metadata the pipeline carries.
 
-    The steps read and write through the archive package themselves, so they declare no connector
-    metadata for the kit to run.
+    The step reads through the archive package itself, so it declares no connector metadata for the
+    kit to run.
     """
     return {
         "catalog.name": "archive_bars",
@@ -200,13 +133,6 @@ def _catalog_metadata() -> dict[str, object]:
         "ownership.team": "data-platform",
         "release.version": "2026.12",
     }
-
-
-def _close(session: DolphinDbSession) -> None:
-    """Close the client connection a session wraps."""
-    close = getattr(session.session, "close", None)
-    if callable(close):
-        close()
 
 
 def _step_callable(value: object) -> Callable[..., object]:

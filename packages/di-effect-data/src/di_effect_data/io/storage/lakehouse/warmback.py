@@ -130,7 +130,7 @@ def warm_back(
             continue
         columns = ", ".join(quoted(column.name) for column in dataset.columns)
         statement = (
-            f"SELECT {columns} FROM {alias}.{dataset.name}{pin}"  # noqa: S608
+            f"SELECT {columns} FROM {alias}.{dataset.qualified}{pin}"  # noqa: S608
             f" WHERE {quoted(dataset.partition_column)} = {date_literal(day)}"
         )
         rows = cast("DynamicValue", connection).sql(statement)
@@ -172,7 +172,7 @@ def _latest_revisions(
         connection,
         f"SELECT {MANIFEST_SELECT} FROM {alias}.{MANIFEST_TABLE}{pin}"  # noqa: S608
         " WHERE dataset = ? AND partition_day <= ? ORDER BY partition_day, revision",
-        (dataset.name, through),
+        (dataset.qualified, through),
     )
     latest: dict[date, ManifestRevision] = {}
     for row in rows:

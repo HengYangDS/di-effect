@@ -39,6 +39,7 @@ TODAY = date(2026, 1, 6)
 
 BARS = LakeDataset(
     name="bars",
+    namespace="curated",
     partition_column="dt",
     columns=(
         LakeColumn("symbol", "string"),
@@ -86,6 +87,7 @@ _EPOCH = datetime(1970, 1, 1)  # noqa: DTZ001 - the reference works in naive UTC
 _EPOCH_DAY = date(1970, 1, 1)
 _UNIT_MICROSECONDS = {"ms": 1000, "us": 1}
 _OPTION = re.compile(r"CALL \w+\.set_option\('([^']+)', (.+)\)")
+_OPTIONS = re.compile(r"SELECT option_name, value FROM \w+\.options\(\) WHERE scope = 'GLOBAL'")
 _PIN = re.compile(r" AT \(VERSION => (\d+)\)")
 
 
@@ -241,6 +243,9 @@ class LakeConnection:
         if " SET PARTITIONED BY (" in statement:
             self.partitions.append(statement)
             return _DummyCursor()
+        options = _OPTIONS.fullmatch(statement)
+        if options is not None:
+            return _RowsCursor([(name, _unliteral(value)) for name, value in self.options])
         stripped = _PIN.sub(self._pin, statement)
         if parameters is not None:
             return self._connection.execute(stripped, parameters)
@@ -301,6 +306,23 @@ class LakeConnection:
 
 class _DummyCursor:
     """The result of an intercepted statement."""
+
+
+class _RowsCursor:
+    """The result of an intercepted options query."""
+
+    def __init__(self, rows: list[tuple[str, str]]) -> None:
+        self._rows = rows
+
+    def fetchall(self) -> list[tuple[str, str]]:
+        return list(self._rows)
+
+
+def _unliteral(value: str) -> str:
+    """Return a recorded SQL literal's text."""
+    if len(value) >= 2 and value.startswith("'") and value.endswith("'"):
+        return value[1:-1].replace("''", "'")
+    return value
 
 
 def _bar(  # noqa: PLR0913 - one argument per column of BARS

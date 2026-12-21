@@ -42,6 +42,7 @@ COLUMN_KINDS: tuple[ColumnKind, ...] = (
 # lose digits and is refused.
 TIMESTAMP_UNITS: tuple[TimestampUnit, ...] = ("ms", "us")
 WATERMARK_KINDS: tuple[ColumnKind, ...] = ("timestamp", "date")
+LAKE_NAMESPACES: tuple[str, ...] = ("raw", "curated", "research")
 MAX_SCALE = 9
 MAX_PRECISION = 38
 
@@ -107,7 +108,9 @@ class LakeDataset:
     """An exported lake table: what it holds and how a partition's stamp is computed.
 
     Attributes:
-        name: The table's name in the lake; it is also the dataset name of its manifest rows.
+        name: The table's name in the lake.
+        namespace: The policy namespace the table lives in: ``raw`` for ODS landing, ``curated``
+            for exported history or ``research`` for research-derived data.
         partition_column: The ``date`` column holding the trading day; the table is partitioned by
             it.
         columns: The table's columns, in table order.
@@ -118,6 +121,7 @@ class LakeDataset:
     """
 
     name: str
+    namespace: str
     partition_column: str
     columns: tuple[LakeColumn, ...] = field(converter=tuple)
     order: tuple[str, ...] = field(converter=tuple)
@@ -127,6 +131,11 @@ class LakeDataset:
     def __attrs_post_init__(self) -> None:
         """Refuse a declaration the lake cannot state."""
         plain_identifier(self.name, field="dataset name")
+        if not isinstance(self.namespace, str) or self.namespace not in LAKE_NAMESPACES:
+            raise ValueError(
+                f"dataset {self.name!r}: namespace {self.namespace!r} must be one of"
+                f" {LAKE_NAMESPACES}"
+            )
         plain_identifier(self.partition_column, field="partition column")
         names = [column.name for column in self.columns]
         if not names:
@@ -156,6 +165,11 @@ class LakeDataset:
             )
         _check_time_zone(self.name, self.time_zone)
 
+    @property
+    def qualified(self) -> str:
+        """Return ``namespace.name``: the name that identifies the table in the catalog."""
+        return f"{self.namespace}.{self.name}"
+
     def column(self, name: str) -> LakeColumn:
         """Return the declared column of that name."""
         for column in self.columns:
@@ -181,6 +195,19 @@ class PartitionStamp:
     rows: int
     high_water_mark: str
     fingerprint: str
+
+
+def require_namespace(dataset: LakeDataset, namespace: str) -> LakeDataset:
+    """Return ``dataset`` when it is declared in ``namespace``, else refuse naming its namespace.
+
+    Raises:
+        LakeError: The declaration belongs to another namespace than the writer accepts.
+    """
+    if dataset.namespace != namespace:
+        raise LakeError(
+            f"{dataset.qualified}: a {namespace} writer refuses a {dataset.namespace!r} declaration"
+        )
+    return dataset
 
 
 def plain_identifier(value: object, *, field: str) -> str:

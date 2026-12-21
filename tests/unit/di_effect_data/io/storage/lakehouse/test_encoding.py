@@ -243,6 +243,7 @@ def test_the_lake_rows_convert_to_the_warehouse_types_and_back() -> None:
 def test_a_microsecond_timestamp_encodes_microseconds() -> None:
     dataset = LakeDataset(
         name="ticks",
+        namespace="curated",
         partition_column="dt",
         columns=(
             LakeColumn("symbol", "string"),
@@ -276,6 +277,7 @@ def test_a_microsecond_timestamp_encodes_microseconds() -> None:
 def test_a_date_watermark_encodes_days() -> None:
     dataset = LakeDataset(
         name="daily",
+        namespace="curated",
         partition_column="dt",
         columns=(
             LakeColumn("symbol", "string"),

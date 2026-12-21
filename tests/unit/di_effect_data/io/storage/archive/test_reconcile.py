@@ -1,4 +1,4 @@
-"""Tests for the archive lake's reconciliation."""
+"""Tests for the archive lake's read-only reconciliation."""
 
 # ============================================================================
 # Imports
@@ -13,20 +13,17 @@ from attrs import evolve
 from di_effect_data.io.storage.archive.dataset import ArchiveError
 from di_effect_data.io.storage.archive.layout import MANIFEST
 from di_effect_data.io.storage.archive.layout import PART_FILE
-from di_effect_data.io.storage.archive.layout import QUARANTINE
-from di_effect_data.io.storage.archive.layout import hold_dataset
 from di_effect_data.io.storage.archive.manifest import ArchiveManifest
 from di_effect_data.io.storage.archive.manifest import PartitionEntry
 from di_effect_data.io.storage.archive.manifest import PartitionFile
 from di_effect_data.io.storage.archive.manifest import empty_manifest
+from di_effect_data.io.storage.archive.manifest import manifest_bytes
 from di_effect_data.io.storage.archive.manifest import read_manifest
-from di_effect_data.io.storage.archive.manifest import write_manifest
 from di_effect_data.io.storage.archive.reconcile import reconcile_archive
 from tests._archive import BARS
 from tests._archive import hard_rows
 from tests._archive import reference_digest
 from tests._archive import write_with_duckdb
-from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Test Data
@@ -55,7 +52,7 @@ def archive(tmp_path: Path) -> Path:
         empty_manifest(BARS, {"engine": "dolphindb", "version": "3.00.6"}),
         partitions=partitions,
     )
-    write_manifest(home / MANIFEST, manifest)
+    (home / MANIFEST).write_bytes(manifest_bytes(manifest))
     return tmp_path
 
 
@@ -74,12 +71,15 @@ def test_an_untouched_archive_is_clean(archive: Path) -> None:
     assert (archive / "bars" / MANIFEST).read_bytes() == before
 
 
-def test_a_corrupted_file_is_quarantined_and_unlisted(archive: Path) -> None:
+def test_a_corrupted_file_is_reported_and_left_in_place(archive: Path) -> None:
     path = archive / "bars" / "dt=2026-01-02" / PART_FILE
     data = bytearray(path.read_bytes())
     middle = len(data) // 2
     data[middle : middle + 16] = b"\xff" * 16
     path.write_bytes(bytes(data))
+    manifest_path = archive / "bars" / MANIFEST
+    manifest_bytes_before = manifest_path.read_bytes()
+    tree_before = sorted(item.relative_to(archive) for item in archive.rglob("*"))
 
     report = reconcile_archive(BARS, archive)
 
@@ -88,16 +88,31 @@ def test_a_corrupted_file_is_quarantined_and_unlisted(archive: Path) -> None:
         [(FIRST, "unreadable")],
         [(FIRST, "mismatch")],
     )
-    assert not (archive / "bars" / "dt=2026-01-02").exists()
-    assert (archive / "bars" / "dt=2026-01-05" / PART_FILE).is_file()
-    manifest = _manifest(archive)
-    assert list(manifest.partitions) == ["2026-01-05"]
-    (holder,) = (archive / "bars" / QUARANTINE).iterdir()
-    assert holder.name.startswith("dt=2026-01-02.")
-    assert (holder / "dt=2026-01-02" / PART_FILE).is_file()
-    finding = load_json_mapping_file(holder / "finding.json")
-    assert finding["partition"] == "2026-01-02"
-    assert finding["replaced_entry"]["files"] == [{"bytes": len(data), "path": PART_FILE}]
+    assert path.read_bytes() == bytes(data)
+    assert manifest_path.read_bytes() == manifest_bytes_before
+    assert sorted(item.relative_to(archive) for item in archive.rglob("*")) == tree_before
+    assert list(_manifest(archive).partitions) == ["2026-01-02", "2026-01-05"]
+
+
+def test_a_read_only_archive_root_is_reconciled(archive: Path) -> None:
+    directory = archive / "bars"
+    files = [path for path in archive.rglob("*") if path.is_file()]
+    directories = [path for path in archive.rglob("*") if path.is_dir()]
+    try:
+        for file in files:
+            file.chmod(0o444)
+        for item in (*directories, archive):
+            item.chmod(0o555)
+
+        report = reconcile_archive(BARS, archive)
+
+        assert report.clean
+        assert report.checked == (FIRST, SECOND)
+    finally:
+        for item in (archive, *directories, directory):
+            item.chmod(0o755)
+        for file in files:
+            file.chmod(0o644)
 
 
 def test_a_file_whose_rows_differ_is_a_mismatch(archive: Path) -> None:
@@ -106,9 +121,8 @@ def test_a_file_whose_rows_differ_is_a_mismatch(archive: Path) -> None:
     manifest = _manifest(archive)
     entry = manifest.partitions["2026-01-05"]
     resized = evolve(entry, files=(PartitionFile(path=PART_FILE, size=size),))
-    write_manifest(
-        archive / "bars" / MANIFEST,
-        evolve(manifest, partitions={**manifest.partitions, "2026-01-05": resized}),
+    (archive / "bars" / MANIFEST).write_bytes(
+        manifest_bytes(evolve(manifest, partitions={**manifest.partitions, "2026-01-05": resized}))
     )
 
     report = reconcile_archive(BARS, archive)
@@ -117,7 +131,7 @@ def test_a_file_whose_rows_differ_is_a_mismatch(archive: Path) -> None:
     assert (finding.day, finding.kind) == (SECOND, "mismatch")
     assert "rows 4 found, 5 listed" in finding.detail
     assert "checksum" in finding.detail
-    assert list(_manifest(archive).partitions) == ["2026-01-02"]
+    assert list(_manifest(archive).partitions) == ["2026-01-02", "2026-01-05"]
 
 
 def test_a_file_whose_size_changed_is_a_mismatch(archive: Path) -> None:
@@ -130,7 +144,7 @@ def test_a_file_whose_size_changed_is_a_mismatch(archive: Path) -> None:
     assert "bytes" in finding.detail
 
 
-def test_a_missing_partition_is_reported_and_unlisted(archive: Path) -> None:
+def test_a_missing_partition_is_reported(archive: Path) -> None:
     for item in (archive / "bars" / "dt=2026-01-05").iterdir():
         item.unlink()
     (archive / "bars" / "dt=2026-01-05").rmdir()
@@ -139,22 +153,13 @@ def test_a_missing_partition_is_reported_and_unlisted(archive: Path) -> None:
 
     (finding,) = report.findings
     assert (finding.day, finding.kind) == (SECOND, "missing")
-    assert list(_manifest(archive).partitions) == ["2026-01-02"]
-    assert reconcile_archive(BARS, archive).clean
+    assert list(_manifest(archive).partitions) == ["2026-01-02", "2026-01-05"]
+    assert reconcile_archive(BARS, archive) == report
 
 
 def test_an_archive_without_a_manifest_is_refused(tmp_path: Path) -> None:
     with pytest.raises(ArchiveError, match="no manifest under the archive root"):
         reconcile_archive(BARS, tmp_path)
-
-
-def test_a_held_dataset_is_refused_unchanged(archive: Path) -> None:
-    before = (archive / "bars" / MANIFEST).read_bytes()
-
-    with hold_dataset(archive, BARS), pytest.raises(ArchiveError, match="held by another"):
-        reconcile_archive(BARS, archive)
-
-    assert (archive / "bars" / MANIFEST).read_bytes() == before
 
 
 # ============================================================================

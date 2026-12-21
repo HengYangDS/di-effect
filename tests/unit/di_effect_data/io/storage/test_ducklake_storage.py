@@ -228,9 +228,58 @@ def test_a_parquet_path_is_read_in_place(ducklake: StubConnection) -> None:
     assert ducklake.released == []
 
 
-def test_a_dataset_that_is_not_an_identifier_is_refused(ducklake: StubConnection) -> None:
+@pytest.mark.parametrize(
+    "dataset",
+    ["bad-name", "lake.research.factor", "lake.bad-name", ".factor", "factor."],
+)
+def test_a_dataset_that_is_not_a_qualified_identifier_is_refused(
+    ducklake: StubConnection,
+    dataset: str,
+) -> None:
     with pytest.raises(ValueError, match="dataset"):
-        ducklake_module.write_ducklake_dataset(ducklake, "lake.factor", {"dt": []})
+        ducklake_module.write_ducklake_dataset(ducklake, dataset, {"dt": []})
+
+    assert ducklake.statements == []
+
+
+def test_a_qualified_replace_creates_the_namespace_and_the_table(ducklake: StubConnection) -> None:
+    ducklake_module.write_ducklake_dataset(
+        ducklake, "research.factor", {"dt": [date(2026, 1, 2)]}, mode="replace"
+    )
+
+    assert len(ducklake.statements) == 2
+    assert ducklake.statements[0] == "CREATE SCHEMA IF NOT EXISTS lake.research"
+    assert ducklake.statements[1].startswith(
+        "CREATE OR REPLACE TABLE lake.research.factor AS SELECT * FROM _ducklake_source_"
+    )
+
+
+def test_an_append_into_a_qualified_table_issues_one_insert(ducklake: StubConnection) -> None:
+    ducklake_module.write_ducklake_dataset(ducklake, "raw.ticks", {"dt": []})
+
+    assert len(ducklake.statements) == 1
+    assert ducklake.statements[0].startswith(
+        "INSERT INTO lake.raw.ticks SELECT * FROM _ducklake_source_"
+    )
+
+
+def test_a_qualified_replace_targets_the_namespace_table() -> None:
+    connection = PartitionStub(stray=0)
+    days = [date(2026, 1, 2)]
+
+    ducklake_module.replace_ducklake_partitions(
+        connection, "research.factor", {"dt": days}, column="dt", values=days
+    )
+
+    _count, delete, insert = connection.statements
+    assert delete == "DELETE FROM lake.research.factor WHERE dt IN (?)"
+    assert insert.startswith("INSERT INTO lake.research.factor SELECT * FROM _ducklake_source_")
+
+
+def test_a_qualified_read_targets_the_namespace_table(ducklake: StubConnection) -> None:
+    ducklake_module.read_ducklake_dataset(ducklake, "research.factor")
+
+    assert ducklake.statements == ["SELECT * FROM lake.research.factor"]
 
 
 def test_write_never_opens_a_transaction(ducklake: StubConnection) -> None:

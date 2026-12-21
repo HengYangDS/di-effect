@@ -21,7 +21,6 @@ from di_effect_data.io.storage.archive.manifest import check_manifest
 from di_effect_data.io.storage.archive.manifest import empty_manifest
 from di_effect_data.io.storage.archive.manifest import manifest_bytes
 from di_effect_data.io.storage.archive.manifest import read_manifest
-from di_effect_data.io.storage.archive.manifest import write_manifest
 from tests._archive import BARS
 from tests._archive import hard_rows
 from tests._archive import reference_digest
@@ -96,7 +95,7 @@ def test_a_manifest_round_trip_keeps_its_bytes(tmp_path: Path) -> None:
     manifest = evolve(empty_manifest(BARS, SOURCE), partitions={"2026-01-02": entry})
     path = tmp_path / "_manifest.json"
 
-    write_manifest(path, manifest)
+    path.write_bytes(manifest_bytes(manifest))
     reread = read_manifest(path)
 
     assert reread == manifest
@@ -119,7 +118,7 @@ def test_a_file_that_is_not_a_manifest_is_refused(tmp_path: Path) -> None:
 
 def test_a_count_that_is_not_an_integer_is_refused(tmp_path: Path) -> None:
     path = tmp_path / "_manifest.json"
-    write_manifest(path, empty_manifest(BARS, SOURCE))
+    path.write_bytes(manifest_bytes(empty_manifest(BARS, SOURCE)))
     text = path.read_text(encoding="utf-8").replace(
         '"partitions": {}',
         '"partitions": {"2026-01-02":'
@@ -129,26 +128,6 @@ def test_a_count_that_is_not_an_integer_is_refused(tmp_path: Path) -> None:
 
     with pytest.raises(ArchiveError, match="True is not an integer"):
         read_manifest(path)
-
-
-def test_a_failed_manifest_write_leaves_the_old_manifest(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    path = tmp_path / "_manifest.json"
-    write_manifest(path, empty_manifest(BARS, SOURCE))
-    before = path.read_bytes()
-
-    def _fail(_descriptor: int) -> None:
-        raise OSError("disk full")
-
-    monkeypatch.setattr("os.fsync", _fail)
-    entry = PartitionEntry(rows=1, watermark="1", checksum="c", files=())
-    with pytest.raises(OSError, match="disk full"):
-        write_manifest(path, evolve(empty_manifest(BARS, SOURCE), partitions={"2026-01-02": entry}))
-
-    assert path.read_bytes() == before
-    assert [item.name for item in tmp_path.iterdir()] == ["_manifest.json"]
 
 
 def test_a_manifest_written_for_another_declaration_is_refused() -> None:

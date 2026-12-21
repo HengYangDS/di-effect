@@ -163,7 +163,7 @@ def _manifest(connection: object, dataset: LakeDataset) -> list[tuple[object, ..
         f"SELECT partition_day, revision, rows, high_water_mark, fingerprint,"
         f" engine, engine_version FROM lake.{MANIFEST_TABLE}"
         " WHERE dataset = ? ORDER BY partition_day, revision",
-        [dataset.name],
+        [dataset.qualified],
     ).fetchall()
 
 
@@ -171,7 +171,7 @@ def _count(connection: object, dataset: LakeDataset, day: date) -> int:
     """Return the lake rows of one day."""
     return int(
         connection.execute(  # type: ignore[attr-defined]
-            f"SELECT count(*) FROM lake.{dataset.name} WHERE dt = DATE '{day.isoformat()}'"
+            f"SELECT count(*) FROM lake.{dataset.qualified} WHERE dt = DATE '{day.isoformat()}'"
         ).fetchone()[0]
     )
 

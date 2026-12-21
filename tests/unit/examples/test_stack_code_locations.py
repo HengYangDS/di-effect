@@ -44,6 +44,7 @@ _DAGSTER_REPOSITORY_MODULE = "examples.data_platform.stacks.dagster.repository"
 _QUANT_DAILY_PROJECTIONS = "examples.data_platform.quant._daily_factor_pipeline._projections"
 _HOT_PATH_PROJECTIONS = "examples.data_platform.hot_path._projections"
 _ARCHIVE_PROJECTIONS = "examples.data_platform.archive._projections"
+_LAKEHOUSE_PROJECTIONS = "examples.data_platform.lakehouse._projections"
 _RESEARCH_PROJECTIONS = "examples.data_platform.research._projections"
 _DATA_MAP_PATH = Path("build/runtime/work/examples/hot_path/data_map.json")
 _SHARED_FORBIDDEN_TOKENS = ("from di_effect_data.pipeline.dsl.steps import", "@step(")
@@ -291,19 +292,35 @@ def test_dagster_repository_builds_definitions_through_projection_bundles(
         ),
     )
 
-    def _build_archive_dagster_projection_bundles() -> tuple[_FakeBundle, ...]:
+    def _build_archive_dagster_projection_bundle() -> _FakeBundle:
         build_calls["archive"] = {}
-        return tuple(
-            _FakeBundle({"definitions": _FakeDefinitions([name], [f"{name}_schedule"])}, {})
-            for name in ("archive_bars_export", "archive_bars_reconcile")
+        definitions = _FakeDefinitions(
+            ["archive_bars_reconcile"], ["archive_bars_reconcile_schedule"]
         )
+        return _FakeBundle({"definitions": definitions}, {})
 
     monkeypatch.setitem(
         sys.modules,
         _ARCHIVE_PROJECTIONS,
         module_double(
             _ARCHIVE_PROJECTIONS,
-            build_archive_dagster_projection_bundles=_build_archive_dagster_projection_bundles,
+            build_archive_dagster_projection_bundle=_build_archive_dagster_projection_bundle,
+        ),
+    )
+
+    def _build_lake_export_dagster_projection_bundle() -> _FakeBundle:
+        build_calls["lakehouse"] = {}
+        definitions = _FakeDefinitions(["lake_bars_export"], ["lake_bars_export_schedule"])
+        return _FakeBundle({"definitions": definitions}, {})
+
+    monkeypatch.setitem(
+        sys.modules,
+        _LAKEHOUSE_PROJECTIONS,
+        module_double(
+            _LAKEHOUSE_PROJECTIONS,
+            build_lake_export_dagster_projection_bundle=(
+                _build_lake_export_dagster_projection_bundle
+            ),
         ),
     )
 
@@ -330,20 +347,21 @@ def test_dagster_repository_builds_definitions_through_projection_bundles(
         },
         "hot_path": {"data_map_path": repository_root() / _DATA_MAP_PATH},
         "archive": {},
+        "lakehouse": {},
         "research": {},
     }
     assert module.defs.jobs == [
         "quant_daily_demo",
         "hot_path_l1_skeleton",
-        "archive_bars_export",
         "archive_bars_reconcile",
+        "lake_bars_export",
         "research_bar_factors",
     ]
     assert module.defs.schedules == [
         "quant_daily_demo_schedule",
         "hot_path_l1_skeleton_schedule",
-        "archive_bars_export_schedule",
         "archive_bars_reconcile_schedule",
+        "lake_bars_export_schedule",
         "research_bar_factors_schedule",
     ]
 

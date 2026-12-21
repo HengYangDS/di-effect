@@ -110,6 +110,7 @@ refresh this block.
 | `data_platform` | `orchestration`        |              2 | `exit-code`   | `default`, `data-platform`    |
 | `data_platform` | `hot_path`             |              1 | `spec-source` | `spec source`                 |
 | `data_platform` | `archive`              |              1 | `spec-source` | `spec source`                 |
+| `data_platform` | `lakehouse`            |              1 | `spec-source` | `spec source`                 |
 | `data_platform` | `research`             |              1 | `spec-source` | `spec source`                 |
 
 <!-- /DOC-AUTO -->

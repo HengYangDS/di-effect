@@ -2,8 +2,8 @@ r"""Encoding v1 of the archive lake, and its DuckDB rendering.
 
 Responsibility: State encoding v1 once, render it in DuckDB's SQL, and compute a partition's digest
 over its Parquet files with DuckDB.
-Usage: The export verifies a staged file and the reconciliation a published one with
-``duckdb_digest``; a warehouse source renders the same rule in its own dialect.
+Usage: The reconciliation recomputes a published partition with ``duckdb_digest``; a second engine
+renders the same rule in its own dialect.
 Boundary: No file layout and no warehouse access.
 
 Encoding v1 turns one row into one line of text:

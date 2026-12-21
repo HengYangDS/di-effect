@@ -17,6 +17,7 @@ from datetime import datetime
 from decimal import Decimal
 
 import pytest
+from attrs import evolve
 
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
 from di_effect_data.io.storage.lakehouse.dataset import PartitionStamp
@@ -41,9 +42,10 @@ from tests._lakehouse import reference_stamp
 
 ALLOWED = (
     "CALL",
+    "CREATE SCHEMA IF NOT EXISTS",
     "CREATE TABLE IF NOT EXISTS",
     "ALTER TABLE",
-    "INSERT INTO {alias}.bars",
+    "INSERT INTO {alias}.curated.bars",
     "INSERT INTO {alias}.{manifest}",
     "SELECT",
     "BEGIN TRANSACTION",
@@ -62,7 +64,7 @@ def _kind(statement: str, alias: str = "lake") -> str:
         prefix = pattern.format(alias=alias, manifest=MANIFEST_TABLE)
         if statement.startswith(prefix):
             return pattern
-    if statement == f'ALTER TABLE {alias}.bars SET PARTITIONED BY ("dt")':
+    if statement == f'ALTER TABLE {alias}.curated.bars SET PARTITIONED BY ("dt")':
         return "ALTER TABLE"
     raise AssertionError(f"statement outside the write discipline: {statement}")
 
@@ -84,7 +86,7 @@ def _manifest(connection: LakeConnection) -> list[tuple[object, ...]]:
 
 def _day_count(connection: LakeConnection, day: date) -> int:
     return connection.raw.execute(
-        f"SELECT count(*) FROM {connection.alias}.bars WHERE dt = ?", [day]
+        f"SELECT count(*) FROM {connection.alias}.curated.bars WHERE dt = ?", [day]
     ).fetchone()[0]
 
 
@@ -104,7 +106,7 @@ def test_a_first_export_writes_rows_and_manifest_in_one_transaction() -> None:
     assert _day_count(connection, SECOND) == 5
     assert _manifest(connection) == [
         (
-            "bars",
+            "curated.bars",
             FIRST,
             1,
             5,
@@ -114,7 +116,7 @@ def test_a_first_export_writes_rows_and_manifest_in_one_transaction() -> None:
             "1",
         ),
         (
-            "bars",
+            "curated.bars",
             SECOND,
             1,
             5,
@@ -125,7 +127,7 @@ def test_a_first_export_writes_rows_and_manifest_in_one_transaction() -> None:
         ),
     ]
     row = connection.raw.execute(
-        "SELECT ts, price, ratio, flagged FROM lake.bars"
+        "SELECT ts, price, ratio, flagged FROM lake.curated.bars"
         " WHERE symbol = '000001.SZ' AND dt = ? ORDER BY ts LIMIT 1",
         [FIRST],
     ).fetchone()
@@ -143,7 +145,7 @@ def test_the_export_sets_the_catalog_options_and_partitions_the_table_once() -> 
         ("data_inlining_row_limit", "0"),
         ("expire_older_than", f"'{DEFAULT_EXPIRY}'"),
     ]
-    assert connection.partitions == ['ALTER TABLE lake.bars SET PARTITIONED BY ("dt")']
+    assert connection.partitions == ['ALTER TABLE lake.curated.bars SET PARTITIONED BY ("dt")']
 
 
 def test_only_append_and_create_statements_are_issued() -> None:
@@ -154,9 +156,10 @@ def test_only_append_and_create_statements_are_issued() -> None:
 
     assert kinds == {
         "CALL",
+        "CREATE SCHEMA IF NOT EXISTS",
         "CREATE TABLE IF NOT EXISTS",
         "ALTER TABLE",
-        "INSERT INTO {alias}.bars",
+        "INSERT INTO {alias}.curated.bars",
         "INSERT INTO {alias}.{manifest}",
         "SELECT",
         "BEGIN TRANSACTION",
@@ -172,7 +175,9 @@ def test_each_days_rows_and_manifest_row_share_one_transaction() -> None:
 
     statements = connection.statements
     begin = statements.index("BEGIN TRANSACTION")
-    rows = next(i for i, s in enumerate(statements) if s.startswith("INSERT INTO lake.bars"))
+    rows = next(
+        i for i, s in enumerate(statements) if s.startswith("INSERT INTO lake.curated.bars")
+    )
     manifest = next(
         i for i, s in enumerate(statements) if s.startswith("INSERT INTO lake.lake_export_manifest")
     )
@@ -218,8 +223,10 @@ def test_rows_added_to_a_closed_partition_are_appended_as_a_revision() -> None:
     ]
     assert rows[-1][4:] == (updated.high_water_mark, updated.fingerprint, "memory", "1")
     assert _day_count(connection, SECOND) == 6
-    appended = next(s for s in connection.statements if s.startswith("INSERT INTO lake.bars"))
-    assert "WHERE NOT EXISTS (SELECT 1 FROM lake.bars AS l" in appended
+    appended = next(
+        s for s in connection.statements if s.startswith("INSERT INTO lake.curated.bars")
+    )
+    assert "WHERE NOT EXISTS (SELECT 1 FROM lake.curated.bars AS l" in appended
 
 
 def test_a_changed_exported_row_is_refused_and_nothing_is_written() -> None:
@@ -330,7 +337,9 @@ def test_days_default_to_the_source_partitions_up_to_through() -> None:
     result = export_lake(connection, BARS, _source(), through=SECOND)
 
     assert result == LakeExport(published=(FIRST, SECOND), unchanged=())
-    assert connection.raw.execute("SELECT DISTINCT dt FROM lake.bars ORDER BY dt").fetchall() == [
+    assert connection.raw.execute(
+        "SELECT DISTINCT dt FROM lake.curated.bars ORDER BY dt"
+    ).fetchall() == [
         (FIRST,),
         (SECOND,),
     ]
@@ -361,7 +370,7 @@ def test_a_custom_alias_and_expiry_reach_the_discipline_and_the_lake() -> None:
         ("data_inlining_row_limit", "0"),
         ("expire_older_than", "'30 days'"),
     ]
-    assert connection.partitions == ['ALTER TABLE warehouse.bars SET PARTITIONED BY ("dt")']
+    assert connection.partitions == ['ALTER TABLE warehouse.curated.bars SET PARTITIONED BY ("dt")']
     tables = connection.raw.execute(
         "SELECT database_name FROM duckdb_tables() WHERE table_name = ? ORDER BY database_name",
         [MANIFEST_TABLE],
@@ -374,13 +383,16 @@ def test_the_write_discipline_is_idempotent() -> None:
 
     apply_write_discipline(connection)
     apply_write_discipline(connection)
+    apply_write_discipline(connection, expiry="30 days")
+    apply_write_discipline(connection, expiry="30 days")
 
     assert connection.options == [
         ("data_inlining_row_limit", "0"),
         ("expire_older_than", f"'{DEFAULT_EXPIRY}'"),
-        ("data_inlining_row_limit", "0"),
-        ("expire_older_than", f"'{DEFAULT_EXPIRY}'"),
+        ("expire_older_than", "'30 days'"),
     ]
+    calls = [s for s in connection.statements if s.startswith("CALL lake.set_option(")]
+    assert len(calls) == 3
 
 
 def test_an_invalid_alias_or_expiry_is_refused() -> None:
@@ -438,9 +450,39 @@ def test_a_table_holding_the_day_outside_the_export_is_refused() -> None:
     assert _manifest(connection) == []
 
 
+def test_an_exported_table_is_created_in_the_curated_namespace() -> None:
+    connection = LakeConnection()
+
+    export_lake(connection, BARS, _source(), through=FIRST)
+
+    schema = "CREATE SCHEMA IF NOT EXISTS lake.curated"
+    create = "CREATE TABLE IF NOT EXISTS lake.curated.bars"
+    statements = connection.statements
+    created = next(i for i, s in enumerate(statements) if s.startswith(f"{create} ("))
+    assert schema in statements
+    assert statements.index(schema) < created
+    tables = connection.raw.execute(
+        "SELECT schema_name FROM duckdb_tables() WHERE database_name = ? AND table_name = ?",
+        [connection.alias, "bars"],
+    ).fetchall()
+    assert tables == [("curated",)]
+    assert _day_count(connection, FIRST) == 5
+
+
+def test_an_export_outside_the_curated_namespace_is_refused() -> None:
+    connection = LakeConnection()
+    raw = evolve(BARS, namespace="raw")
+
+    with pytest.raises(LakeError, match="curated writer refuses a 'raw' declaration"):
+        export_lake(connection, raw, _source(), through=FIRST)
+
+    assert connection.statements == []
+
+
 def test_an_engine_error_is_a_lake_error_and_rolls_the_day_back() -> None:
     connection = LakeConnection()
-    connection.raw.execute("CREATE TABLE lake.bars (symbol VARCHAR)")
+    connection.raw.execute("CREATE SCHEMA lake.curated")
+    connection.raw.execute("CREATE TABLE lake.curated.bars (symbol VARCHAR)")
 
     with pytest.raises(LakeError, match="duckdb refused a lakehouse statement: "):
         export_lake(connection, BARS, _source(), through=FIRST)
