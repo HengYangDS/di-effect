@@ -12,7 +12,7 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
   updates: DR-0059
-  updated_by: DR-0061
+  updated_by: [DR-0061, DR-0065]
 ---
 
 # DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
@@ -150,7 +150,8 @@ exactly-once conditions, Arrow pull speed and type fidelity, DolphinDB licence b
 (DolphinDB documents OAuth, not OIDC), HA stream write rate, cross-host object-storage latency,
 and the catalog authorization boundary; added to the measuring list are the DuckLake cleanup
 safety on MinIO and the snapshot-scale measurement. The gates and their measured results are
-listed in the recording Change.
+listed in the recording Change. (Added to by
+[DR-0065](dr-0065-dolphindb-gate-measurement.md).)
 
 Left to the owner: the length of the service window and of the reproducibility horizon; the
 DolphinDB licence and its HA billing; the initial valid-time and reproducibility horizons, the
@@ -189,7 +190,8 @@ order of magnitude on loopback, not cross-host object-storage latency.
 Not yet measured: cross-host latency; behaviour beyond 5000 tables and 10000 snapshots;
 DolphinDB licence billing, OIDC, HA stream write rate, Orca throughput, checkpoint recovery time
 and the conditions of exactly-once; and the sub-agent capability notes in the survey that were
-not individually rechecked.
+not individually rechecked. (Added to by
+[DR-0065](dr-0065-dolphindb-gate-measurement.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
