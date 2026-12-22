@@ -63,10 +63,15 @@ to the owner's veto:
 5. Redaction stays as a utility for the kit's own output: it masks the keys that the caller or the
    pipeline metadata names. It is not an access control, and no document presents it as one.
 6. The audit builder stays as a builder of events about what the kit did. It records no decision
-   about access, because the kit makes none.
+   about access, because the kit makes none. (Replaced for the data platform by
+   [DR-0066](dr-0066-policy-list-gateway-and-controlled-writer.md): a closed audit record carries
+   the allow or deny decision, purpose, policy version, read mode and pin vector.)
 7. A user without OpenMetadata gets no visibility model from the kit. The file snapshot of the data
    map stays, without roles.
-8. The kit keeps no record of who viewed which dataset. It is not in the read path.
+8. The kit keeps no record of who viewed which dataset. It is not in the read path. (Replaced
+   for the data platform by [DR-0066](dr-0066-policy-list-gateway-and-controlled-writer.md): the
+   minimal agent read gateway admits allowed reads and the audit record names subject, actor,
+   read mode and pin vector.)
 9. Region and environment are tags on the asset by convention, and the product's tier names map to
    OpenMetadata's tier tags by a table that the Change carrying this out owns.
 10. Pipeline metadata no longer declares an access role, an actor or an environment: a role declared

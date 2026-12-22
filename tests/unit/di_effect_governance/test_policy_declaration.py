@@ -77,3 +77,14 @@ def test_the_policy_list_refuses_invalid_rules() -> None:
             ),
         )
     assert set(ACTIONS) >= {"discover", "read", "write", "export"}
+    rule = _policy().rules[0]
+    with pytest.raises(TypeError):
+        rule.conditions["purpose"] = "trading"  # type: ignore[index]
+    with pytest.raises(ValueError, match="expires_at"):
+        PolicyRule(
+            rule_id="r",
+            subject="s",
+            actions=("read",),
+            resource="t",
+            conditions={"expires_at": "next week"},
+        )

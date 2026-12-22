@@ -72,8 +72,9 @@ def test_audit_filters_find_records_by_each_minimal_field_and_pin_vector() -> No
     assert find_audit_records(records, purpose="trading") == (second,)
     assert find_audit_records(records, policy_version="2026-12-22.1") == records
     assert find_audit_records(records, read_mode="final") == (second,)
-    pins = (PinRef("lake_core", 42), PinRef("lake_restricted", 7))
+    pins = (PinRef("lake_restricted", 7), PinRef("lake_core", 42))
     assert find_audit_records(records, pins=pins) == (first,)
+    assert find_audit_records(records, subject=" person:alice ", purpose=" research ") == (first,)
     assert find_audit_records(records, subject="person:alice", read_mode="final") == ()
 
 
@@ -93,3 +94,9 @@ def test_an_audit_record_refuses_invalid_values_and_has_no_open_payload() -> Non
     assert "rows" not in names
     with pytest.raises(TypeError):
         AuditEvent(unknown="value")  # type: ignore[call-arg]
+    with pytest.raises(ValueError, match="repeat"):
+        _record(input_pins=(PinRef("lake_core", 42), PinRef("lake_core", 42)))
+    with pytest.raises(ValueError):
+        _record(actor=" ")
+    with pytest.raises(ValueError):
+        _record(auth_method="")

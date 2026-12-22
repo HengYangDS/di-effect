@@ -93,7 +93,8 @@ def build_openmetadata_table_request(
     owners: Sequence[Mapping[str, str]] = (),
 ) -> dict[str, object]:
     """Return the create-table request of one catalog entry; `owners` are entity references."""
-    rule_keys = [key for key in _RULE_KEYS if key in entry.metadata]
+    folded = {str(key).strip().casefold() for key in entry.metadata}
+    rule_keys = [key for key in _RULE_KEYS if key in folded]
     if rule_keys:
         raise ValueError(
             f"OpenMetadata projection carries attributes, not rules: metadata has {rule_keys[0]!r}"

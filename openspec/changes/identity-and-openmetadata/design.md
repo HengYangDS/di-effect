@@ -29,23 +29,27 @@ It does not add an identity provider client, a token exchange or an audit sink.
   `kubernetes`, `openmetadata`, `orchestrator`, `gateway` and `audit`. The projector is pure, so
   a test can assert the grant signatures equal the policy list for every owner.
 - **Condition keys are closed.** `purpose`, `environment`, `region`, `classification`, `licence`
-  and `expires_at`; an unknown key is refused rather than silently ignored. `purpose` is the one
-  condition the minimal gateway reads; the rest belong to the native owners the list compiles to.
+  and `expires_at`; an unknown key is refused rather than silently ignored and conditions are
+  read-only after construction. The minimal gateway reads `purpose` and `expires_at`; the other
+  conditions belong to the native owners the list compiles to.
 - **The gateway is minimal and fail-closed.** `AgentReadGateway.visible_tables` returns candidates
-  only when a rule matches the principal (or `*`), allows `read` or `discover`, and admits the
-  purpose. `read` accepts only `final`, `provisional`, `as_of`, `pinned` or `audit`, refuses a
-  direct bucket URI before any other check, and returns the policy version it applied.
+  only when a rule matches the principal (or `*`), allows `read` or `discover`, admits the purpose
+  and is not expired. `read` requires a rule granting `read` (a `discover`-only rule does not admit
+  a read), accepts only `final`, `provisional`, `as_of`, `pinned` or `audit`, refuses a direct
+  bucket URI before any other check, and returns the policy version it applied.
 - **The controlled writer is a service account under one prefix.** `ControlledWriter.admit_write`
   refuses any principal that is not a `service_account` with the writer's subject and any target
   outside `prefix` (`prefix` itself or `prefix/...`), so a sibling prefix such as `curated/bars_v2`
-  is refused.
+  is refused. A trailing slash on the prefix is dropped, and a target with an empty, `.` or `..`
+  segment is refused before the prefix comparison.
 - **The audit record is closed.** `AuditEvent` is an attrs frozen class with an explicit field
   list and no `details` mapping; raw row values cannot enter it. `PinRef(catalog, snapshot_id)`
-  is the pin vector entry. `find_audit_records` matches every given filter and the whole pin
-  vector when one is given.
+  is the pin vector entry; pins are unique and stored in canonical sorted order.
+  `find_audit_records` matches every given stripped filter and the whole pin vector as a set when
+  one is given.
 - **OpenMetadata keeps attributes, not rules.** `build_openmetadata_table_request` refuses the
-  metadata keys `rules`, `rule`, `policy`, `policies`, `conditions` and `obligations`; owners,
-  tags, tier and domain still cross.
+  metadata keys `rules`, `rule`, `policy`, `policies`, `conditions` and `obligations`, matched
+  case-insensitively; owners, tags, tier and domain still cross.
 - **DR-0066 updates DR-0051, not replaces it.** Only item 1 is replaced for the data platform;
   OpenMetadata visibility, attributes-not-rules, redaction and the data-map snapshot stand.
 

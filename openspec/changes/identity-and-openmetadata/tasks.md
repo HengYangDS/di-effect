@@ -12,7 +12,7 @@
 ## 2. Gateway and controlled writer
 
 - [x] 2.1 Add the minimal agent read gateway. Done when `policy/gateway.py` holds
-      `AgentReadGateway`, `GatewayRead`, `AccessDenied` and `refuse_direct_bucket_read`, a reader
+      `AgentReadGateway`, `GatewayRead`, `AccessDeniedError` and `refuse_direct_bucket_read`, a reader
       sees only allowed tables, and a direct bucket read is refused.
 - [x] 2.2 Add the controlled writer. Done when `ControlledWriter.admit_write` admits only the
       writer's service account under its prefix and refuses a write outside the prefix or from

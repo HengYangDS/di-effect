@@ -35,6 +35,20 @@ DECISIONS = ("allow", "deny")
 # ============================================================================
 
 
+def _matches(filter_value: str | None, value: str | None) -> bool:
+    """Return whether an absent or blank filter matches, or the stripped filter equals the value."""
+    if filter_value is None or not filter_value.strip():
+        return True
+    return value == filter_value.strip()
+
+
+def _optional_text(value: object, name: str) -> str | None:
+    """Return optional stripped text."""
+    if value is None:
+        return None
+    return _text(value, name)
+
+
 def _pin_catalog(value: object) -> str:
     """Return a pin catalog name or refuse the value."""
     return _text(value, "catalog")
@@ -136,7 +150,11 @@ class AuditEvent:
         pins = tuple(self.input_pins)
         if any(not isinstance(pin, PinRef) for pin in pins):
             raise TypeError("input_pins must be PinRef entries")
-        object.__setattr__(self, "input_pins", pins)
+        if len(set(pins)) != len(pins):
+            raise ValueError("input_pins must not repeat a pin")
+        object.__setattr__(
+            self, "input_pins", tuple(sorted(pins, key=lambda pin: (pin.catalog, pin.snapshot_id)))
+        )
         obligations = tuple(self.obligations)
         if any(not isinstance(item, str) or not item.strip() for item in obligations):
             raise ValueError("obligations must be non-empty strings")
@@ -150,8 +168,11 @@ class AuditEvent:
             "resource_type",
             "purpose",
             "policy_version",
+            "auth_method",
         ):
             object.__setattr__(self, name, _text(getattr(self, name), name))
+        for name in ("actor", "acting_on_behalf_of"):
+            object.__setattr__(self, name, _optional_text(getattr(self, name), name))
 
     def to_payload(self) -> Mapping[str, object]:
         """Return a deterministic payload; tuple fields become lists."""
@@ -275,15 +296,19 @@ def find_audit_records(
     pins: Sequence[PinRef] | None = None,
 ) -> tuple[AuditEvent, ...]:
     """Return the records matching every given filter; ``pins`` matches the whole pin vector."""
-    wanted_pins = tuple(pins) if pins is not None else None
+    wanted_pins = (
+        tuple(sorted((pins or ()), key=lambda pin: (pin.catalog, pin.snapshot_id)))
+        if pins is not None
+        else None
+    )
     return tuple(
         record
         for record in records
-        if (subject is None or record.subject == subject)
-        and (actor is None or record.actor == actor)
-        and (purpose is None or record.purpose == purpose)
-        and (policy_version is None or record.policy_version == policy_version)
-        and (read_mode is None or record.read_mode == read_mode)
+        if _matches(subject, record.subject)
+        and _matches(actor, record.actor)
+        and _matches(purpose, record.purpose)
+        and _matches(policy_version, record.policy_version)
+        and _matches(read_mode, record.read_mode)
         and (wanted_pins is None or record.input_pins == wanted_pins)
     )
 

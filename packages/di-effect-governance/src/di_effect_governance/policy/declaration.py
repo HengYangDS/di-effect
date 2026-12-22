@@ -12,6 +12,8 @@ Boundary: declaration and projection only; no runtime policy decision point and 
 
 from collections.abc import Mapping
 from collections.abc import Sequence
+from datetime import datetime
+from types import MappingProxyType
 
 from attrs import field
 from attrs import frozen
@@ -97,7 +99,13 @@ class PolicyRule:
             raise ValueError(
                 f"unknown condition {bad_keys[0]!r}; expected one of {', '.join(CONDITION_KEYS)}"
             )
-        object.__setattr__(self, "conditions", dict(self.conditions))
+        expires_at = self.conditions.get("expires_at")
+        if expires_at is not None:
+            try:
+                datetime.fromisoformat(str(expires_at))
+            except ValueError as exc:
+                raise ValueError("expires_at must be an ISO-8601 timestamp") from exc
+        object.__setattr__(self, "conditions", MappingProxyType(dict(self.conditions)))
 
     def to_payload(self) -> Mapping[str, object]:
         """Return a deterministic payload."""

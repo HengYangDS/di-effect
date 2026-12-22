@@ -33,7 +33,9 @@ agent read gateway, and DR-0051 and guide edits.
 
 DR-0051 is updated as follows; all other items of DR-0051 stand.
 
-1. DR-0051 item 1 ("The kit is not an enforcement point") is replaced for the data platform. The
+1. DR-0051 item 1 ("The kit is not an enforcement point") is replaced for the data platform, and
+   so are item 6 (the audit builder records no access decision) and item 8 (the kit keeps no
+   record of views and is not in the read path), as marked in DR-0051. The
    kit now owns a declarative policy list (`policy/declaration.py`: subject, action, resource,
    conditions and obligations) and compiles it once to each native owner's grant list: catalog,
    storage, kubernetes, openmetadata, orchestrator, gateway and audit. No runtime general-purpose
@@ -53,7 +55,7 @@ DR-0051 is updated as follows; all other items of DR-0051 stand.
 5. OpenMetadata keeps authority for data-map visibility (DR-0051 item 2) and attributes cross
    while rules do not (DR-0051 item 4). The table request refuses policy rule metadata.
 6. Redaction, the data-map snapshot and the legacy `build_audit_event` payload stay as they are
-   (DR-0051 items 5, 7, 8).
+   (DR-0051 items 5 and 7).
 
 ## Alternatives Rejected
 
@@ -72,7 +74,7 @@ DR-0051 is updated as follows; all other items of DR-0051 stand.
 
 ## Consequences and Boundary
 
-- What changes: DR-0051 item 1 is replaced for the data platform; the kit gains a policy list
+- What changes: DR-0051 items 1, 6 and 8 are replaced for the data platform; the kit gains a policy list
   compiler, the four principal kinds, the gateway and controlled writer boundaries, the closed
   audit record and its filters, and the OpenMetadata rule-key refusal; the governance guide states
   these boundaries.

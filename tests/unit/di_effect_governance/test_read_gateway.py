@@ -105,3 +105,51 @@ def test_an_over_reaching_write_is_refused_and_the_writer_is_prefix_only() -> No
     agent = agent_principal("agent:research", "person:alice")
     with pytest.raises(AccessDeniedError, match="controlled writer"):
         writer.admit_write(agent, "curated/bars/dt=2026-01-02/part.parquet")
+    with pytest.raises(ValueError):
+        writer.admit_write(principal, "curated/bars/../raw/part.parquet")
+    with pytest.raises(ValueError):
+        writer.admit_write(principal, "curated/bars//part.parquet")
+    trailing = ControlledWriter(
+        catalog="lake_core", prefix="curated/bars/", service_account="service_account:lake-writer"
+    )
+    assert trailing.admit_write(principal, "curated/bars/dt=2026-01-02/part.parquet") == (
+        "curated/bars/dt=2026-01-02/part.parquet"
+    )
+
+
+def test_discover_alone_does_not_admit_a_read_and_expired_rules_do_not_admit() -> None:
+    from datetime import UTC
+    from datetime import datetime
+
+    from di_effect_governance.policy.declaration import PolicyList
+    from di_effect_governance.policy.declaration import PolicyRule
+
+    policy = PolicyList(
+        version="v1",
+        rules=(
+            PolicyRule(
+                rule_id="discover-only",
+                subject="agent:research",
+                actions=("discover",),
+                resource="curated.meta",
+            ),
+            PolicyRule(
+                rule_id="expired-read",
+                subject="agent:research",
+                actions=("read",),
+                resource="curated.old",
+                conditions={"expires_at": "2026-01-01T00:00:00+00:00"},
+            ),
+        ),
+    )
+    gateway = AgentReadGateway(policy, at=datetime(2026, 6, 1, tzinfo=UTC))
+    agent = agent_principal("agent:research", "person:alice")
+    assert gateway.visible_tables(
+        agent, purpose="research", candidates=("curated.meta", "curated.old")
+    ) == ("curated.meta",)
+    with pytest.raises(AccessDeniedError):
+        gateway.read(agent, table="curated.meta", purpose="research")
+    with pytest.raises(AccessDeniedError):
+        gateway.read(agent, table="curated.old", purpose="research")
+    early = AgentReadGateway(policy, at=datetime(2025, 6, 1, tzinfo=UTC))
+    assert early.read(agent, table="curated.old", purpose="research").table == "curated.old"

@@ -20,7 +20,7 @@ audit record and no rule refusal in the OpenMetadata projection.
   `NativeGrants` and `compile_grants`, projecting the declarative list once to each of the seven
   native owners.
 - Add `di_effect_governance.policy.gateway`: `AgentReadGateway`, `GatewayRead`, `ControlledWriter`,
-  `AccessDenied` and `refuse_direct_bucket_read`; the gateway admits only allowed tables and
+  `AccessDeniedError` and `refuse_direct_bucket_read`; the gateway admits only allowed tables and
   purposes and refuses direct bucket reads; the controlled writer admits only its service account
   under its prefix.
 - Extend `di_effect_governance.policy.audit` with the closed `AuditEvent`, `PinRef`,

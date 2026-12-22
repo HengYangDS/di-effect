@@ -13,6 +13,8 @@ engine and no runtime general-purpose policy decision point.
 
 from collections.abc import Mapping
 from collections.abc import Sequence
+from datetime import UTC
+from datetime import datetime
 
 from attrs import frozen
 
@@ -57,7 +59,8 @@ class ControlledWriter:
     def __attrs_post_init__(self) -> None:
         """Validate the writer declaration."""
         object.__setattr__(self, "catalog", normalize_non_empty_str(self.catalog, field="catalog"))
-        object.__setattr__(self, "prefix", normalize_non_empty_str(self.prefix, field="prefix"))
+        prefix = normalize_non_empty_str(self.prefix, field="prefix").rstrip("/")
+        object.__setattr__(self, "prefix", _normalize_path(prefix, "prefix"))
         object.__setattr__(
             self,
             "service_account",
@@ -66,7 +69,7 @@ class ControlledWriter:
 
     def admit_write(self, principal: Principal, target: str) -> str:
         """Admit a write only from the writer's service account inside the declared prefix."""
-        path = normalize_non_empty_str(target, field="target")
+        path = _normalize_path(target, "target")
         if principal.kind != "service_account" or principal.subject != self.service_account:
             raise AccessDeniedError(
                 f"only the controlled writer service account may write catalog {self.catalog}"
@@ -83,6 +86,7 @@ class AgentReadGateway:
     """The minimal gateway between a reader and the lake's tables."""
 
     policy: PolicyList
+    at: datetime | None = None
 
     def visible_tables(
         self,
@@ -92,13 +96,17 @@ class AgentReadGateway:
         candidates: tuple[str, ...] | list[str],
     ) -> tuple[str, ...]:
         """Return the candidate tables the principal may discover or read for the purpose."""
-        wanted_purpose = normalize_non_empty_str(purpose, field="purpose")
+        wanted_purpose = normalize_non_empty_str(purpose, field="purpose").strip()
         allowed = {
             rule.resource
             for rule in self.policy.rules
-            if _subject_matches(rule.subject, principal)
-            and ("read" in rule.actions or "discover" in rule.actions)
-            and _purpose_allowed(rule.conditions, wanted_purpose)
+            if _rule_admits(
+                rule,
+                principal,
+                purpose=wanted_purpose,
+                actions=("read", "discover"),
+                at=self._at(),
+            )
         }
         return tuple(table for table in candidates if table in allowed)
 
@@ -120,17 +128,35 @@ class AgentReadGateway:
             raise ValueError(
                 f"read_mode must be one of {', '.join(READ_MODES)} (got {read_mode!r})"
             )
-        name = normalize_non_empty_str(table, field="table")
-        if name not in self.visible_tables(principal, purpose=purpose, candidates=(name,)):
+        name = normalize_non_empty_str(table, field="table").strip()
+        wanted_purpose = normalize_non_empty_str(purpose, field="purpose").strip()
+        allowed = any(
+            _rule_admits(
+                rule,
+                principal,
+                purpose=wanted_purpose,
+                actions=("read",),
+                at=self._at(),
+            )
+            and rule.resource == name
+            for rule in self.policy.rules
+        )
+        if not allowed:
             raise AccessDeniedError(
-                f"{principal.subject} may not read {name} for purpose {purpose!r}"
+                f"{principal.subject} may not read {name} for purpose {wanted_purpose!r}"
             )
         return GatewayRead(
             table=name,
             read_mode=read_mode,
-            purpose=purpose,
+            purpose=wanted_purpose,
             policy_version=self.policy.version,
         )
+
+    def _at(self) -> datetime:
+        """Return the instant the gateway evaluates rule expiry against."""
+        if self.at is None:
+            return datetime.now(UTC)
+        return self.at if self.at.tzinfo is not None else self.at.replace(tzinfo=UTC)
 
 
 def refuse_direct_bucket_read(uri: str) -> None:
@@ -143,9 +169,47 @@ def refuse_direct_bucket_read(uri: str) -> None:
     raise AccessDeniedError("only the gateway may read the lake; a direct path is refused")
 
 
+def _normalize_path(value: object, name: str) -> str:
+    """Return a relative path with no empty, ``.`` or ``..`` segment, or refuse the value."""
+    text = normalize_non_empty_str(value, field=name).strip()
+    segments = text.split("/")
+    if any(segment in ("", ".", "..") for segment in segments):
+        raise ValueError(f"{name} must be a relative path without empty, '.' or '..' segments")
+    return text
+
+
 def _subject_matches(rule_subject: str, principal: Principal) -> bool:
     """Return whether a rule subject names the principal (``*`` means any subject)."""
     return rule_subject in ("*", principal.subject)
+
+
+def _rule_admits(
+    rule: object,
+    principal: Principal,
+    *,
+    purpose: str,
+    actions: tuple[str, ...],
+    at: datetime,
+) -> bool:
+    """Return whether a rule admits the principal, purpose and one of the actions at the instant."""
+    conditions = getattr(rule, "conditions", {})
+    return (
+        _subject_matches(getattr(rule, "subject", ""), principal)
+        and bool(set(getattr(rule, "actions", ())) & set(actions))
+        and _purpose_allowed(conditions, purpose)
+        and _not_expired(conditions, at)
+    )
+
+
+def _not_expired(conditions: Mapping[str, object], at: datetime) -> bool:
+    """Return whether a rule without ``expires_at`` or with a future expiry is active."""
+    expires_at = conditions.get("expires_at")
+    if expires_at is None:
+        return True
+    moment = datetime.fromisoformat(str(expires_at))
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
+    return at <= moment
 
 
 def _purpose_allowed(conditions: Mapping[str, object], purpose: str) -> bool:

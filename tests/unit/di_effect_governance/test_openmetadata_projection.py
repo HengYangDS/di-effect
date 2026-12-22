@@ -30,7 +30,7 @@ def test_attributes_cross_to_openmetadata_but_rules_do_not() -> None:
     assert request["domains"] == ["market-data"]
     tag_fqns = [tag["tagFQN"] for tag in request["tags"]]  # type: ignore[index]
     assert tag_fqns == ["internal", "cn", OPENMETADATA_TIER_TAGS["gold"]]
-    for forbidden in ("rules", "policy", "conditions", "obligations"):
+    for forbidden in ("rules", "policy", "conditions", "obligations", "Rules", "Obligations"):
         with pytest.raises(ValueError, match="not rules"):
             build_openmetadata_table_request(
                 CatalogEntry(

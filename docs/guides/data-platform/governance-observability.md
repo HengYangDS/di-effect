@@ -214,13 +214,19 @@ the same grants for every native owner in `NATIVE_OWNERS` (`catalog`, `storage`,
 
 `di_effect_governance.policy.gateway` holds the two boundaries:
 
-- `AgentReadGateway(policy_list)` lists the candidate tables a principal may discover or read for
-  a stated purpose, admits a read of an allowed table with its read mode (`final`, `provisional`,
-  `as_of`, `pinned`, `audit`), and refuses anything else with `AccessDenied`. A direct bucket read
-  is always refused; `refuse_direct_bucket_read(uri)` refuses an object-storage or file path.
+- `AgentReadGateway(policy_list, at=None)` lists the candidate tables a principal may discover or
+  read for a stated purpose, admits a read only when a rule grants the `read` action (a
+  `discover`-only rule does not admit a read) with its read mode (`final`, `provisional`, `as_of`,
+  `pinned`, `audit`), and refuses anything else with `AccessDeniedError`. A rule with an
+  `expires_at` condition no longer admits once that instant has passed (`at` fixes the instant for
+  tests). A direct bucket read is always refused; `refuse_direct_bucket_read(uri)` refuses an
+  object-storage or file path. The gateway is the kit's only guard: a caller that reads object
+  storage directly bypasses the policy list.
 - `ControlledWriter(catalog, prefix, service_account)` admits a write only from a
   `service_account` principal naming the writer and only under the declared prefix; any other
-  write or a path outside the prefix raises `AccessDenied`.
+  write, a path outside the prefix, or a path with an empty, `.` or `..` segment raises
+  `AccessDeniedError` (a `ValueError` for a malformed path). A trailing slash on the prefix is
+  dropped.
 
 `di_effect_governance.policy.audit` holds the closed `AuditEvent` record: subject, actor,
 acting-on-behalf-of, authentication method, action, resource type, dataset id, physical binding,
