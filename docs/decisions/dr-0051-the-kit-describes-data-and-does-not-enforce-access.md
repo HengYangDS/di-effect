@@ -9,6 +9,7 @@ relations:
   current_owner:
     - ../research/role-and-access-model.md
     - ../../packages/di-effect-governance/src/di_effect_governance/policy/redaction.py
+  updated_by: DR-0066
 ---
 
 # DR-0051: The Kit Describes Data and Does Not Enforce Access
@@ -47,7 +48,10 @@ day with a proposed answer to each, and selected those answers under the owner's
 to the owner's veto:
 
 1. The kit is not an enforcement point. The access decision of the governance package leaves the
-   product: the rule, the policy, the decision and the two functions that evaluate them.
+   product: the rule, the policy, the decision and the two functions that evaluate them. (Replaced
+   for the data platform by [DR-0066](dr-0066-policy-list-gateway-and-controlled-writer.md): the
+   kit compiles a declarative policy list to native grants and adds a minimal agent read gateway
+   and a controlled writer boundary.)
 2. OpenMetadata is the authority for who sees the data map. Its roles, policies, teams and ownership
    decide, on its API, its interface and its search. The names `viewer`, `owner` and `auditor` stop
    being access roles, and the role projection of the data-map view leaves with its access events.

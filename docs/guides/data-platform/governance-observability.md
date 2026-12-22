@@ -12,10 +12,14 @@ This page describes what the product does today for data quality, the data map s
 lineage payloads, redaction, audit events and telemetry. The code is in `di-effect-data` (`quality`,
 `artifacts.snapshots`), `di-effect-governance` and `di-effect-observability`.
 
-The kit describes data; it does not enforce access. The repository owner decided so on 2026-11-15
-([DR-0051](../../decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md)), and the
-access model and the role projection of the data map have left the product. Redaction and the
-audit-event builder are helpers for records and payloads. Neither is access control.
+The repository owner decided on 2026-11-15
+([DR-0051](../../decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md)) that the
+kit describes data and does not enforce access, and the access model and the role projection of the
+data map left the product. [DR-0066](../../decisions/dr-0066-policy-list-gateway-and-controlled-writer.md)
+replaces that point for the data platform: the kit compiles a declarative policy list to each native
+owner's grants and owns two minimal enforcement points, the agent read gateway and the controlled
+writer boundary. OpenMetadata still decides visibility of the data map; redaction is still a
+utility, not access control. See [Policy list, gateway and audit record](#policy-list-gateway-and-audit-record).
 
 [DR-0050](../../decisions/dr-0050-data-platform-companion-services.md) selects the companion
 services: OpenMetadata as the data map, OpenLineage as the lineage standard, OpenTelemetry as the
@@ -194,6 +198,41 @@ Two modules of `di_effect_governance` are involved:
   the event; it does not store or send it.
 
 ---
+
+## Policy list, gateway and audit record
+
+`di_effect_governance.identity.principals` models the four principal kinds of one OIDC identity:
+`person`, `workload_run`, `service_account` and `agent`. An agent carries its `subject` and its
+`actor` and never takes a person's identity as its own; the other kinds carry no actor.
+
+`di_effect_governance.policy.declaration` holds the Git policy list. A `PolicyRule` has a unique
+`rule_id`, a `subject`, one or more `actions` (`discover`, `read`, `write`, `export`, `correct`,
+`approve`, `waive`, `administer`), a `resource`, `conditions` (`purpose`, `environment`, `region`,
+`classification`, `licence`, `expires_at`) and `obligations`. `compile_grants(policy_list)` emits
+the same grants for every native owner in `NATIVE_OWNERS` (`catalog`, `storage`, `kubernetes`,
+`openmetadata`, `orchestrator`, `gateway`, `audit`); there is no runtime general decision point.
+
+`di_effect_governance.policy.gateway` holds the two boundaries:
+
+- `AgentReadGateway(policy_list)` lists the candidate tables a principal may discover or read for
+  a stated purpose, admits a read of an allowed table with its read mode (`final`, `provisional`,
+  `as_of`, `pinned`, `audit`), and refuses anything else with `AccessDenied`. A direct bucket read
+  is always refused; `refuse_direct_bucket_read(uri)` refuses an object-storage or file path.
+- `ControlledWriter(catalog, prefix, service_account)` admits a write only from a
+  `service_account` principal naming the writer and only under the declared prefix; any other
+  write or a path outside the prefix raises `AccessDenied`.
+
+`di_effect_governance.policy.audit` holds the closed `AuditEvent` record: subject, actor,
+acting-on-behalf-of, authentication method, action, resource type, dataset id, physical binding,
+alias and version, run id, pipeline IR hash, code version, parameters digest, input pins
+(`PinRef(catalog, snapshot_id)`), output snapshot, read mode, knowledge cutoff, purpose,
+environment, region, decision, policy version, matched rule, obligations, result, reason code,
+approval id and exception id. It has a fixed field set and no free-form payload, so raw row values
+cannot enter it. `find_audit_records` filters by subject, actor, purpose, policy version, read mode
+and the whole pin vector. The legacy `build_audit_event` payload stays.
+
+The OpenMetadata table request carries attributes (owners, tags, tier and domain) and refuses
+policy rule metadata keys such as `rules` or `conditions`.
 
 ## Telemetry
 

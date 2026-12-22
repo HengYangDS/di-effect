@@ -67,7 +67,7 @@ marks of each record.
 | [DR-0048: Single Command Plane and Directive-Driven Convergence](dr-0048-single-command-plane-and-directive-driven-convergence.md)                               | Superseded by DR-0049        | 2026-04-21 |
 | [DR-0049: Repository Governance by ETHOS](dr-0049-repository-governance-by-ethos.md)                                                                             | Accepted                     | 2026-11-14 |
 | [DR-0050: Data Platform Companion Services](dr-0050-data-platform-companion-services.md)                                                                         | Accepted                     | 2026-11-15 |
-| [DR-0051: The Kit Describes Data and Does Not Enforce Access](dr-0051-the-kit-describes-data-and-does-not-enforce-access.md)                                     | Accepted                     | 2026-11-15 |
+| [DR-0051: The Kit Describes Data and Does Not Enforce Access](dr-0051-the-kit-describes-data-and-does-not-enforce-access.md)                                     | Accepted, updated by DR-0066 | 2026-11-15 |
 | [DR-0052: The Repository May Be Published to a Public Forge](dr-0052-publication-to-a-public-forge.md)                                                           | Superseded by DR-0054        | 2026-12-03 |
 | [DR-0053: Lakehouse Phase 1 Is Accepted Without a Rerun](dr-0053-lakehouse-phase-one-accepted-without-a-rerun.md)                                                | Accepted                     | 2026-12-15 |
 | [DR-0054: The Repository Is Public on GitHub, With Its Whole History](dr-0054-the-repository-is-public-on-github.md)                                             | Accepted                     | 2026-12-16 |
@@ -82,5 +82,6 @@ marks of each record.
 | [DR-0063: Arrow Through DuckDB Is the DuckLake Bridge to ClickHouse](dr-0063-ducklake-bridge-arrow-through-duckdb.md)                                            | Accepted                     | 2026-12-20 |
 | [DR-0064: ClickHouse as a Primary Warehouse Candidate When DolphinDB Is Not Used](dr-0064-clickhouse-primary-warehouse-candidate.md)                             | Accepted                     | 2026-12-20 |
 | [DR-0065: DolphinDB Gates Measured on Loopback](dr-0065-dolphindb-gate-measurement.md)                                                                           | Accepted                     | 2026-12-21 |
+| [DR-0066: Policy List, Minimal Gateway, Controlled Writer and the Audit Record](dr-0066-policy-list-gateway-and-controlled-writer.md)                            | Accepted                     | 2026-12-22 |
 
 Accepted: in force. Superseded: a later record replaced it whole. Deprecated: no longer in force, with no successor. Rejected: a ruling not to adopt, in force. A record that updates another replaces or adds to a marked part of it.
