@@ -51,6 +51,8 @@ How to read this file:
   and pull requests. The GitLab pipeline and its generated file are removed (DR-0054).
 - The repository is governed by ETHOS 0.2.0-beta.16, which upgrades from 0.2.0-beta.14. DR-0052 is
   restored as a superseded record with DR-0054 as its successor, a status beta.16 reads.
+- The repository is governed by ETHOS 0.2.0-beta.18. `.ethos/profile.toml` declares the modules
+  that may write standard output and standard error under `[screen] modules`.
 
 ### Fixed
 

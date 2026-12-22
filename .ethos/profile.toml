@@ -155,3 +155,18 @@ integrity_gate = "source-integrity"
 
 [proof.source_contracts.members]
 ".github/workflows/ci.yml" = [".config/checks/ci-projection/policy.toml", ".github/workflows/ci.yml"]
+
+[screen]
+modules = [
+  "packages/di-effect-stdlib/src/di_effect_stdlib/presentation.py",
+  "packages/di-effect-stdlib/src/di_effect_stdlib/logging/diagnostics.py",
+  "packages/di-effect-stdlib/src/di_effect_stdlib/logging/output.py",
+  "packages/di-effect-stdlib/src/di_effect_stdlib/logging/core.py",
+  "packages/di-effect-cli/src/di_effect_cli/console.py",
+  "packages/di-effect-cli/src/di_effect_cli/output.py",
+  "packages/di-effect-cli/src/di_effect_cli/errors.py",
+  "packages/di-effect-cli/src/di_effect_cli/resources/reporting.py",
+  "packages/di-effect-cli/src/di_effect_cli/resources/commands.py",
+  "packages/di-effect-cli/src/di_effect_cli/doctor/output/writers.py",
+  "packages/di-effect-cli/src/di_effect_cli/doctor/extensions/inspection.py",
+]
