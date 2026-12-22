@@ -33,6 +33,9 @@ BACKFILL_ORDERS = ("oldest_first", "newest_first")
 _PLAIN_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")
 _DNS_SUBDOMAIN = re.compile(r"^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$")
 _DNS_MAX_LENGTH = 253
+_LABEL_VALUE = re.compile(r"^[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$")
+_LABEL_MAX_LENGTH = 63
+_BUDGET_TOLERANCE = 1e-9
 
 __all__ = (
     "BACKFILL_ORDERS",
@@ -61,10 +64,13 @@ def _text(value: object, name: str) -> str:
 
 
 def _optional_text(value: object, name: str) -> str | None:
-    """Return optional stripped text."""
+    """Return optional stripped text; a blank string is absent."""
     if value is None:
         return None
-    return _text(value, name)
+    if not isinstance(value, str):
+        raise TypeError(f"{name} must be a string")
+    stripped = value.strip()
+    return stripped or None
 
 
 def _positive_number(value: object, name: str) -> float:
@@ -94,26 +100,41 @@ def _plain_name(value: object, name: str) -> str:
     return text
 
 
-def _service_account(value: object) -> str:
-    """Return a Kubernetes ServiceAccount name (DNS-1123 subdomain) or refuse the value."""
-    text = _text(value, "service_account")
+def _dns_subdomain(value: object, name: str) -> str:
+    """Return a Kubernetes DNS-1123 subdomain name or refuse the value."""
+    text = _text(value, name)
     if len(text) > _DNS_MAX_LENGTH or not _DNS_SUBDOMAIN.match(text):
-        raise ValueError("service_account must be a Kubernetes DNS-1123 subdomain name")
+        raise ValueError(f"{name} must be a Kubernetes DNS-1123 subdomain name")
     return text
 
 
-def _optional_plain_name(value: object, name: str) -> str | None:
-    """Return an optional plain identifier."""
+def _queue_name(value: object) -> str:
+    """Return a Kubernetes label value naming the queue, or refuse the value."""
+    text = _text(value, "queue")
+    if len(text) > _LABEL_MAX_LENGTH or not _LABEL_VALUE.match(text):
+        raise ValueError("queue must be a Kubernetes label value")
+    return text
+
+
+def _optional_priority(value: object) -> str | None:
+    """Return an optional Kubernetes PriorityClass name."""
     if value is None:
         return None
-    return _plain_name(value, name)
+    return _dns_subdomain(value, "priority")
 
 
 def _optional_service_account(value: object) -> str | None:
     """Return an optional ServiceAccount name."""
     if value is None:
         return None
-    return _service_account(value)
+    return _dns_subdomain(value, "service_account")
+
+
+def _partitions(value: object) -> tuple[str, ...]:
+    """Return normalized partition columns; a bare string is refused."""
+    if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+        raise TypeError("partitions must be a sequence of partition columns")
+    return tuple(_plain_name(item, "partition") for item in value)
 
 
 @frozen
@@ -122,10 +143,8 @@ class Resource:
 
     cpu: float = field(converter=lambda value: _positive_number(value, "cpu"))
     memory_mb: int = field(converter=lambda value: _positive_int(value, "memory_mb"))
-    queue: str = field(default="daily", converter=lambda value: _plain_name(value, "queue"))
-    priority: str | None = field(
-        default=None, converter=lambda value: _optional_plain_name(value, "priority")
-    )
+    queue: str = field(default="daily", converter=_queue_name)
+    priority: str | None = field(default=None, converter=_optional_priority)
     service_account: str | None = field(default=None, converter=_optional_service_account)
 
     def to_payload(self) -> Mapping[str, object]:
@@ -179,8 +198,9 @@ class LatePolicy:
         """Read the late policy and its window from pipeline metadata."""
         value = metadata.get("backfill.late_policy")
         policy = DEFAULT_LATE_POLICY if value is None else str(value).strip().lower()
-        window = metadata.get("backfill.late_window")
-        return cls(policy=policy, window=str(window).strip() if window is not None else None)
+        return cls(
+            policy=policy, window=_optional_text(metadata.get("backfill.late_window"), "window")
+        )
 
 
 @frozen
@@ -231,8 +251,11 @@ class Check:
         if not isinstance(names, (list, tuple)):
             return ()
         blocking = str(metadata.get("quality.severity", "fail")).strip().lower() != "warn"
+        names = tuple(str(name) for name in names)
+        if len(set(names)) != len(names):
+            raise ValueError("quality.checks must not repeat a check name")
         return tuple(
-            cls(id=str(name), target=target, check_class="dqc", blocking=blocking) for name in names
+            cls(id=name, target=target, check_class="dqc", blocking=blocking) for name in names
         )
 
 
@@ -241,7 +264,7 @@ class AssetDecl:
     """The asset an orchestrator holds a projection of; the kit owns the graph."""
 
     dataset_id: str
-    partitions: tuple[str, ...] = field(default=(), converter=tuple)
+    partitions: tuple[str, ...] = field(default=(), converter=_partitions)
     contract_version: str | None = None
     expected_arrival: str | None = None
     owner: str | None = None
@@ -252,8 +275,7 @@ class AssetDecl:
         """Validate the asset declaration."""
         if not is_dataset_id(self.dataset_id):
             raise ValueError(f"dataset_id must be a dataset id (got {self.dataset_id!r})")
-        partitions = tuple(_plain_name(item, "partition") for item in self.partitions)
-        object.__setattr__(self, "partitions", partitions)
+        object.__setattr__(self, "partitions", _partitions(self.partitions))
         object.__setattr__(
             self, "contract_version", _optional_text(self.contract_version, "contract_version")
         )
@@ -292,7 +314,12 @@ class AssetDecl:
         return cls(
             dataset_id=str(dataset_id),
             partitions=(str(partition),) if partition is not None else (),
-            contract_version=_optional_text(metadata.get("schema.version"), "contract_version"),
+            contract_version=_optional_text(
+                metadata.get("dataset.contract_version"), "contract_version"
+            ),
+            expected_arrival=_optional_text(
+                metadata.get("dataset.expected_arrival"), "expected_arrival"
+            ),
             owner=_optional_text(
                 metadata.get("dataset.owner") or metadata.get("catalog.owner"), "owner"
             ),
@@ -336,6 +363,7 @@ class Backfill:
         return cls(
             budget_core_hours=metadata.get("backfill.budget_core_hours"),  # type: ignore[arg-type]
             max_runs=metadata.get("backfill.max_runs"),  # type: ignore[arg-type]
+            order=str(metadata.get("backfill.order", "oldest_first")),
         )
 
 
@@ -376,17 +404,18 @@ def plan_backfill(
     exceed the budget ends the selection; it and every later partition are deferred.
     """
     hours = _positive_number(estimate_hours, "estimate_hours")
-    ordered = tuple(partitions) if backfill.order == "oldest_first" else tuple(reversed(partitions))
-    if len(set(ordered)) != len(ordered):
+    names = tuple(str(item) for item in partitions)
+    if len(set(names)) != len(names):
         raise ValueError("partitions must be unique")
+    ordered = names if backfill.order == "oldest_first" else tuple(reversed(names))
     cost = resource.cpu * hours
     selected: list[str] = []
     spent = 0.0
     for partition in ordered:
-        if spent + cost > backfill.budget_core_hours:
+        if spent + cost > backfill.budget_core_hours + _BUDGET_TOLERANCE:
             break
-        selected.append(str(partition))
+        selected.append(partition)
         spent += cost
     selected_set = set(selected)
-    deferred = tuple(str(item) for item in ordered if str(item) not in selected_set)
+    deferred = tuple(item for item in ordered if item not in selected_set)
     return BackfillPlan(selected=tuple(selected), deferred=deferred, core_hours=spent)

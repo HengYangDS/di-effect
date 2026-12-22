@@ -21,13 +21,14 @@ Pod.
 - Extend `CompiledOrchestrationTask` and `CompiledOrchestrationPlan` with the declarations read
   from metadata (`resource`, `late_policy`, `checks`; `assets`, `backfill`) and include them in
   their payloads.
-- Add `resource.priority`, `resource.service_account`, `backfill.budget_core_hours` and
-  `backfill.late_window` to the metadata policy registry; a quarantine late policy requires the
-  window.
+- Add `resource.priority`, `resource.service_account`, `dataset.contract_version`,
+  `dataset.expected_arrival`, `backfill.budget_core_hours`, `backfill.late_window` and
+  `backfill.order` to the metadata policy registry; a quarantine late policy requires the window.
 - Add `di_effect_orchestration.platforms.kubernetes`: `build_pod_manifest`, which projects a
   `Resource` into a partition Pod whose requests and limits equal the declared cpu and memory,
-  whose service account, priority class and queue label are the declared ones, and which refuses
-  a missing service account or an engine memory limit above the Pod's.
+  whose service account, priority class and Kueue LocalQueue label are the declared ones, which
+  passes the engine memory limit in `DI_EFFECT_ENGINE_MEMORY_MB`, and which refuses a missing
+  service account or an engine memory limit above the Pod's.
 - Map Dagster's run tags to `resource.cpu`, `resource.memory_mb`, `resource.service_account` and
   `resource.priority`, beside Airflow's existing `cpu` and `memory_mb` policy.
 - Prove one export pipeline runs on the real Dagster in-process execution engine, with its Pod
@@ -51,7 +52,7 @@ None.
 - `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/ir.py` and
   `platforms/kubernetes.py` (new); `runtime/compiled/plan.py`, `runtime/compilation.py` and
   `runtime/providers/registry.py` (modified).
-- `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml` (four keys).
+- `packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml` (seven keys).
 - `docs/guides/data-platform/orchestration-and-resource-projection.md` and the guide index.
 - Out of scope: a Kubernetes cluster apply of the Pod manifest, an Airflow stack or scheduler
   daemon run, and the orchestrator's cut record and the identity Change (step 6).

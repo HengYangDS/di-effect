@@ -37,15 +37,18 @@ test ran an exported pipeline on an orchestrator.
 - **Late policy needs a window only for quarantine.** `LatePolicy` default is `reprocess`; a
   `quarantine` policy without `backfill.late_window` is refused at compile time.
 - **A Pod needs an identity.** `build_pod_manifest` sets `serviceAccountName` from the resource and
-  refuses a resource without a service account; `priorityClassName` is the declared priority;
-  `di-effect/queue` labels the Pod with the declared queue; requests and limits are both the
-  declared cpu and memory. `engine_memory_mb` is checked against `memory_mb` and refused when
-  higher. Kubernetes quantities: integer cpu as `"2"`, a fraction as millicores (`"1500m"`),
-  memory as `"<n>Mi"`.
+  refuses a resource without a service account; `priorityClassName` is the declared priority; the
+  queue is the `kueue.x-k8s.io/queue-name` LocalQueue label beside `di-effect/queue`; requests
+  and limits are both the declared cpu and memory. `engine_memory_mb` defaults to `memory_mb`,
+  must be a positive integer not higher and is passed as `DI_EFFECT_ENGINE_MEMORY_MB`. Kubernetes
+  quantities: integer cpu as `"2"`, a fraction as millicores rounded up (`"1500m"`, never `"0m"`),
+  memory as `"<n>Mi"`; the Pod name, service account and priority are DNS-1123 names and the queue
+  is a label value.
 - **Budget is core-hours, not concurrency.** `backfill.budget_core_hours` is the budget;
-  `backfill.max_runs` stays a concurrency limit. `plan_backfill` costs each partition
-  `resource.cpu * estimate_hours` and stops at the first partition that would exceed the budget;
-  it and all later partitions are deferred, so the plan never overspends.
+  `backfill.max_runs` stays a concurrency limit and `backfill.order` picks the order. `plan_backfill`
+  costs each partition `resource.cpu * estimate_hours` and stops at the first partition that would
+  exceed the budget, with a `1e-9` core-hour tolerance for float sums; it and all later partitions
+  are deferred, so the plan never overspends. Partitions are compared as text for duplicates.
 - **Real orchestrator proof uses Dagster in-process.** Dagster is the repository's installed
   optional provider; `build_dagster_projection_bundle(source, include_job=True).projection("job")`
   builds a real Dagster `JobDefinition`, and `execute_in_process()` runs it on the Dagster engine.
@@ -62,5 +65,5 @@ test ran an exported pipeline on an orchestrator.
   Dagster or Airflow stack proof stays open.
 - `estimate_hours` is a caller estimate per partition, so the budget is only as good as the
   estimate. A measured per-partition cost can replace it later without changing the plan shape.
-- `AssetDecl` reads `schema.version` as its contract version and `lifecycle.retention_days` as
-  retention; no contract version field exists in the metadata registry yet.
+- `AssetDecl` reads its own pipeline keys `dataset.contract_version` and
+  `dataset.expected_arrival`; `schema.version` stays step-scoped and is not used.

@@ -11,7 +11,6 @@ from di_effect_data.pipeline.dsl.steps import step
 from di_effect_orchestration.platforms.dagster import build_dagster_projection_bundle
 from di_effect_orchestration.platforms.kubernetes import build_pod_manifest
 from di_effect_orchestration.runtime.compilation import compile_orchestration_source
-from di_effect_orchestration.runtime.ir import Backfill
 from di_effect_orchestration.runtime.ir import plan_backfill
 
 # ============================================================================
@@ -89,7 +88,10 @@ def test_one_export_pipeline_runs_on_dagster_with_a_partition_pod_and_budget(
         "cpu": "2",
         "memory": "1024Mi",
     }
-    backfill = Backfill(budget_core_hours=6.0, max_runs=2)
+    backfill = source.plan.backfill
+    assert backfill is not None
+    assert backfill.max_runs == 2
+    assert backfill.budget_core_hours == 6.0
     planned = plan_backfill(
         ["2026-01-01", "2026-01-02", "2026-01-03"],
         resource=task.resource,

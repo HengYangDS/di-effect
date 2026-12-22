@@ -148,6 +148,8 @@ def test_quality_metadata_declares_blocking_dqc_checks() -> None:
     )
     assert warn[0].blocking is False
     assert Check.from_quality_metadata({}, target="x") == ()
+    with pytest.raises(ValueError, match="repeat"):
+        Check.from_quality_metadata({"quality.checks": ["row_count", "row_count"]}, target="x")
 
 
 def test_asset_declaration_validates_identity_and_reads_metadata() -> None:
@@ -174,7 +176,8 @@ def test_asset_declaration_validates_identity_and_reads_metadata() -> None:
         {
             "dataset.id": "ds://lake/curated/bars",
             "partition.key": "dt",
-            "schema.version": "2.1.0",
+            "dataset.contract_version": "2.1.0",
+            "dataset.expected_arrival": "00:30Z",
             "dataset.owner": "data-platform",
             "dataset.classification": "internal",
             "lifecycle.retention_days": 90,
@@ -183,17 +186,34 @@ def test_asset_declaration_validates_identity_and_reads_metadata() -> None:
     assert from_metadata is not None
     assert from_metadata.partitions == ("dt",)
     assert from_metadata.contract_version == "2.1.0"
+    assert from_metadata.expected_arrival == "00:30Z"
     assert from_metadata.retention_days == 90
+    blank = AssetDecl.from_metadata(
+        {
+            "dataset.id": "ds://lake/curated/bars",
+            "dataset.contract_version": "",
+            "dataset.owner": " ",
+        }
+    )
+    assert blank is not None
+    assert blank.contract_version is None
+    assert blank.owner is None
     with pytest.raises(ValueError):
         AssetDecl(dataset_id="bars")
     with pytest.raises(ValueError):
         AssetDecl(dataset_id="ds://lake/bars", retention_days=0)
+    with pytest.raises(TypeError):
+        AssetDecl(dataset_id="ds://lake/bars", partitions="dt")
 
 
 def test_backfill_reads_budget_and_concurrency_from_metadata() -> None:
     assert Backfill.from_metadata({"backfill.max_runs": 2}) is None
     backfill = Backfill.from_metadata({"backfill.budget_core_hours": 8.0, "backfill.max_runs": 2})
     assert backfill == Backfill(budget_core_hours=8.0, max_runs=2, order="oldest_first")
+    newest = Backfill.from_metadata(
+        {"backfill.budget_core_hours": 8.0, "backfill.order": "newest_first"}
+    )
+    assert newest == Backfill(budget_core_hours=8.0, order="newest_first")
     with pytest.raises(ValueError):
         Backfill(budget_core_hours=0)
     with pytest.raises(ValueError):
@@ -226,6 +246,14 @@ def test_plan_backfill_stays_in_budget_and_defers_the_rest() -> None:
     assert newest.selected == ("2026-01-03", "2026-01-02")
     assert newest.deferred == ("2026-01-01",)
     assert newest.core_hours == 4.0
+    exact = plan_backfill(
+        ["a", "b", "c"],
+        resource=Resource(cpu=0.1, memory_mb=512),
+        estimate_hours=1.0,
+        backfill=Backfill(budget_core_hours=0.3),
+    )
+    assert exact.selected == ("a", "b", "c")
+    assert exact.deferred == ()
 
 
 def test_plan_backfill_refuses_bad_input_and_never_overspends() -> None:
@@ -239,6 +267,13 @@ def test_plan_backfill_refuses_bad_input_and_never_overspends() -> None:
     with pytest.raises(ValueError):
         plan_backfill(
             ["a", "a"],
+            resource=Resource(cpu=1.0, memory_mb=1024),
+            estimate_hours=1,
+            backfill=Backfill(budget_core_hours=5),
+        )
+    with pytest.raises(ValueError):
+        plan_backfill(
+            [1, "1"],
             resource=Resource(cpu=1.0, memory_mb=1024),
             estimate_hours=1,
             backfill=Backfill(budget_core_hours=5),
@@ -266,6 +301,7 @@ def test_compilation_carries_the_declarations_and_payload() -> None:
                 "audit.sink": "openlineage",
                 "dataset.id": "ds://lake/curated/bars",
                 "partition.key": "dt",
+                "dataset.contract_version": "2.1.0",
                 "dataset.owner": "data-platform",
                 "backfill.budget_core_hours": 6.0,
                 "backfill.max_runs": 2,
@@ -283,6 +319,7 @@ def test_compilation_carries_the_declarations_and_payload() -> None:
         AssetDecl(
             dataset_id="ds://lake/curated/bars",
             partitions=("dt",),
+            contract_version="2.1.0",
             owner="data-platform",
         ),
     )

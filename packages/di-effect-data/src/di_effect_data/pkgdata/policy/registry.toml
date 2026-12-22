@@ -85,6 +85,20 @@ purpose = "Dataset classification."
 example = "pii"
 
 [[keys]]
+key = "dataset.contract_version"
+scope = "pipeline"
+type = "str"
+purpose = "Dataset contract version."
+example = "2.1.0"
+
+[[keys]]
+key = "dataset.expected_arrival"
+scope = "pipeline"
+type = "str"
+purpose = "Expected arrival time of the dataset partition."
+example = "00:30Z"
+
+[[keys]]
 key = "bi.model"
 scope = "pipeline"
 type = "str"
@@ -219,6 +233,14 @@ scope = "pipeline"
 type = "str"
 purpose = "Late-event quarantine window (ISO-8601 duration)."
 example = "PT24H"
+
+[[keys]]
+key = "backfill.order"
+scope = "pipeline"
+type = "enum"
+purpose = "Backfill partition order."
+example = "oldest_first"
+enum = ["oldest_first", "newest_first"]
 
 [[keys]]
 key = "partition.key"

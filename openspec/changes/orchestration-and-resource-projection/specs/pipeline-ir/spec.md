@@ -54,10 +54,11 @@ policy MUST require a window.
 ### Requirement: Resources reach the partition Pod
 
 `resource.cpu`, `resource.memory_mb`, `resource.queue`, `resource.priority` and
-`resource.service_account` MUST reach the partition Pod: the Pod's requests and limits MUST equal
-the declared cpu and memory, its service account and priority class MUST be the declared ones, and
-the engine memory limit MUST NOT exceed the Pod limit. A Pod without a service account MUST be
-refused. Dagster run tags MUST carry cpu and memory.
+`resource.service_account` MUST reach the partition Pod: requests and limits MUST equal the
+declared cpu and memory, the service account, priority class and Kueue LocalQueue label MUST be
+the declared ones, and the engine memory limit MUST NOT exceed the Pod limit and MUST reach the
+container. A Pod without a service account MUST be refused. Dagster run tags MUST carry cpu and
+memory.
 
 #### Scenario: A partition Pod carries requests, limits and a service account
 
