@@ -48,6 +48,8 @@ OPENMETADATA_TIER_TAGS: Mapping[str, str] = {
 }
 
 _OWNER_LOOKUPS = (("user", "/v1/users/name/"), ("team", "/v1/teams/name/"))
+# Attributes cross to OpenMetadata; rules do not (DR-0051 item 4).
+_RULE_KEYS = ("rules", "rule", "policy", "policies", "conditions", "obligations")
 _HTTP_ERROR = 400
 _NOT_FOUND = 404
 
@@ -91,6 +93,11 @@ def build_openmetadata_table_request(
     owners: Sequence[Mapping[str, str]] = (),
 ) -> dict[str, object]:
     """Return the create-table request of one catalog entry; `owners` are entity references."""
+    rule_keys = [key for key in _RULE_KEYS if key in entry.metadata]
+    if rule_keys:
+        raise ValueError(
+            f"OpenMetadata projection carries attributes, not rules: metadata has {rule_keys[0]!r}"
+        )
     request: dict[str, object] = {
         "name": normalize_non_empty_str(entry.asset.name, field="asset"),
         "databaseSchema": normalize_non_empty_str(schema_fqn, field="schema_fqn"),
