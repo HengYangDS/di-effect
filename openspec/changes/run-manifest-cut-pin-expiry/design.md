@@ -89,10 +89,11 @@ over `PIN_CLASSES` (`run`, `reproducibility`). The schema is meant to live in it
 database or schema at the catalog's PITR grade; the module only declares and uses it through a
 DB-API connection the caller supplies, and the caller commits.
 
-`REGISTRY_LOCK_KEY` is one constant 64-bit key. `acquire_lock` and `release_lock` run
-`SELECT pg_advisory_lock(%s)` and `SELECT pg_advisory_unlock(%s)`; `register_pins` and
-`release_pins` each take the lock for their own work, and `run_keep_set` holds it across its
-read, recheck and expiry.
+`REGISTRY_LOCK_KEY` is one constant 64-bit key. `acquire_lock` runs
+`SELECT pg_advisory_xact_lock(%s)`: the lock is transaction-scoped and released when the caller
+commits or rolls back the registry transaction, so it spans the rows the transaction makes
+visible. `register_pins`, `release_pins` and `run_keep_set` each take it, and `ensure_registry`
+runs inside the locked section.
 
 `register_pins(connection, manifest, *, pin_class, created_at)` inserts one row per cut entry
 with `released_at` null. `release_pins(connection, run_id, *, released_at)` sets `released_at`
@@ -101,35 +102,38 @@ whose `released_at` is null.
 
 ### 3. Keep-set job
 
-`run_keep_set(lake_connection, registry_connection, *, alias, now, older_than, actor)` runs in
-one sequence:
+`run_keep_set(lake_connection, registry_connection, *, catalog, alias, now, older_than, actor)`
+runs in one sequence:
 
-1. take the shared lock on the registry connection;
-2. read the unreleased pins;
-3. list the lake catalog's snapshots and compute the expiry candidates: snapshots whose
-   `snapshot_time` is older than `now - older_than`;
+1. take the shared transaction-scoped lock on the registry connection and create the registry
+   when absent;
+2. read the unreleased pins for `catalog`;
+3. list the lake catalog's snapshots and compute the dry-run expiry candidates: snapshots whose
+   `snapshot_time` is older than `now - older_than`, excluding the newest snapshot, which
+   DuckLake never expires;
 4. diff the candidates against the pins by snapshot id, so a pinned snapshot is kept;
 5. recheck the unreleased pins under the lock and diff again, so a pin registered between the
    first read and the expiry is honoured;
 6. expire the remaining candidates by explicit version: one
    `CALL ducklake_expire_snapshots('<alias>', versions => [...])`, never with `older_than`;
-7. append one audit row per expiring snapshot to the non-expiring audit table
-   `lake_expiry_audit` in the catalog's `main` schema with `(snapshot_id, snapshot_time, changes,
-expired_at, actor)`, keeping the snapshot's whole `changes` record so every changed table is
-   named;
-8. release the lock.
+7. re-list the catalog's snapshots and keep the ids that are actually gone;
+8. append one audit row per gone snapshot to the non-expiring audit table
+   `{alias}.main.lake_expiry_audit` with `(snapshot_id, snapshot_time, changes, expired_at,
+actor)`; `changes` is the snapshot's record with each DuckLake table id replaced by its
+   `schema.table` name from the catalog metadata tables `ducklake_table` and `ducklake_schema`,
+   so every changed table is named.
 
-`KeepSetResult(expired, kept, dry_run)` holds the ids expired, the candidate ids kept because
-they were pinned, and the candidates the dry run listed. Nothing is expired when the candidate
-list is empty and no expiry call is made.
+`KeepSetResult(candidates, kept, expired)` holds the dry-run candidate ids, the candidate ids
+still present (pinned or retained), and the ids that are gone. Nothing is expired when the
+candidate list is empty and no expiry call is made; the caller's commit releases the lock.
 
 ### 4. Fail-closed pinned read
 
 `PinnedRead(catalog, dataset, alias)` names one table to read in one catalog. `read_pinned(
-connection, reads, *, cut, pins, now, reproducibility_horizon)` first checks the vector: every
-cut catalog must have a pin in `pins` with the same snapshot id and an unreleased pin, and every
-read must name a catalog in the cut; a missing pin for any catalog in the vector raises
-`LakeError` before a read runs. Each cut entry's `commit_ts` must be within
+connection, reads, *, cut, pins, now, reproducibility_horizon)` takes `pins` from the caller's
+`unreleased_pins(...)` read and first checks the vector: every cut catalog must have a pin in
+`pins` with the same snapshot id, and every read must name a catalog in the cut; a missing pin
+for any catalog in the vector raises `LakeError` before a read runs. Each cut entry's `commit_ts` must be within
 `reproducibility_horizon` of `now`, else the read fails closed. For each read the snapshot must
 still exist in the catalog — the pinned read lists the catalog's snapshots and refuses when the
 pinned id is absent — and then calls `read_ducklake_dataset(connection, dataset,
@@ -139,9 +143,10 @@ so the same rules hold without a connection.
 Row-level `as_of` stays on the claims view: a table written by appending versions (including a
 closing version with a new `known_from`) does not depend on snapshot retention, so
 `as_of_view(claims, as_of=k)` still answers at a cutoff in the horizon after the keep-set has
-expired the catalog's older snapshots. The guide states the compaction/replace invariant: before
-and after compaction or rewrite the row-level `as_of` result for every cutoff in the horizon is
-identical row by row.
+expired the catalog's older snapshots. DR-0059 states the compaction/rewrite invariant (the
+row-level `as_of` result for every cutoff in the horizon is identical row by row before and
+after compaction or rewrite); this Change states it as the precondition that `mutation: append`
+declares and does not run a compaction or rewrite drill.
 
 ### 5. Row-level `as_of` precondition in the contract
 
@@ -177,6 +182,10 @@ directory, not in the package.
 - **Check row-level `as_of` in the contract, not in the lake writers.** The contract is the one
   place a dataset declares its read modes and mutation; a lake writer only sees a table name and
   cannot know whether the run needs row-level history.
+- **Resolve changed table ids through the catalog metadata tables.** DuckLake's snapshot `changes`
+  record carries table ids for most changes, so the audit export maps them through `ducklake_table`
+  and `ducklake_schema` in the attached metadata database instead of storing ids that name no
+  table.
 - **Report the T3 baseline from arithmetic plus a loopback measurement.** The snapshot count is a
   scale trigger for the second horizon and the second catalog split; a single-host loopback run
   states mechanism and order of magnitude, not a production capacity.
@@ -186,6 +195,12 @@ directory, not in the package.
 - **The registry is exercised through a DB-API boundary and SQL.text checks, not a live
   Postgres.** The unit tests assert the statements and the lock calls; a live Postgres run is
   left to deployment.
+- **The audit table naming reads the metadata database attached as `__ducklake_metadata_<alias>`.**
+  It was verified with DuckDB 2.0.1 and a SQLite catalog; another catalog type or DuckLake version
+  could name that attachment differently.
+- **The transaction-scoped lock depends on the caller committing the registry transaction.** A
+  caller that holds the transaction open holds the lock; a caller that returns without committing
+  releases it without its rows being visible.
 - **The keep-set lists snapshots before expiring.** A snapshot committed between the listing
   and the expiry call is not in the explicit version list and is never expired by this run.
 - **The audit table lives in the lake catalog's `main` schema.** It is one more table that

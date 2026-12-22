@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import json
+import re
 from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
@@ -21,6 +23,8 @@ from di_effect_data.io.storage.lakehouse.keep_set import run_keep_set
 
 _NOW = datetime(2026, 1, 10, 0, 0, tzinfo=UTC)
 _WINDOW = timedelta(days=1)
+_TABLES = [(1, "curated", "bars"), (2, "raw", "ods"), (3, "research", "factors")]
+_VERSIONS = re.compile(r"versions => \[([^\]]*)\]")
 
 
 def _snapshot(
@@ -51,15 +55,35 @@ class _Cursor:
 
 
 class _Lake:
-    def __init__(self, snapshots: list[tuple[object, ...]]) -> None:
-        self.snapshots = snapshots
+    """A lake double that lists snapshots, resolves table ids and drops expired versions."""
+
+    def __init__(
+        self,
+        snapshots: list[tuple[object, ...]],
+        tables: list[tuple[object, ...]] | None = None,
+    ) -> None:
+        self.snapshots = list(snapshots)
+        self.tables = list(tables if tables is not None else _TABLES)
         self.statements: list[tuple[str, object]] = []
 
     def execute(self, statement: str, parameters: object = None) -> _Cursor:
         self.statements.append((statement, parameters))
         if "FROM lake.snapshots() ORDER BY snapshot_id" in statement:
             return _Cursor(self.snapshots)
+        if "__ducklake_metadata_lake.ducklake_table" in statement:
+            return _Cursor([(tid, schema, table) for tid, schema, table in self.tables])
+        if "ducklake_expire_snapshots" in statement:
+            self._expire(statement)
+            return _Cursor([])
         return _Cursor([])
+
+    def _expire(self, statement: str) -> None:
+        match = _VERSIONS.search(statement)
+        assert match is not None, statement
+        wanted = {int(part) for part in match.group(1).split(",") if part.strip()}
+        newest = max((int(row[0]) for row in self.snapshots), default=None)
+        drop = {snapshot_id for snapshot_id in wanted if snapshot_id != newest}
+        self.snapshots = [row for row in self.snapshots if int(row[0]) not in drop]
 
     def expired(self) -> list[str]:
         return [s for s, _ in self.statements if "ducklake_expire_snapshots" in s]
@@ -72,12 +96,7 @@ class _RegistryCursor:
 
     def execute(self, operation: str, parameters: object = None) -> None:
         self._registry.statements.append(operation)
-        if "pg_advisory_lock" in operation:
-            self._registry.locked += 1
-            self._registry.max_locked = max(self._registry.max_locked, self._registry.locked)
-        elif "pg_advisory_unlock" in operation:
-            self._registry.locked -= 1
-        elif operation.startswith("SELECT run_id"):
+        if operation.startswith("SELECT run_id"):
             index = self._registry.reads
             self._registry.reads += 1
             pins = self._registry.pin_reads[index] if index < len(self._registry.pin_reads) else []
@@ -95,8 +114,6 @@ class _Registry:
         self.statements: list[str] = []
         self.pin_reads = pin_reads
         self.reads = 0
-        self.locked = 0
-        self.max_locked = 0
 
     def cursor(self) -> _RegistryCursor:
         return _RegistryCursor(self)
@@ -128,7 +145,13 @@ def _audit_rows(lake: _Lake) -> list[list[object]]:
 
 
 def test_the_keep_set_expires_unpinned_old_snapshots_by_explicit_version() -> None:
-    lake = _Lake([_snapshot(1, 10), _snapshot(2, 5), _snapshot(3, 0)])
+    lake = _Lake(
+        [
+            _snapshot(1, 10, {"tables_inserted_into": ["1"]}),
+            _snapshot(2, 5, {"inlined_insert": ["1"]}),
+            _snapshot(3, 0),
+        ]
+    )
     registry = _Registry([[]])
 
     result = _run(lake, registry)
@@ -138,22 +161,25 @@ def test_the_keep_set_expires_unpinned_old_snapshots_by_explicit_version() -> No
     assert result.kept == ()  # type: ignore[attr-defined]
     assert lake.expired() == ["CALL ducklake_expire_snapshots('lake', versions => [1, 2])"]
     assert all("older_than" not in statement for statement, _ in lake.statements)
-    assert registry.statements[0] == "SELECT pg_advisory_lock(%s)"
-    assert registry.statements[-1] == "SELECT pg_advisory_unlock(%s)"
-    assert registry.max_locked == 1
-    assert registry.locked == 0
-    assert any(
-        s.startswith(f"CREATE TABLE IF NOT EXISTS lake.main.{AUDIT_TABLE}")
-        for s, _ in lake.statements
+    assert registry.statements[0] == "SELECT pg_advisory_xact_lock(%s)"
+    assert "CREATE SCHEMA IF NOT EXISTS lake_pin_registry" in registry.statements
+    assert not any("pg_advisory_unlock" in statement for statement in registry.statements)
+    operations = [statement for statement, _ in lake.statements]
+    expire_at = next(i for i, s in enumerate(operations) if "ducklake_expire_snapshots" in s)
+    create_at = next(
+        i for i, s in enumerate(operations) if s.startswith("CREATE TABLE IF NOT EXISTS")
     )
+    insert_at = next(i for i, s in enumerate(operations) if s.startswith("INSERT INTO lake.main"))
+    assert expire_at < create_at < insert_at
     rows = _audit_rows(lake)
     assert [row[0] for row in rows] == [1, 2]
     assert rows[0][3] == _NOW
     assert rows[0][4] == "agent:claude"
+    assert json.loads(str(rows[0][2])) == {"tables_inserted_into": ["curated.bars"]}
 
 
 def test_the_keep_set_keeps_a_pinned_snapshot() -> None:
-    lake = _Lake([_snapshot(1, 10), _snapshot(2, 5)])
+    lake = _Lake([_snapshot(1, 10), _snapshot(2, 5), _snapshot(3, 0)])
     registry = _Registry([[(1, "facts", 2, _NOW)]])
 
     result = _run(lake, registry)
@@ -164,8 +190,22 @@ def test_the_keep_set_keeps_a_pinned_snapshot() -> None:
     assert [row[0] for row in _audit_rows(lake)] == [1]
 
 
-def test_the_keep_set_rechecks_pins_under_the_lock() -> None:
+def test_the_keep_set_keeps_the_newest_snapshot() -> None:
     lake = _Lake([_snapshot(1, 10), _snapshot(2, 5)])
+    registry = _Registry([[]])
+
+    result = _run(lake, registry)
+
+    assert result.candidates == (1,)  # type: ignore[attr-defined]
+    assert result.expired == (1,)  # type: ignore[attr-defined]
+    assert result.kept == ()  # type: ignore[attr-defined]
+    assert lake.expired() == ["CALL ducklake_expire_snapshots('lake', versions => [1])"]
+    assert [row[0] for row in _audit_rows(lake)] == [1]
+    assert [int(row[0]) for row in lake.snapshots] == [2]
+
+
+def test_the_keep_set_rechecks_pins_under_the_lock() -> None:
+    lake = _Lake([_snapshot(1, 10), _snapshot(2, 5), _snapshot(3, 0)])
     registry = _Registry([[], [(1, "facts", 2, _NOW)]])
 
     result = _run(lake, registry)
@@ -173,22 +213,26 @@ def test_the_keep_set_rechecks_pins_under_the_lock() -> None:
     assert registry.reads == 2
     assert result.expired == (1,)  # type: ignore[attr-defined]
     assert result.kept == (2,)  # type: ignore[attr-defined]
-    assert registry.max_locked == 1
-    assert registry.locked == 0
+    assert registry.statements.count("SELECT pg_advisory_xact_lock(%s)") == 1
 
 
 def test_the_keep_set_exports_changes_for_every_table_to_the_audit_table() -> None:
-    changes = [{"table": "curated.bars"}, {"table": "raw.ods"}, {"table": "research.factors"}]
-    lake = _Lake([(1, _NOW - timedelta(days=10), 1, changes)])
+    changes = {
+        "tables_inserted_into": ["1", "2", "3"],
+        "tables_altered": ["2"],
+        "schemas_created": ["main"],
+    }
+    lake = _Lake([_snapshot(1, 10, changes), _snapshot(2, 0)])
     registry = _Registry([[]])
 
     _run(lake, registry)
 
     rows = _audit_rows(lake)
     assert len(rows) == 1
-    text = str(rows[0][2])
-    for table in ("curated.bars", "raw.ods", "research.factors"):
-        assert table in text
+    text = json.loads(str(rows[0][2]))
+    assert text["tables_inserted_into"] == ["curated.bars", "raw.ods", "research.factors"]
+    assert text["tables_altered"] == ["raw.ods"]
+    assert text["schemas_created"] == ["main"]
 
 
 def test_row_level_as_of_still_answers_after_expiry() -> None:
@@ -211,11 +255,12 @@ def test_row_level_as_of_still_answers_after_expiry() -> None:
         },
     ]
     claims = build_claims(events)
-    lake = _Lake([_snapshot(1, 10), _snapshot(2, 0)])
+    lake = _Lake([_snapshot(1, 10, {"inlined_insert": ["1"]}), _snapshot(2, 0)])
     registry = _Registry([[]])
 
     result = _run(lake, registry)
     assert result.expired == (1,)  # type: ignore[attr-defined]
+    assert [int(row[0]) for row in lake.snapshots] == [2]
 
     early = as_of_view(claims, as_of="2026-01-01T00:01:00")
     later = as_of_view(claims, as_of="2026-01-01T00:03:00")

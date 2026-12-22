@@ -84,7 +84,7 @@ def test_a_manifest_records_the_cut_digests_and_identity() -> None:
 def test_table_digest_is_order_independent_and_changes_with_any_field() -> None:
     digest = table_digest(_FILES)
 
-    assert len(digest) == 64
+    assert digest == "faf4502d4c4b6c4d081b5e220b75f79ca7d8e3465d0986c16a9154b222b01b9b"
     assert table_digest(list(reversed(_FILES))) == digest
     assert table_digest([("part-002.parquet", 20, 3), ("part-001.parquet", 11, 2)]) != digest
     assert table_digest([("part-002.parquet", 20, 3), ("part-001.parquet", 10, 4)]) != digest
@@ -135,6 +135,10 @@ def test_recorded_cut_must_match_the_manifest_item_by_item() -> None:
 def test_manifest_and_cut_refuse_invalid_input() -> None:
     with pytest.raises(ValueError, match="at least one catalog"):
         Cut(())
+    with pytest.raises(ValueError, match="CutEntry"):
+        Cut(("facts",))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="CutEntry"):
+        Cut("ab")  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="twice"):
         Cut((CutEntry("facts", 1, _FIRST), CutEntry("facts", 2, _SECOND)))
     with pytest.raises(ValueError, match="snapshot_id"):
@@ -164,6 +168,15 @@ def test_manifest_and_cut_refuse_invalid_input() -> None:
             **{
                 **_fields(good),
                 "table_digests": (good.table_digests[0], good.table_digests[0]),
+            }
+        )
+    with pytest.raises(ValueError, match="TableDigest"):
+        RunManifest(**{**_fields(good), "table_digests": ("x",)})  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="not in the cut"):
+        RunManifest(
+            **{
+                **_fields(good),
+                "table_digests": (TableDigest("other", "curated.bars", table_digest(_FILES)),),
             }
         )
     with pytest.raises(ValueError, match="digest"):

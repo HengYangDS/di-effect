@@ -2,7 +2,7 @@
 
 Responsibility: Take the shared registry lock, read unreleased pins, list old snapshots, diff
 them with the pins under the lock, expire only explicit unpinned snapshot versions, and export
-each expiring snapshot's id, time and changes to a non-expiring audit table.
+each expiring snapshot's id, time and table-named changes to a non-expiring audit table.
 Usage: Call ``run_keep_set`` with a DuckDB connection whose lake catalog is attached under
 ``alias`` and a DB-API connection to the pin registry; the caller commits both.
 Boundary: No connection lifecycle and no ``older_than`` expiry.
@@ -13,6 +13,7 @@ Boundary: No connection lifecycle and no ``older_than`` expiry.
 # ============================================================================
 
 import json
+from collections.abc import Mapping
 from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
@@ -22,9 +23,10 @@ from attrs import frozen
 from di_effect_data.io.storage.ducklake import DuckLakeSnapshot
 from di_effect_data.io.storage.ducklake import list_ducklake_snapshots
 from di_effect_data.io.storage.lakehouse._duckdb import execute
+from di_effect_data.io.storage.lakehouse._duckdb import fetch
 from di_effect_data.io.storage.lakehouse.dataset import plain_identifier
 from di_effect_data.io.storage.lakehouse.pins import acquire_lock
-from di_effect_data.io.storage.lakehouse.pins import release_lock
+from di_effect_data.io.storage.lakehouse.pins import ensure_registry
 from di_effect_data.io.storage.lakehouse.pins import unreleased_pins
 
 # ============================================================================
@@ -44,8 +46,8 @@ class KeepSetResult:
 
     Attributes:
         candidates: The snapshot ids older than the keep window, from the dry-run list.
-        kept: The candidate ids not expired because a pin named them.
-        expired: The snapshot ids expired by explicit version.
+        kept: The candidate ids not expired because a pin named them or the snapshot stayed.
+        expired: The snapshot ids that are gone after the expiry call.
     """
 
     candidates: tuple[int, ...]
@@ -77,12 +79,8 @@ def run_keep_set(
     if not isinstance(actor, str) or not actor.strip():
         raise ValueError("actor must be non-empty text")
     acquire_lock(registry_connection)
-    try:
-        return _run(
-            lake_connection, registry_connection, catalog, alias, current, older_than, actor
-        )
-    finally:
-        release_lock(registry_connection)
+    ensure_registry(registry_connection)
+    return _run(lake_connection, registry_connection, catalog, alias, current, older_than, actor)
 
 
 # ============================================================================
@@ -103,28 +101,37 @@ def _run(
     first_pins = _pinned_ids(registry_connection, catalog)
     snapshots = list_ducklake_snapshots(lake_connection, alias=alias)
     cutoff = now - older_than
+    newest = max((snapshot.snapshot_id for snapshot in snapshots), default=None)
     candidates = tuple(
-        snapshot for snapshot in snapshots if _instant(snapshot.snapshot_time) < cutoff
+        snapshot
+        for snapshot in snapshots
+        if snapshot.snapshot_id != newest and _instant(snapshot.snapshot_time) < cutoff
     )
     after_first = tuple(
         snapshot for snapshot in candidates if snapshot.snapshot_id not in first_pins
     )
     rechecked = _pinned_ids(registry_connection, catalog)
     expiring = tuple(snapshot for snapshot in after_first if snapshot.snapshot_id not in rechecked)
-    expired = {snapshot.snapshot_id for snapshot in expiring}
+    expired: tuple[int, ...] = ()
     if expiring:
-        _export_audit(lake_connection, alias=alias, snapshots=expiring, now=now, actor=actor)
         versions = ", ".join(str(snapshot.snapshot_id) for snapshot in expiring)
         execute(
             lake_connection,
             f"CALL ducklake_expire_snapshots('{alias}', versions => [{versions}])",
         )
+        remaining = {
+            snapshot.snapshot_id
+            for snapshot in list_ducklake_snapshots(lake_connection, alias=alias)
+        }
+        gone = tuple(snapshot for snapshot in expiring if snapshot.snapshot_id not in remaining)
+        _export_audit(lake_connection, alias=alias, snapshots=gone, now=now, actor=actor)
+        expired = tuple(snapshot.snapshot_id for snapshot in gone)
     return KeepSetResult(
         candidates=tuple(snapshot.snapshot_id for snapshot in candidates),
         kept=tuple(
             snapshot.snapshot_id for snapshot in candidates if snapshot.snapshot_id not in expired
         ),
-        expired=tuple(snapshot.snapshot_id for snapshot in expiring),
+        expired=expired,
     )
 
 
@@ -144,6 +151,9 @@ def _export_audit(
     actor: str,
 ) -> None:
     """Create the non-expiring audit table when absent and append one row per snapshot."""
+    if not snapshots:
+        return
+    names = _table_names(connection, alias=alias)
     execute(
         connection,
         f"CREATE TABLE IF NOT EXISTS {alias}.main.{AUDIT_TABLE} ("
@@ -157,20 +167,51 @@ def _export_audit(
             (
                 snapshot.snapshot_id,
                 _instant(snapshot.snapshot_time),
-                _changes_text(snapshot.changes),
+                _changes_text(snapshot.changes, names),
                 now,
                 actor,
             ),
         )
 
 
-def _changes_text(changes: object) -> str:
-    """Return a snapshot's changes as text that keeps every changed table."""
+def _table_names(connection: object, *, alias: str) -> dict[str, str]:
+    """Map every DuckLake table id to its ``schema.table`` name from the catalog metadata."""
+    rows = fetch(
+        connection,
+        f"SELECT t.table_id, s.schema_name, t.table_name"  # noqa: S608
+        f" FROM __ducklake_metadata_{alias}.ducklake_table t"
+        f" JOIN __ducklake_metadata_{alias}.ducklake_schema s"
+        " ON t.schema_id = s.schema_id",
+    )
+    return {str(row[0]): f"{row[1]}.{row[2]}" for row in rows}
+
+
+def _changes_text(changes: object, names: Mapping[str, str]) -> str:
+    """Return a snapshot's changes with table ids replaced by every changed table's name."""
     if changes is None:
         return ""
     if isinstance(changes, str):
         return changes
+    if isinstance(changes, Mapping):
+        resolved = {
+            str(key): [_resolved(value, names) for value in _items(value)]
+            for key, value in changes.items()
+        }
+        return json.dumps(resolved, sort_keys=True, default=str)
     return json.dumps(changes, sort_keys=True, default=str)
+
+
+def _items(value: object) -> list[object]:
+    """Return a changes value as a list."""
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    return [value]
+
+
+def _resolved(value: object, names: Mapping[str, str]) -> str:
+    """Return a table name for a table id, or the value as text."""
+    key = str(value)
+    return names.get(key, key)
 
 
 def _instant(value: object) -> datetime:

@@ -120,16 +120,13 @@ def ensure_registry(connection: object) -> None:
 
 
 def acquire_lock(connection: object) -> int:
-    """Take the shared registry advisory lock and return the lock key."""
+    """Take the shared transaction-scoped registry advisory lock and return its key.
+
+    The lock is held until the caller commits or rolls back the registry transaction.
+    """
     target = dbapi_connection(connection, label="pin registry connection")
-    _execute(target, "SELECT pg_advisory_lock(%s)", (REGISTRY_LOCK_KEY,))
+    _execute(target, "SELECT pg_advisory_xact_lock(%s)", (REGISTRY_LOCK_KEY,))
     return REGISTRY_LOCK_KEY
-
-
-def release_lock(connection: object) -> None:
-    """Release the shared registry advisory lock."""
-    target = dbapi_connection(connection, label="pin registry connection")
-    _execute(target, "SELECT pg_advisory_unlock(%s)", (REGISTRY_LOCK_KEY,))
 
 
 def register_pins(
@@ -148,25 +145,22 @@ def register_pins(
         raise ValueError(f"pin_class must be one of {PIN_CLASSES}, not {pin_class!r}")
     created = _aware(created_at, "created_at")
     target = dbapi_connection(connection, label="pin registry connection")
-    ensure_registry(target)
     acquire_lock(target)
-    try:
-        for entry in manifest.cut.entries:
-            _execute(
-                target,
-                f"INSERT INTO {REGISTRY_TABLE} (run_id, catalog, snapshot_id, commit_ts,"  # noqa: S608
-                " pin_class, created_at, released_at) VALUES (%s, %s, %s, %s, %s, %s, NULL)",
-                (
-                    manifest.run_id,
-                    entry.catalog,
-                    entry.snapshot_id,
-                    entry.commit_ts,
-                    pin_class,
-                    created,
-                ),
-            )
-    finally:
-        release_lock(target)
+    ensure_registry(target)
+    for entry in manifest.cut.entries:
+        _execute(
+            target,
+            f"INSERT INTO {REGISTRY_TABLE} (run_id, catalog, snapshot_id, commit_ts,"  # noqa: S608
+            " pin_class, created_at, released_at) VALUES (%s, %s, %s, %s, %s, %s, NULL)",
+            (
+                manifest.run_id,
+                entry.catalog,
+                entry.snapshot_id,
+                entry.commit_ts,
+                pin_class,
+                created,
+            ),
+        )
 
 
 def release_pins(connection: object, run_id: str, *, released_at: datetime) -> None:
@@ -176,15 +170,12 @@ def release_pins(connection: object, run_id: str, *, released_at: datetime) -> N
     released = _aware(released_at, "released_at")
     target = dbapi_connection(connection, label="pin registry connection")
     acquire_lock(target)
-    try:
-        _execute(
-            target,
-            f"UPDATE {REGISTRY_TABLE} SET released_at = %s"  # noqa: S608
-            " WHERE run_id = %s AND released_at IS NULL",
-            (released, run_id),
-        )
-    finally:
-        release_lock(target)
+    _execute(
+        target,
+        f"UPDATE {REGISTRY_TABLE} SET released_at = %s"  # noqa: S608
+        " WHERE run_id = %s AND released_at IS NULL",
+        (released, run_id),
+    )
 
 
 def unreleased_pins(connection: object) -> tuple[PinRow, ...]:
@@ -261,6 +252,9 @@ def read_pinned(
     reproducibility_horizon: timedelta,
 ) -> dict[tuple[str, str], object]:
     """Read each table at the snapshot its catalog is pinned to, failing closed.
+
+    ``pins`` is the caller's ``unreleased_pins(...)`` read; a released or absent pin fails the
+    read closed.
 
     Returns:
         A mapping of ``(catalog, dataset)`` to the PyArrow table read at the pinned snapshot.

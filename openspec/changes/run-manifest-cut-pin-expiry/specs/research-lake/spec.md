@@ -72,11 +72,11 @@ the file-list digest.
 
 ### Requirement: The keep-set expires explicit versions only
 
-The keep-set job MUST take the shared lock, read unreleased pins, compute a dry-run expiry list,
-diff it with the pins, recheck under the lock, expire explicit snapshot versions only and never
+The keep-set job MUST take the shared lock, read unreleased pins, list old snapshots, diff them
+with the pins, recheck under the lock, expire explicit unpinned snapshot versions only and never
 by `older_than`, and write an audit event. It MUST export `(snapshot_id, snapshot_time, changes)`
 of each expiring snapshot to a non-expiring audit table, and `changes` MUST name every table the
-snapshot changed without leaving a restricted domain. A pinned snapshot MUST NOT be expired.
+snapshot changed without leaving a restricted domain. A pinned or newest snapshot MUST NOT expire.
 
 #### Scenario: Unpinned old snapshots expire by explicit version
 
@@ -103,11 +103,19 @@ snapshot changed without leaving a restricted domain. A pinned snapshot MUST NOT
 - Acceptance:
   tests/unit/di_effect_data/io/storage/lakehouse/test_keep_set.py::test_the_keep_set_rechecks_pins_under_the_lock
 
+#### Scenario: The newest snapshot is never expired
+
+- GIVEN an old newest snapshot and no pins
+- WHEN the keep-set job runs
+- THEN the newest snapshot MUST NOT be a candidate or expired id, and MUST have no audit row
+- Acceptance:
+  tests/unit/di_effect_data/io/storage/lakehouse/test_keep_set.py::test_the_keep_set_keeps_the_newest_snapshot
+
 #### Scenario: The audit table keeps every table of changes
 
-- GIVEN an expiring snapshot whose changes name several tables
+- GIVEN an expiring snapshot whose changes record names several table ids
 - WHEN the keep-set job runs
-- THEN one audit row MUST carry its snapshot id, snapshot time and every changed table
+- THEN one audit row MUST carry its snapshot id, snapshot time and every changed table by name
 - Acceptance:
   tests/unit/di_effect_data/io/storage/lakehouse/test_keep_set.py::test_the_keep_set_exports_changes_for_every_table_to_the_audit_table
 

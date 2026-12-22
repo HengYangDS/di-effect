@@ -8,6 +8,8 @@ import copy
 
 import pytest
 
+from di_effect_data.cdc.state.claims import as_of_view
+from di_effect_data.cdc.state.claims import build_claims
 from di_effect_data.contract.dataset import contract_mode
 from di_effect_data.contract.dataset import validate_dataset_contract
 
@@ -246,6 +248,28 @@ def test_a_derived_table_without_a_reproducibility_horizon_is_refused() -> None:
 
 
 def test_an_append_only_zipper_with_a_closing_version_is_not_refused() -> None:
+    claims = build_claims(
+        [
+            {
+                "pk": "1",
+                "op": "c",
+                "source_ts": "2026-01-01T00:00:00",
+                "source_seq": 1,
+                "ingest_ts": "2026-01-01T00:00:10",
+                "payload": {"amount": 10.0},
+            },
+            {
+                "pk": "1",
+                "op": "u",
+                "source_ts": "2026-01-01T00:02:00",
+                "source_seq": 2,
+                "ingest_ts": "2026-01-01T00:02:10",
+                "payload": {"amount": 15.0},
+            },
+        ]
+    )
+    spans = as_of_view(claims, as_of="2026-01-01T00:03:00")
+    assert [row["valid_to_ts"] for row in spans] == ["2026-01-01T00:02:00", "2099-12-31T23:59:59"]
     contract = _contract()
     contract["mutation"] = "append"
 

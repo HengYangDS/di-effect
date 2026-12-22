@@ -64,34 +64,40 @@ the module takes a DB-API connection the caller commits.
 - `unreleased_pins(connection)` returns the rows whose `released_at` is null.
 
 Every registration, release and keep-set run takes `REGISTRY_LOCK_KEY` with
-`pg_advisory_lock(key)` and releases it with `pg_advisory_unlock(key)`.
+`pg_advisory_xact_lock(key)` inside the registry transaction; the caller's commit or rollback
+releases the lock, and `ensure_registry` runs inside the locked section.
 
 ## The keep-set job
 
 `run_keep_set(lake_connection, registry_connection, *, catalog, alias, now, older_than, actor)`
-does one run under the lock:
+does one run under the transaction-scoped lock:
 
-1. read the unreleased pins and list the lake catalog's snapshots;
-2. list the snapshots older than `now - older_than` (the dry-run expiry list) and diff them
-   against the pins;
+1. take the shared lock on the registry connection and create the registry when absent; read
+   the unreleased pins and list the lake catalog's snapshots;
+2. list the snapshots older than `now - older_than` (the dry-run expiry list), excluding the
+   newest snapshot, which DuckLake never expires, and diff them against the pins;
 3. recheck the unreleased pins under the lock and diff again, so a pin registered while the job
    ran is honoured;
-4. write one row per expiring snapshot to `lake.main.lake_expiry_audit` with `(snapshot_id,
-snapshot_time, changes, expired_at, actor)`, keeping the snapshot's whole `changes` record;
-5. expire the remaining ids by explicit version: `CALL ducklake_expire_snapshots('<alias>',
+4. expire the remaining ids by explicit version: `CALL ducklake_expire_snapshots('<alias>',
 versions => [...])`, never with `older_than`;
-6. release the lock.
+5. re-list the catalog's snapshots and keep the ids that are actually gone;
+6. write one row per gone snapshot to `{alias}.main.lake_expiry_audit` with `(snapshot_id,
+snapshot_time, changes, expired_at, actor)`. `changes` is the snapshot's record with each
+   DuckLake table id replaced by its `schema.table` name from the catalog metadata tables
+   `ducklake_table` and `ducklake_schema`, so every changed table is named.
 
-`KeepSetResult(candidates, kept, expired)` reports the dry-run ids, the ids kept because a pin
-named them, and the ids expired. An empty candidate list calls no expiry.
+`KeepSetResult(candidates, kept, expired)` reports the dry-run ids, the candidate ids not gone
+(pinned or retained), and the ids that are gone. An empty candidate list calls no expiry; the
+caller's commit releases the lock.
 
 ## Fail-closed pinned reads
 
 `read_pinned(connection, reads, *, cut, pins, now, reproducibility_horizon)` reads each
 `PinnedRead(catalog, dataset, alias)` at its catalog's pin and returns a mapping of
-`(catalog, dataset)` to the Arrow table. It fails closed with `LakeError`, before reading, when:
+`(catalog, dataset)` to the Arrow table. Pass `pins` from `unreleased_pins(registry_connection)`.
+It fails closed with `LakeError`, before reading, when:
 
-- a catalog in the cut has no unreleased pin naming its snapshot (a missing cross-catalog pin);
+- a catalog in the cut has no pin in `pins` naming its snapshot (a missing cross-catalog pin);
 - a read names a catalog outside the cut;
 - a cut entry's commit time is older than the reproducibility horizon from `now`;
 - the pinned snapshot is no longer in the catalog, for example after expiry.
@@ -100,9 +106,12 @@ named them, and the ids expired. An empty candidate list calls no expiry.
 resolves with `read_ducklake_dataset(..., snapshot=snapshot_id)` (`AT (VERSION => snapshot_id)`).
 
 Row-level `as_of` does not depend on snapshot retention. A table written by appending versions,
-including a zipper that appends a closing version with a new `known_from`, keeps its answers:
-before and after compaction or rewrite the row-level `as_of` result for every cutoff in the
-horizon is identical row by row, and it holds beyond the reproducibility horizon.
+including a zipper that appends a closing version with a new `known_from`, keeps its answers
+after the keep-set expires the catalog's older snapshots: `as_of_view(claims, as_of=k)` still
+answers at a cutoff in the horizon. DR-0059 states the compaction and rewrite invariant (before
+and after compaction or rewrite the row-level `as_of` result for every cutoff in the horizon is
+identical row by row); this Change states it as the precondition that `mutation: append`
+declares and does not run a compaction or rewrite drill.
 
 ## Row-level `as_of` in the dataset contract
 
@@ -122,6 +131,7 @@ arrive in **3.47 days**. The revision record measured a loopback DuckLake catalo
 snapshots with a 13 ms median commit and at 10,000 snapshots with a 4.3 ms median commit; on this
 host on 2026-12-22 (DuckDB 2.0.1, DuckLake extension, SQLite catalog on local disk, one `INSERT`
 per snapshot) the median commit was 7.44 ms at 500 snapshots, 7.50 ms at 1,000 and 8.29 ms at
-2,000 (result saved in `build/evidence/t3/result.json`). Commit time did not grow with the snapshot count. At 8 ms per commit, 288,000 commits take
-about 38 minutes of commit time a day; the baseline is a trigger for the second horizon and the
-second catalog split, not a capacity limit.
+2,000 (result saved in `build/evidence/t3/result.json`). Commit time showed no clear growth with
+the snapshot count. At about 8 ms per commit, 288,000 commits take about 38 minutes of commit
+time a day; the baseline is a trigger for the second horizon and the second catalog split, not a
+capacity limit.

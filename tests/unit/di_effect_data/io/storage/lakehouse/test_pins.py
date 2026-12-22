@@ -20,7 +20,6 @@ from di_effect_data.io.storage.lakehouse.pins import PinRow
 from di_effect_data.io.storage.lakehouse.pins import acquire_lock
 from di_effect_data.io.storage.lakehouse.pins import read_pinned
 from di_effect_data.io.storage.lakehouse.pins import register_pins
-from di_effect_data.io.storage.lakehouse.pins import release_lock
 from di_effect_data.io.storage.lakehouse.pins import release_pins
 from di_effect_data.io.storage.lakehouse.pins import require_horizon
 from di_effect_data.io.storage.lakehouse.pins import require_pins
@@ -83,11 +82,7 @@ class _RegistryCursor:
 
     def execute(self, operation: str, parameters: object = None) -> None:
         self._registry.statements.append((operation, parameters))
-        if "pg_advisory_lock" in operation:
-            self._registry.locked += 1
-        elif "pg_advisory_unlock" in operation:
-            self._registry.locked -= 1
-        elif operation.startswith("SELECT run_id"):
+        if operation.startswith("SELECT run_id"):
             self._rows = list(self._registry.rows)
         elif operation.startswith("INSERT INTO lake_pin_registry.pin"):
             assert isinstance(parameters, tuple)
@@ -104,27 +99,9 @@ class _Registry:
     def __init__(self, rows: list[tuple[object, ...]] | None = None) -> None:
         self.statements: list[tuple[str, object]] = []
         self.rows: list[tuple[object, ...]] = list(rows or [])
-        self.locked = 0
-        self.max_locked = 0
 
     def cursor(self) -> _RegistryCursor:
-        cursor = _RegistryCursor(self)
-        return _CursorRecorder(cursor, self)
-
-
-class _CursorRecorder(_RegistryCursor):
-    """A cursor that records the peak lock depth while statements run."""
-
-    def __init__(self, inner: _RegistryCursor, registry: _Registry) -> None:
-        super().__init__(registry)
-        self._inner = inner
-
-    def execute(self, operation: str, parameters: object = None) -> None:
-        self._inner.execute(operation, parameters)
-        self._registry.max_locked = max(self._registry.max_locked, self._registry.locked)
-
-    def fetchall(self) -> list[tuple[object, ...]]:
-        return self._inner.fetchall()
+        return _RegistryCursor(self)
 
 
 class _Result:
@@ -198,14 +175,14 @@ def test_registering_pins_takes_the_shared_lock_and_inserts_one_row_per_catalog(
     register_pins(registry, _manifest(), pin_class="run", created_at=_CREATED)
 
     operations = [statement for statement, _ in registry.statements]
-    lock_at = next(i for i, s in enumerate(operations) if s == "SELECT pg_advisory_lock(%s)")
+    assert operations[0] == "SELECT pg_advisory_xact_lock(%s)"
+    assert registry.statements[0][1] == (REGISTRY_LOCK_KEY,)
+    creates = [i for i, s in enumerate(operations) if s.startswith("CREATE")]
     inserts = [i for i, s in enumerate(operations) if s.startswith("INSERT INTO")]
-    unlock_at = operations.index("SELECT pg_advisory_unlock(%s)")
-    assert lock_at < min(inserts)
-    assert max(inserts) < unlock_at
-    assert all(i < lock_at for i in range(len(operations)) if operations[i].startswith("CREATE"))
-    assert registry.max_locked == 1
-    assert registry.locked == 0
+    assert creates
+    assert min(creates) > 0
+    assert max(creates) < min(inserts)
+    assert not any("pg_advisory_unlock" in s for s in operations)
     params = [p for s, p in registry.statements if s.startswith("INSERT INTO")]
     assert params[0] == ("run-1", "facts", 7, _T1, "run", _CREATED)
     assert params[1] == ("run-1", "research", 3, _T2, "run", _CREATED)
@@ -221,15 +198,13 @@ def test_releasing_pins_sets_released_at_once() -> None:
 
     operations = [statement for statement, _ in registry.statements]
     assert operations == [
-        "SELECT pg_advisory_lock(%s)",
+        "SELECT pg_advisory_xact_lock(%s)",
         (
             "UPDATE lake_pin_registry.pin SET released_at = %s"
             " WHERE run_id = %s AND released_at IS NULL"
         ),
-        "SELECT pg_advisory_unlock(%s)",
     ]
     assert registry.statements[1][1] == (released, "run-1")
-    assert registry.locked == 0
 
     with pytest.raises(ValueError, match="run_id"):
         release_pins(registry, " ", released_at=released)
@@ -365,14 +340,12 @@ def test_a_pinned_read_of_an_expired_snapshot_fails_closed() -> None:
         )
 
 
-def test_lock_helpers_return_and_release_the_shared_key() -> None:
+def test_the_registry_lock_is_transaction_scoped() -> None:
     registry = _Registry()
 
     assert acquire_lock(registry) == REGISTRY_LOCK_KEY
-    release_lock(registry)
 
     assert [statement for statement, _ in registry.statements] == [
-        "SELECT pg_advisory_lock(%s)",
-        "SELECT pg_advisory_unlock(%s)",
+        "SELECT pg_advisory_xact_lock(%s)"
     ]
     assert registry.statements[0][1] == (REGISTRY_LOCK_KEY,)

@@ -90,9 +90,11 @@ class Cut:
     entries: tuple[CutEntry, ...] = field(converter=tuple)
 
     def __attrs_post_init__(self) -> None:
-        """Refuse an empty cut or a repeated catalog."""
+        """Refuse an empty cut, a non-entry item or a repeated catalog."""
         if not self.entries:
             raise ValueError("a cut must name at least one catalog")
+        if any(not isinstance(entry, CutEntry) for entry in self.entries):
+            raise ValueError("a cut entry must be a CutEntry")
         catalogs = [entry.catalog for entry in self.entries]
         repeated = sorted({name for name in catalogs if catalogs.count(name) > 1})
         if repeated:
@@ -176,9 +178,14 @@ class RunManifest:
             raise ValueError(f"read_mode must be one of {READ_MODES}, not {self.read_mode!r}")
         if not self.table_digests:
             raise ValueError("a manifest needs at least one table digest")
+        if any(not isinstance(item, TableDigest) for item in self.table_digests):
+            raise ValueError("a table digest must be a TableDigest")
         keys = [(item.catalog, item.table) for item in self.table_digests]
         if len(set(keys)) != len(keys):
             raise ValueError("a manifest names a table digest twice")
+        catalogs = {entry.catalog for entry in self.cut.entries}
+        if any(item.catalog not in catalogs for item in self.table_digests):
+            raise ValueError("a table digest names a catalog not in the cut")
 
 
 def table_digest(files: Iterable[Sequence[object]]) -> str:
