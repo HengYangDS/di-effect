@@ -81,6 +81,22 @@ The [archive example](../../../examples/data_platform/archive/README.md) schedul
 Dagster and lists the settings it reads from the environment. Reconciliation reads Parquet through
 DuckDB; the archive's own Parquet encoding needs the `archive` extra of `di-effect-data`.
 
+## Retirement
+
+The archive retires when its last dataset is migrated to the lake and reconciled. Check a dataset's
+handover before retiring it:
+
+```python
+from di_effect_data.io.storage.archive.handover import verify_handover
+
+report = verify_handover(BARS, "/data/archive")
+assert report.retirable, report.reconciliation.findings
+```
+
+`verify_handover` runs reconciliation and reports the dataset retirable only when reconciliation is
+clean and every listed file kept its inode and SHA-256 across the check. It writes nothing and works
+on a read-only root; a finding, or a file changed during the check, keeps the dataset from retiring.
+
 ## The checksum
 
 Both engines encode each row the same way and hash the rows in the declared order, so the two
@@ -105,7 +121,7 @@ differently.
   only from the lake's curated export.
 - No archive dataset is registered in the lake catalog: registration hands its files to compaction
   and expiry, which its read-only licence and classification policy forbids. It retires when its
-  last dataset is migrated and reconciled.
+  last dataset is migrated and reconciled, after `verify_handover` reports it retirable.
 - Each checksum builds one string per partition in DuckDB. A day of minute bars is well within
   that; a much larger partition should be split finer.
 - A double that is NaN, infinite, or too large for an integer at its scale cannot be encoded;

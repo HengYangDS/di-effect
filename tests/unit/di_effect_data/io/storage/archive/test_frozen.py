@@ -1,4 +1,5 @@
-"""Tests that the archive lake package is frozen: it declares, reads and reconciles only."""
+"""Tests that the archive lake package is frozen: it declares, reads, reconciles and verifies a
+handover only."""
 
 # ============================================================================
 # Imports
@@ -25,6 +26,7 @@ _SURFACE = {
         "TimestampUnit",
     },
     "encoding": {"duckdb_digest", "duckdb_row_sql", "duckdb_value_sql"},
+    "handover": {"ArchiveFileIdentity", "ArchiveHandover", "verify_handover"},
     "layout": {"partition_name"},
     "manifest": {
         "ArchiveManifest",
