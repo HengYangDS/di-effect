@@ -168,9 +168,12 @@ computes that day's lake partition stamp and compares it with the revision's sta
 mark and fingerprint), and a mismatch fails the run naming the day before anything is written. It
 derives one row per instrument and day with DuckDB over `curated.bars` itself and replaces the
 chosen days in `research.bar_factors_daily` through `replace_research_partitions`. Each row records
-`source_revision`, `source_fingerprint` and `factor_version`. A run rewrites only the days whose
-revision, fingerprint or version changed, so raising the version recomputes the history while the
-old version stays readable at an earlier snapshot.
+its input pin vector in `source_catalog` and `source_snapshot` (the catalog alias the run read and
+the catalog snapshot it read at), the day's `source_digest` and `factor_version`. A run rewrites
+only the days whose recorded digest or version differs from the manifest's latest fingerprint for
+the day and the job's version, so raising the version recomputes the history while the old version
+stays readable at an earlier snapshot. An advanced snapshot alone, from the job's own commit or
+another table's, recomputes nothing; the whole batch commits in one transaction.
 
 ## The archive lake
 

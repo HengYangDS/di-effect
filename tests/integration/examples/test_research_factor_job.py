@@ -4,7 +4,8 @@ The factored days come from the curated lake: each test exports bars into ``cura
 the real export from a warehouse held in memory, and the job reads the export manifest and the
 curated table itself. The job's own work creates a factor dataset, updates it with a new factor
 version, reads its first state back by snapshot, adds one day alone, ignores an unlisted day,
-refuses a damaged day, and writes one day from two processes at once.
+refuses a damaged day, writes one day from two processes at once, and records the input pin,
+source digest and factor version on each row.
 
 They run only when a catalog and a data directory are named in the environment, as the storage
 module's own DuckLake tests do.
@@ -76,6 +77,9 @@ NEW_DAY_DAYS = (date(2027, 1, 4), date(2027, 1, 5), date(2027, 1, 6))
 DAMAGED_DAYS = (date(2027, 2, 1),)
 UNLISTED_DAYS = (date(2027, 3, 1), date(2027, 3, 2))
 RACE_DAYS = (date(2027, 4, 1), date(2027, 4, 2))
+PIN_DAYS = (date(2027, 5, 3), date(2027, 5, 4))
+PIN_NEW_DAYS = (date(2027, 5, 5),)
+CATALOG = "lake"
 # Each contender runs the job's work, then waits until both have written before it commits. The
 # catalog and the data directory reach it through the environment, never its command line.
 _CHILD = """
@@ -248,6 +252,7 @@ def test_the_job_creates_updates_and_time_travels_a_factor_dataset(
 ) -> None:
     settings, dataset, connection = lake
     _export(connection, LIFE_DAYS[:2])
+    first_read = _snapshots(connection)[-1]
 
     created = run_bar_factors(settings, dataset=dataset, version="1")
     first_state = _snapshots(connection)[-1]
@@ -259,19 +264,62 @@ def test_the_job_creates_updates_and_time_travels_a_factor_dataset(
     assert created.value == FactorWrite(days=listed, rows=len(listed) * len(INSTRUMENTS))
     assert created.attempts == 1
     for row in first_rows:
-        assert (row["source_revision"], row["source_fingerprint"]) == manifest[row["dt"]]
+        assert row["source_catalog"] == CATALOG
+        assert row["source_snapshot"] == first_read
+        assert row["source_digest"] == manifest[row["dt"]][1]
         assert row["factor_version"] == "1"
     derived = next(row for row in first_rows if row["dt"] == LIFE_DAYS[0])
     expected = _expected(bars(LIFE_DAYS[0]), derived["instrument"])
     assert {name: derived[name] for name in expected} == pytest.approx(expected, rel=1e-9)
 
+    second_read = _snapshots(connection)[-1]
     updated = run_bar_factors(settings, dataset=dataset, version="2")
 
     assert updated.value.days == listed
     current = _rows(connection, dataset)
     assert len(current) == len(first_rows)
     assert {row["factor_version"] for row in current} == {"2"}
+    assert {row["source_snapshot"] for row in current} == {second_read}
     assert _rows(connection, dataset, snapshot=first_state) == first_rows
+
+
+def test_factors_recompute_only_when_an_input_pin_changes(
+    lake: tuple[ResearchSettings, str, object],
+) -> None:
+    settings, dataset, connection = lake
+    _export(connection, PIN_DAYS)
+    first_read = _snapshots(connection)[-1]
+    first = run_bar_factors(settings, dataset=dataset)
+    rows = _rows(connection, dataset)
+    manifest = _manifest(connection)
+    assert first.value.days == tuple(sorted(manifest))
+    for row in rows:
+        assert (row["source_catalog"], row["source_snapshot"]) == (CATALOG, first_read)
+        assert row["source_digest"] == manifest[row["dt"]][1]
+
+    # A commit that leaves every listed day's digest as it was: an unlisted day's rows written
+    # into the curated table advances the catalog snapshot without changing a listed day.
+    _unlist(connection, PIN_DAYS[1], date(2027, 5, 6))
+    advanced = _snapshots(connection)
+    assert advanced[-1] > first_read
+    idle = run_bar_factors(settings, dataset=dataset)
+
+    assert idle.value == FactorWrite(days=(), rows=0)
+    assert _snapshots(connection) == advanced
+    assert _rows(connection, dataset) == rows
+
+    # A new listed day keeps the other days' rows and pins, and records the snapshot it read.
+    _export(connection, PIN_NEW_DAYS)
+    second_read = _snapshots(connection)[-1]
+    added = run_bar_factors(settings, dataset=dataset)
+    after = _rows(connection, dataset)
+    manifest = _manifest(connection)
+
+    assert added.value.days == PIN_NEW_DAYS
+    assert [row for row in after if row["dt"] != PIN_NEW_DAYS[0]] == rows
+    new_rows = [row for row in after if row["dt"] == PIN_NEW_DAYS[0]]
+    assert {row["source_snapshot"] for row in new_rows} == {second_read}
+    assert {row["source_digest"] for row in new_rows} == {manifest[PIN_NEW_DAYS[0]][1]}
 
 
 def test_a_new_day_is_written_alone_and_an_idle_run_adds_no_snapshot(

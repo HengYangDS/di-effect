@@ -26,6 +26,7 @@ from attrs import frozen
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_data.io.storage.ducklake import DuckLakeCommit
 from di_effect_data.io.storage.ducklake import connect_ducklake
+from di_effect_data.io.storage.ducklake import list_ducklake_snapshots
 from di_effect_data.io.storage.ducklake import run_ducklake_transaction
 from di_effect_data.io.storage.lakehouse.dataset import LakeColumn
 from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
@@ -65,8 +66,9 @@ FACTORS_LAKE = LakeDataset(
         LakeColumn("amount", "double", scale=2),
         LakeColumn("vwap", "double", scale=6),
         LakeColumn("zscore", "double", scale=6),
-        LakeColumn("source_revision", "integer"),
-        LakeColumn("source_fingerprint", "string"),
+        LakeColumn("source_catalog", "string"),
+        LakeColumn("source_snapshot", "integer"),
+        LakeColumn("source_digest", "string"),
         LakeColumn("factor_version", "string"),
     ),
     order=("instrument",),
@@ -82,12 +84,13 @@ ENV_DATA = "DI_EFFECT_DUCKLAKE_DATA"
 
 _ALIAS = "lake"
 # One day's factors over the curated bars of that day: one row per instrument. Its parameters are
-# the day, the manifest revision and fingerprint, the factor version, and the day again.
+# the day, the catalog and snapshot the run read, the day's manifest fingerprint, the factor
+# version, and the day again.
 _DAY_FACTORS = f"""
 SELECT CAST(? AS DATE) AS dt, instrument, ret, volatility, volume, amount, vwap,
        (ret - avg(ret) OVER ()) / nullif(stddev_samp(ret) OVER (), 0) AS zscore,
-       CAST(? AS BIGINT) AS source_revision, CAST(? AS VARCHAR) AS source_fingerprint,
-       CAST(? AS VARCHAR) AS factor_version
+       CAST(? AS VARCHAR) AS source_catalog, CAST(? AS BIGINT) AS source_snapshot,
+       CAST(? AS VARCHAR) AS source_digest, CAST(? AS VARCHAR) AS factor_version
 FROM (
     SELECT instrument,
            arg_max(close, ts) / arg_min(open, ts) - 1 AS ret,
@@ -151,7 +154,7 @@ def run_bar_factors(
     dataset: str = FACTORS_DATASET,
     version: str = FACTOR_VERSION,
 ) -> DuckLakeCommit[FactorWrite]:
-    """Derive each listed day whose source or version changed, in one retried transaction.
+    """Derive each listed day whose source digest or version changed, in one retried transaction.
 
     Returns:
         What the committed transaction wrote, and how many attempts it took.
@@ -175,14 +178,16 @@ def derive_bar_factors(
     dataset: str = FACTORS_DATASET,
     version: str = FACTOR_VERSION,
 ) -> FactorWrite:
-    """Write the factors of every listed day whose lake revision or version differs.
+    """Write the factors of every listed day whose source digest or factor version differs.
 
     It runs inside the transaction its caller holds, as ``run_ducklake_transaction`` provides: it
-    reads the export manifest and what the factor dataset records, verifies each chosen day's lake
-    rows against the manifest's latest revision, derives the chosen days from the curated table,
-    and replaces them in the research namespace. Replacing deletes before it inserts, so of two
-    overlapping runs DuckLake refuses one commit, and that run derives again from what the other
-    wrote.
+    reads the export manifest, the catalog snapshot it reads at and what the factor dataset
+    records, verifies each chosen day's lake rows against the manifest's latest revision, derives
+    the chosen days from the curated table, and replaces them in the research namespace. Each row
+    records the input pin vector (the catalog alias and the snapshot read), the day's source
+    digest and the factor version. A snapshot that advanced without changing a listed day's
+    digest recomputes nothing. Replacing deletes before it inserts, so of two overlapping runs
+    DuckLake refuses one commit, and that run derives again from what the other wrote.
 
     Raises:
         LakeError: The catalog has no export manifest, or a chosen day's lake rows do not stamp as
@@ -198,13 +203,13 @@ def derive_bar_factors(
     chosen = {
         day: revision
         for day, revision in revisions.items()
-        if held.get(day) != {(revision.revision, revision.fingerprint, version)}
+        if held.get(day) != {(revision.fingerprint, version)}
     }
     if not chosen:
         return FactorWrite(days=(), rows=0)
     for day, revision in chosen.items():
         _check_day(lake, day, revision)
-    rows = _factors(lake, chosen, version)
+    rows = _factors(lake, chosen, _input_snapshot(lake), version)
     days = tuple(chosen)
     written = replace_research_partitions(lake, factors, rows, days=days, alias=_ALIAS)
     return FactorWrite(days=days, rows=written)
@@ -252,16 +257,23 @@ def _exists(lake: DynamicValue, factors: LakeDataset) -> bool:
     return bool(rows[0][0])
 
 
-def _held(lake: DynamicValue, factors: LakeDataset) -> dict[date, set[tuple[int, str, str]]]:
-    """Return, for each day the factor dataset holds, the sources and versions its rows record."""
-    held: dict[date, set[tuple[int, str, str]]] = {}
+def _held(lake: DynamicValue, factors: LakeDataset) -> dict[date, set[tuple[str, str]]]:
+    """Return, for each day the factor dataset holds, the digest and version its rows record."""
+    held: dict[date, set[tuple[str, str]]] = {}
     rows = lake.sql(
-        "SELECT DISTINCT dt, source_revision, source_fingerprint, factor_version"
-        f" FROM {_ALIAS}.{factors.qualified}"
+        f"SELECT DISTINCT dt, source_digest, factor_version FROM {_ALIAS}.{factors.qualified}"
     ).fetchall()
-    for day, revision, fingerprint, version in rows:
-        held.setdefault(day, set()).add((int(revision), str(fingerprint), str(version)))
+    for day, digest, version in rows:
+        held.setdefault(day, set()).add((str(digest), str(version)))
     return held
+
+
+def _input_snapshot(lake: DynamicValue) -> int:
+    """Return the catalog snapshot the transaction reads at, the snapshot of its input pin."""
+    snapshots = list_ducklake_snapshots(lake, alias=_ALIAS)
+    if not snapshots:
+        raise LakeError(f"{_ALIAS}: the catalog holds no snapshot")
+    return snapshots[-1].snapshot_id
 
 
 def _check_day(lake: DynamicValue, day: date, revision: ManifestRevision) -> None:
@@ -278,12 +290,13 @@ def _check_day(lake: DynamicValue, day: date, revision: ManifestRevision) -> Non
 def _factors(
     lake: DynamicValue,
     chosen: Mapping[date, ManifestRevision],
+    snapshot: int,
     version: str,
 ) -> object:
     """Derive the chosen days' factors with DuckDB over the curated table, as one Arrow table."""
     parameters: list[object] = []
     for day, revision in chosen.items():
-        parameters += [day, revision.revision, revision.fingerprint, version, day]
+        parameters += [day, _ALIAS, snapshot, revision.fingerprint, version, day]
     statement = " UNION ALL ".join(f"({_DAY_FACTORS})" for _ in chosen)
     return lake.sql(statement, params=parameters).to_arrow_table()
 
