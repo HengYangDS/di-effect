@@ -86,5 +86,5 @@ def _parse_clock(name: str, value: str) -> time:
 def _zone(name: str) -> ZoneInfo:
     try:
         return ZoneInfo(name)
-    except ZoneInfoNotFoundError as exc:
+    except (ZoneInfoNotFoundError, ValueError) as exc:
         raise ValueError(f"unknown timezone: {name!r}") from exc

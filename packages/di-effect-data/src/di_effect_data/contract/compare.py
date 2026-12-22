@@ -16,6 +16,7 @@ from collections.abc import Mapping
 from decimal import ROUND_HALF_UP
 from decimal import Decimal
 from decimal import InvalidOperation
+from decimal import localcontext
 
 from attrs import frozen
 
@@ -73,6 +74,7 @@ def compare_sources(
     conflicts = left_view.conflicts + right_view.conflicts
     issues = left_view.issues + right_view.issues
     keys = sorted(set(left_rows) | set(right_rows))
+    all_keys = sorted({str(row["pk"]) for row in (*left_view.rows, *right_view.rows)})
     reasons: list[str] = []
     if differences:
         reasons.append("difference")
@@ -82,7 +84,7 @@ def compare_sources(
         reasons.append("correction_issue")
     if not left_view.rows or not right_view.rows:
         reasons.append("source_missing")
-    if any(_pending_touches(entry, keys) for entry in pending):
+    if any(_pending_touches(entry, all_keys) for entry in pending):
         reasons.append("pending_correction")
     gate = _gate(differences, conflicts, issues, reasons)
     evidence = evidence_row(
@@ -141,14 +143,18 @@ def _decimal_difference(
     left_value: object,
     right_value: object,
 ) -> Row | None:
-    quantum = Decimal(1).scaleb(-int(str(field["precision"])))
+    precision = int(str(field["precision"]))
+    quantum = Decimal(1).scaleb(-precision)
     threshold = Decimal(str(field["threshold"]))
+    digits = max(len(str(left_value)), len(str(right_value)), 28) + precision + 4
     try:
-        left = Decimal(str(left_value)).quantize(quantum, rounding=ROUND_HALF_UP)
-        right = Decimal(str(right_value)).quantize(quantum, rounding=ROUND_HALF_UP)
+        with localcontext() as context:
+            context.prec = digits
+            left = Decimal(str(left_value)).quantize(quantum, rounding=ROUND_HALF_UP)
+            right = Decimal(str(right_value)).quantize(quantum, rounding=ROUND_HALF_UP)
+            magnitude = abs(left - right)
     except InvalidOperation:
         return {"pk": pk, "field": name, "kind": "invalid", "magnitude": None}
-    magnitude = abs(left - right)
     if magnitude <= threshold:
         return None
     return {"pk": pk, "field": name, "kind": "decimal", "magnitude": str(magnitude)}
@@ -177,6 +183,18 @@ def _differences(
             continue
         left_payload = _payload(left["payload"])
         right_payload = _payload(right["payload"])
+        if left_payload is None or right_payload is None:
+            differences.append(
+                {
+                    "pk": pk,
+                    "field": None,
+                    "kind": "payload",
+                    "magnitude": None,
+                    "left_digest": left["digest"],
+                    "right_digest": right["digest"],
+                }
+            )
+            continue
         for field in fields:
             name = str(field["name"])
             diff = _field_difference(pk, field, left_payload.get(name), right_payload.get(name))
@@ -228,16 +246,19 @@ def _input_digest(left_rows: Mapping[str, Row], right_rows: Mapping[str, Row]) -
     return payload_hash(digest_map)
 
 
-def _payload(payload: object) -> dict[str, object]:
-    if not isinstance(payload, str) or not payload:
+def _payload(payload: object) -> dict[str, object] | None:
+    """Return a payload mapping, or None when the payload is not a JSON object."""
+    if payload is None or payload == "":
         return {}
+    if not isinstance(payload, str):
+        return None
     try:
         loaded = json.loads(payload)
     except ValueError:
-        return {"value": payload}
-    if isinstance(loaded, dict):
-        return {str(key): value for key, value in loaded.items()}
-    return {"value": loaded}
+        return None
+    if not isinstance(loaded, dict):
+        return None
+    return {str(key): value for key, value in loaded.items()}
 
 
 def _pending_touches(entry: Mapping[str, object], keys: list[str]) -> bool:

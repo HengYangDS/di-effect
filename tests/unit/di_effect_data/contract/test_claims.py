@@ -13,6 +13,7 @@ from di_effect_data.cdc.events.normalize import payload_text
 from di_effect_data.contract.claims import build_claim
 from di_effect_data.contract.claims import build_correction
 from di_effect_data.contract.claims import corrected_source_view
+from di_effect_data.contract.claims import evidence_row
 from di_effect_data.contract.claims import verdict_row
 from di_effect_data.contract.claims import verdicts_at
 
@@ -130,33 +131,31 @@ def test_a_correction_refuses_a_self_approval() -> None:
 
 
 def test_append_adds_a_missing_version_and_is_idempotent() -> None:
-    append = _correction(
-        claim_id="corr-append",
-        target="AAPL|2026-01-02",
-        binding="key",
-        content_type="append",
-        idempotency_key="append-key-1",
+    append = build_correction(
+        _correction(
+            claim_id="corr-append",
+            target="AAPL|2026-01-02",
+            binding="key",
+            content_type="append",
+            idempotency_key="append-key-1",
+        ),
+        published_at=K2,
     )
-    repeat = _correction(
-        claim_id="corr-append-2",
-        target="AAPL|2026-01-02",
-        binding="key",
-        content_type="append",
-        idempotency_key="append-key-2",
-    )
-    first = build_correction(append, published_at=K2)
-    second = build_correction(repeat, published_at=K2)
 
-    view = corrected_source_view([first], source="vendor_backup", as_of=K2)
+    view = corrected_source_view([append], source="vendor_backup", as_of=K2)
     row = _rows(view)["AAPL|2026-01-02"]
     assert row["source_kind"] == "correction"
     assert row["payload"] == payload_text(NEW)
     assert row["correction"] == "corr-append"
 
-    repeated = corrected_source_view([first, second], source="vendor_backup", as_of=K2)
-    assert _rows(repeated)["AAPL|2026-01-02"]["payload"] == payload_text(NEW)
-    assert repeated.conflicts == ()
-    assert repeated.issues == ()
+    again = corrected_source_view([append], source="vendor_backup", as_of=K2)
+    assert _rows(again) == _rows(view)
+
+    existing = _claim(payload=NEW)
+    noop = corrected_source_view([existing, append], source="vendor_backup", as_of=K2)
+    assert _rows(noop)["AAPL|2026-01-02"]["payload"] == payload_text(NEW)
+    assert noop.conflicts == ()
+    assert noop.issues == ()
 
 
 def test_append_refuses_a_different_version() -> None:
@@ -175,6 +174,156 @@ def test_append_refuses_a_different_version() -> None:
 
     assert any(issue["reason"] == "append conflict" for issue in view.issues)
     assert _rows(view)["AAPL|2026-01-02"]["payload"] == payload_text(OLD)
+
+
+def test_identical_content_corrections_on_one_target_conflict() -> None:
+    first = build_correction(_correction(claim_id="corr-1"), published_at=K2)
+    second = build_correction(
+        _correction(claim_id="corr-2", idempotency_key="corr-key-2"), published_at=K2
+    )
+
+    view = corrected_source_view([_claim(), first, second], source="vendor_backup", as_of=K2)
+
+    assert len(view.conflicts) == 1
+    assert view.conflicts[0]["claims"] == ("corr-1", "corr-2")
+    assert _rows(view)["AAPL|2026-01-02"]["payload"] == payload_text(OLD)
+
+
+def test_a_claim_bound_and_a_key_bound_correction_on_one_row_conflict() -> None:
+    claim_bound = build_correction(_correction(claim_id="c1"), published_at=K2)
+    other = {"close": "9.99", "volume": "100"}
+    key_bound = build_correction(
+        _correction(
+            claim_id="c2",
+            target="AAPL|2026-01-02",
+            binding="key",
+            payload=other,
+            after_digest=payload_hash(other),
+            idempotency_key="key-key-2",
+        ),
+        published_at=K2,
+    )
+
+    view = corrected_source_view(
+        [_claim(), claim_bound, key_bound], source="vendor_backup", as_of=K2
+    )
+
+    assert len(view.conflicts) == 1
+    assert view.conflicts[0]["claims"] == ("c1", "c2")
+    assert _rows(view)["AAPL|2026-01-02"]["payload"] == payload_text(OLD)
+    assert view.issues == ()
+
+
+def test_a_claim_bound_append_checks_its_target() -> None:
+    missing = build_correction(
+        _correction(
+            claim_id="corr-append-missing",
+            target="nope",
+            pk="NEW|2026-01-02",
+            content_type="append",
+            idempotency_key="append-missing",
+        ),
+        published_at=K2,
+    )
+    missing_view = corrected_source_view([_claim(), missing], source="vendor_backup", as_of=K2)
+
+    assert any(issue["reason"] == "target missing" for issue in missing_view.issues)
+    assert "NEW|2026-01-02" not in _rows(missing_view)
+
+    stale = build_correction(
+        _correction(
+            claim_id="corr-append-stale",
+            target="b-AAPL",
+            content_type="append",
+            idempotency_key="append-stale",
+        ),
+        published_at=K2,
+    )
+    newer = _claim(
+        "b-AAPL-v2", payload={"close": "10.07", "volume": "100"}, known_from=K3, ingested_at=K3
+    )
+    stale_view = corrected_source_view([_claim(), newer, stale], source="vendor_backup", as_of=K3)
+
+    assert [row["kind"] for row in stale_view.evidence] == ["expiry"]
+    assert stale_view.evidence[0]["detail"]["correction"] == "corr-append-stale"
+    assert json.loads(str(_rows(stale_view)["AAPL|2026-01-02"]["payload"]))["close"] == "10.07"
+
+
+def test_an_applied_correction_emits_its_evidence_row() -> None:
+    correction = build_correction(_correction(), published_at=K2)
+
+    view = corrected_source_view([_claim(), correction], source="vendor_backup", as_of=K2)
+
+    assert len(view.evidence) == 1
+    row = view.evidence[0]
+    assert row["kind"] == "correction"
+    assert row["reference"] == "evidence://restatement/1"
+    assert row["detail"] == {
+        "correction": "corr-1",
+        "submitter": "analyst",
+        "approver": "reviewer",
+        "reason": "restatement",
+        "before_digest": payload_hash(OLD),
+        "after_digest": payload_hash(NEW),
+        "idempotency_key": "corr-key-1",
+    }
+
+
+def test_evidence_row_refuses_an_unknown_kind() -> None:
+    with pytest.raises(ValueError, match="unsupported evidence kind"):
+        evidence_row(
+            kind="unknown",
+            dataset=DATASET,
+            pk=None,
+            known_from=K1,
+            reference="evidence://x",
+        )
+
+
+def test_correction_and_claim_records_refuse_invalid_inputs() -> None:
+    payload_on_delete = _correction(content_type="delete", idempotency_key="d1")
+    with pytest.raises(ValueError, match="carries no payload"):
+        build_correction(payload_on_delete, published_at=K2)
+
+    payload_on_ignore = _correction(content_type="ignore", idempotency_key="i1")
+    with pytest.raises(ValueError, match="carries no payload"):
+        build_correction(payload_on_ignore, published_at=K2)
+
+    append_without_valid_from = _correction(
+        content_type="append", valid_from=None, idempotency_key="a1"
+    )
+    with pytest.raises(ValueError, match="valid_from"):
+        build_correction(append_without_valid_from, published_at=K2)
+
+    append_without_payload = _correction(content_type="append", idempotency_key="a2")
+    append_without_payload["payload"] = None
+    with pytest.raises(ValueError, match="payload"):
+        build_correction(append_without_payload, published_at=K2)
+
+    overwrite_without_payload = _correction(idempotency_key="o1")
+    overwrite_without_payload.pop("payload")
+    with pytest.raises(ValueError, match="payload"):
+        build_correction(overwrite_without_payload, published_at=K2)
+
+    with pytest.raises(ValueError, match="binding"):
+        build_correction(_correction(binding="row", idempotency_key="b1"), published_at=K2)
+    with pytest.raises(ValueError, match="content_type"):
+        build_correction(_correction(content_type="replace", idempotency_key="c1"), published_at=K2)
+    with pytest.raises(ValueError, match="revocation"):
+        build_correction(_correction(revokes="corr-0", idempotency_key="r1"), published_at=K2)
+    with pytest.raises(ValueError, match="source_kind"):
+        build_claim(
+            {
+                "claim_id": "x",
+                "dataset": DATASET,
+                "pk": "AAPL|2026-01-02",
+                "source": "vendor_backup",
+                "source_kind": "correction",
+                "payload": OLD,
+                "valid_from": DAY_START,
+                "ingested_at": K1,
+            }
+        )
 
 
 def test_overwrite_replaces_the_target_and_may_write_null() -> None:
@@ -293,7 +442,7 @@ def test_two_effective_corrections_on_one_target_conflict() -> None:
     view = corrected_source_view([_claim(), first, second], source="vendor_backup", as_of=K2)
 
     assert len(view.conflicts) == 1
-    assert view.conflicts[0]["target"] == "b-AAPL"
+    assert view.conflicts[0]["pk"] == "AAPL|2026-01-02"
     assert view.conflicts[0]["claims"] == ("corr-1", "corr-2")
     assert _rows(view)["AAPL|2026-01-02"]["payload"] == payload_text(OLD)
 
@@ -308,7 +457,7 @@ def test_a_version_bound_correction_expires_with_a_newer_version() -> None:
     at_k3 = corrected_source_view([_claim(), correction, newer], source="vendor_backup", as_of=K3)
 
     assert _rows(at_k2)["AAPL|2026-01-02"]["payload"] == payload_text(NEW)
-    assert at_k2.evidence == ()
+    assert [row["kind"] for row in at_k2.evidence] == ["correction"]
 
     row = _rows(at_k3)["AAPL|2026-01-02"]
     assert json.loads(str(row["payload"])) == {"close": "10.07", "volume": "100"}

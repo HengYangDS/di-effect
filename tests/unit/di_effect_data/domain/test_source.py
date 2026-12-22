@@ -106,3 +106,16 @@ def test_combine_licences_refuses_a_colocation_conflict() -> None:
 
     with pytest.raises(ValueError, match="co-location"):
         combine_licences([_source("left", left), _source("right", right)])
+
+
+def test_licence_and_source_records_refuse_invalid_values() -> None:
+    with pytest.raises(ValueError, match="classification"):
+        _licence("a", classification="secret")
+    with pytest.raises(ValueError, match="forbidden term"):
+        _licence("a", forbidden=frozenset({"forbid_research"}))
+    with pytest.raises(ValueError, match="max_retention_days"):
+        _licence("a", retention=0)
+    with pytest.raises(ValueError, match="at least one source"):
+        combine_licences([])
+    with pytest.raises(ValueError, match="source kind"):
+        DataSource(source_id="x", kind="scraped", owner="o", licence=_licence("a"))

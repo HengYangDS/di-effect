@@ -41,3 +41,8 @@ def test_calendar_refuses_an_unknown_timezone_or_bad_session() -> None:
         )
     with pytest.raises(ValueError, match="ISO date"):
         TradingCalendar(market="XSHG", timezone="Asia/Shanghai", trading_days=("02-01-2026",))
+
+
+def test_calendar_refuses_an_empty_timezone() -> None:
+    with pytest.raises(ValueError, match="unknown timezone"):
+        TradingCalendar(market="XSHG", timezone="", trading_days=("2026-01-02",))

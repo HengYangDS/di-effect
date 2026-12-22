@@ -166,32 +166,27 @@ def corrected_source_view(
         if claim.get("claim_id") not in revoked and claim.get("content_type") != "ignore"
     ]
     issues: list[Row] = []
+    evidence: list[Row] = []
     effective = _dedupe_idempotency(effective, issues)
     latest = _latest_versions(base)
     by_claim = {str(claim["claim_id"]): claim for claim in base}
     rows = {pk: _base_row(source, claim) for pk, claim in latest.items()}
+    applicable: dict[str, list[Mapping[str, object]]] = {}
+    for correction in effective:
+        row_key = _resolve_target(correction, latest, by_claim, issues, evidence)
+        if row_key is not None:
+            applicable.setdefault(row_key, []).append(correction)
     conflicts: list[Row] = []
-    evidence: list[Row] = []
-    for (binding, target), group in _group_by_target(effective).items():
-        if len({_signature(claim) for claim in group}) > 1:
+    for pk in sorted(applicable):
+        group = applicable[pk]
+        if len(group) > 1:
             conflicts.append(
-                {
-                    "binding": binding,
-                    "target": target,
-                    "claims": tuple(sorted(str(claim["claim_id"]) for claim in group)),
-                }
+                {"pk": pk, "claims": tuple(sorted(str(claim["claim_id"]) for claim in group))}
             )
             continue
-        _apply_correction(
-            min(group, key=lambda claim: str(claim["claim_id"])),
-            binding,
-            target,
-            latest,
-            by_claim,
-            rows,
-            issues,
-            evidence,
-        )
+        correction = group[0]
+        _apply_correction(correction, pk, rows, issues)
+        evidence.append(correction_evidence(correction))
     return SourceView(
         rows=tuple(rows[pk] for pk in sorted(rows)),
         conflicts=tuple(conflicts),
@@ -214,7 +209,7 @@ def verdict_row(
 ) -> Row:
     """Build one verdict row for a published value."""
     return {
-        "verdict_id": f"{contract['id']}:{pk}:{known_from}",
+        "verdict_id": f"{contract['id']}:{pk}:{rule_version}:{known_from}",
         "dataset": str(contract["id"]),
         "contract_version": str(contract["version"]),
         "pk": pk,
@@ -286,65 +281,14 @@ def verdicts_at(verdicts: Iterable[Mapping[str, object]], *, as_of: str) -> list
 
 def _apply_correction(
     correction: Mapping[str, object],
-    binding: str,
-    target: str,
-    latest: dict[str, Mapping[str, object]],
-    by_claim: dict[str, Mapping[str, object]],
+    pk: str,
     rows: dict[str, Row],
     issues: list[Row],
-    evidence: list[Row],
 ) -> None:
-    pk = str(correction["pk"])
     content_type = str(correction["content_type"])
     if content_type == "append":
         _apply_append(correction, pk, rows, issues)
         return
-    current = latest.get(pk)
-    if not _target_applies(correction, binding, target, pk, current, by_claim, issues, evidence):
-        return
-    _apply_to_row(correction, pk, content_type, rows, issues)
-
-
-def _target_applies(
-    correction: Mapping[str, object],
-    binding: str,
-    target: str,
-    pk: str,
-    current: Mapping[str, object] | None,
-    by_claim: dict[str, Mapping[str, object]],
-    issues: list[Row],
-    evidence: list[Row],
-) -> bool:
-    content_type = str(correction["content_type"])
-    if binding == "claim":
-        target_claim = by_claim.get(target)
-        if target_claim is None:
-            issues.append(_issue(correction, "target missing"))
-            return False
-        if str(target_claim["pk"]) != pk:
-            issues.append(_issue(correction, "target key mismatch"))
-            return False
-        if current is None or str(current["claim_id"]) != target:
-            evidence.append(_expiry_evidence(correction, pk, target, current))
-            return False
-        return True
-    if target != pk:
-        issues.append(_issue(correction, "target key mismatch"))
-        return False
-    if current is None:
-        if content_type != "delete":
-            issues.append(_issue(correction, "target missing"))
-        return False
-    return parse_ts(str(current["known_from"])) <= parse_ts(str(correction["known_from"]))
-
-
-def _apply_to_row(
-    correction: Mapping[str, object],
-    pk: str,
-    content_type: str,
-    rows: dict[str, Row],
-    issues: list[Row],
-) -> None:
     row = rows.get(pk)
     if row is None:
         if content_type != "delete":
@@ -359,6 +303,64 @@ def _apply_to_row(
         row["digest"] = None
         row["masked"] = True
         row["correction"] = correction["claim_id"]
+
+
+def _resolve_target(
+    correction: Mapping[str, object],
+    latest: dict[str, Mapping[str, object]],
+    by_claim: dict[str, Mapping[str, object]],
+    issues: list[Row],
+    evidence: list[Row],
+) -> str | None:
+    """Return the row key a correction applies to, or None when it does not apply."""
+    if str(correction["binding"]) == "claim":
+        return _resolve_claim_target(correction, latest, by_claim, issues, evidence)
+    return _resolve_key_target(correction, latest, issues)
+
+
+def _resolve_claim_target(
+    correction: Mapping[str, object],
+    latest: dict[str, Mapping[str, object]],
+    by_claim: dict[str, Mapping[str, object]],
+    issues: list[Row],
+    evidence: list[Row],
+) -> str | None:
+    pk = str(correction["pk"])
+    target = str(correction["target"])
+    target_claim = by_claim.get(target)
+    if target_claim is None:
+        issues.append(_issue(correction, "target missing"))
+        return None
+    if str(target_claim["pk"]) != pk:
+        issues.append(_issue(correction, "target key mismatch"))
+        return None
+    current = latest.get(pk)
+    if current is None or str(current["claim_id"]) != target:
+        evidence.append(_expiry_evidence(correction, pk, target, current))
+        return None
+    return pk
+
+
+def _resolve_key_target(
+    correction: Mapping[str, object],
+    latest: dict[str, Mapping[str, object]],
+    issues: list[Row],
+) -> str | None:
+    pk = str(correction["pk"])
+    content_type = str(correction["content_type"])
+    if str(correction["target"]) != pk:
+        issues.append(_issue(correction, "target key mismatch"))
+        return None
+    if content_type == "append":
+        return pk
+    current = latest.get(pk)
+    if current is None:
+        if content_type != "delete":
+            issues.append(_issue(correction, "target missing"))
+        return None
+    if parse_ts(str(current["known_from"])) > parse_ts(str(correction["known_from"])):
+        return None
+    return pk
 
 
 def _apply_append(
@@ -479,15 +481,6 @@ def _expiry_evidence(
             "newer_claim": None if current is None else str(current["claim_id"]),
         },
     )
-
-
-def _group_by_target(
-    effective: list[Mapping[str, object]],
-) -> dict[tuple[str, str], list[Mapping[str, object]]]:
-    groups: dict[tuple[str, str], list[Mapping[str, object]]] = {}
-    for claim in effective:
-        groups.setdefault((str(claim["binding"]), str(claim["target"])), []).append(claim)
-    return dict(sorted(groups.items()))
 
 
 def _issue(correction: Mapping[str, object], reason: str) -> Row:

@@ -148,9 +148,10 @@ returns a `SourceView`:
    `source_kind`, its version claim id and its correction provenance when a correction changed it.
 2. The effective corrections are the source's correction claims known at `k`, not revoked by a
    revocation known at `k` and not `ignore`. Corrections that share an idempotency key collapse
-   to one when their content agrees; two different contents under one key are an issue. Two
-   effective corrections on one target (one `binding` and `target` pair) are an unresolved
-   conflict and are not applied; the view reports them in `conflicts`.
+   to one when their content agrees; two different contents under one key are an issue. Each
+   remaining correction is resolved to a row key; two or more corrections that resolve to the
+   same row are an unresolved conflict and none of them is applied; the view reports them in
+   `conflicts` as `{"pk": pk, "claims": sorted ids}`.
 3. A version-bound correction whose target claim is no longer the latest version of its `pk` at
    `k` has expired: it does not apply and adds an expiry evidence row naming the target, the
    correction and the newer version. A key-bound correction reaches only the version that was
@@ -161,7 +162,8 @@ returns a `SourceView`:
    none exists there, is a no-op when an identical version exists and is an issue when a
    different one exists; `delete` masks the target version in the view without rewriting it;
    `ignore` has no effect. The corrected row keeps the source identity and carries the
-   correction claim id as provenance.
+   correction claim id as provenance. Each applied correction also adds a `correction` evidence
+   row to the view's `evidence`.
 
 ### 5. Verdict and evidence rows
 
@@ -170,8 +172,8 @@ known_from=..., supersedes=..., gate=...)` records the winning source (none on a
 contract version, rule version, input digest, evidence reference, knowledge time, the verdict it
 supersedes and the gate. `evidence_row(kind=..., ...)` records an evidence row; the kinds are
 `correction` (submitter, approver, reason, before and after digests, idempotency key), `expiry`
-and `compare`. Rows are immutable and carry `known_from`, so an earlier cutoff reads the earlier
-verdict and evidence.
+and `compare`. An unknown kind is refused. Rows are immutable and carry `known_from`, so an
+earlier cutoff reads the earlier verdict and evidence.
 
 ### 6. Two-source compare and the gate
 

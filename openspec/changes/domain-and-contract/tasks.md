@@ -32,7 +32,7 @@
       time at publication.
 - [x] 3.2 Derive the corrected source view. Done when `corrected_source_view` applies append,
       overwrite, delete and ignore at a knowledge cutoff, keeps the source identity with the
-      correction as provenance, reports two effective corrections on one target as a conflict,
+      correction as provenance, reports two effective corrections resolving to one row as a conflict,
       reports a version-bound expiry as an evidence row and leaves an earlier cutoff unchanged.
 
 ## 4. Two-source compare and gate

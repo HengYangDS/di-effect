@@ -11,6 +11,8 @@ Boundary: Contract schema validation only; no storage, catalog or execution.
 # ============================================================================
 
 from collections.abc import Mapping
+from decimal import Decimal
+from decimal import InvalidOperation
 
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.diagnostics.validation import ValidationReport
@@ -79,6 +81,7 @@ def validate_dataset_contract(contract: Mapping[str, object]) -> ValidationRepor
         for section in REQUIRED_SECTIONS
         if section not in contract
     ]
+    issues.extend(_identity_issues(contract))
     issues.extend(_shape_issues(contract))
     issues.extend(_source_issues(contract))
     issues.extend(_read_mode_issues(contract))
@@ -98,6 +101,14 @@ def validate_dataset_contract(contract: Mapping[str, object]) -> ValidationRepor
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _identity_issues(contract: Mapping[str, object]) -> list[ValidationIssue]:
+    return [
+        issue(f"{name} must be non-empty text", code="invalid_value", path=(name,))
+        for name in ("id", "version")
+        if name in contract and not _text(contract.get(name))
+    ]
 
 
 def _shape_issues(contract: Mapping[str, object]) -> list[ValidationIssue]:
@@ -293,13 +304,10 @@ def _decimal_field_issues(
         return []
     issues: list[ValidationIssue] = []
     threshold = field.get("threshold")
-    try:
-        if threshold is None or float(str(threshold)) < 0:
-            raise ValueError
-    except ValueError:
+    if not _valid_threshold(threshold):
         issues.append(
             issue(
-                "a decimal comparator needs a non-negative threshold",
+                "a decimal comparator needs a finite non-negative threshold",
                 code="invalid_value",
                 path=path,
             )
@@ -337,10 +345,12 @@ def _revision_issues(contract: Mapping[str, object]) -> list[ValidationIssue]:
             if item not in CONTENT_TYPES
         )
     roles = revision.get("approval_roles")
-    if not isinstance(roles, (list, tuple)) or len(set(map(str, roles))) < MIN_APPROVAL_ROLES:
+    role_list = list(roles) if isinstance(roles, (list, tuple)) else []
+    named = [role for role in role_list if _text(role)]
+    if len(set(named)) < MIN_APPROVAL_ROLES or len(named) != len(role_list):
         issues.append(
             issue(
-                "revision approval_roles needs two distinct roles",
+                "revision approval_roles needs two distinct non-empty roles",
                 code="invalid_value",
                 path=("revision",),
             )
@@ -420,7 +430,7 @@ def _section_issues(
         for key in keys
         if key not in section
     ]
-    if name == "quality" and isinstance(section.get("checks"), Mapping):
+    if name == "quality" and not isinstance(section.get("checks"), (list, tuple)):
         issues.append(
             issue("quality checks must be a list", code="invalid_value", path=("quality", "checks"))
         )
@@ -438,3 +448,13 @@ def _has_row_level_as_of(modes: list[object] | tuple[object, ...]) -> bool:
 
 def _text(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
+
+
+def _valid_threshold(value: object) -> bool:
+    if value is None or isinstance(value, bool):
+        return False
+    try:
+        threshold = Decimal(str(value))
+    except InvalidOperation:
+        return False
+    return threshold.is_finite() and threshold >= 0

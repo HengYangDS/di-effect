@@ -336,3 +336,128 @@ def test_an_earlier_cutoff_reads_the_old_difference_and_gate() -> None:
     assert len(at_k1.differences) == 1
     assert at_k1.differences[0]["magnitude"] == "0.05"
     assert at_k1.verdicts == ()
+
+
+def test_a_missing_key_produces_a_missing_difference_row() -> None:
+    claims = [
+        _claim("left-AAPL", LEFT, "AAPL|2026-01-02", LEFT_AAPL),
+        _claim("right-MSFT", RIGHT, "MSFT|2026-01-02", EQUAL),
+    ]
+
+    result = compare_sources(_contract(), claims, left=LEFT, right=RIGHT, as_of=K1)
+
+    assert result.gate == "block"
+    assert len(result.differences) == 2
+    by_pk = {row["pk"]: row for row in result.differences}
+    assert by_pk["AAPL|2026-01-02"]["kind"] == "missing"
+    assert by_pk["AAPL|2026-01-02"]["right_digest"] is None
+    assert by_pk["AAPL|2026-01-02"]["left_digest"] == payload_hash(LEFT_AAPL)
+    assert by_pk["MSFT|2026-01-02"]["kind"] == "missing"
+    assert by_pk["MSFT|2026-01-02"]["left_digest"] is None
+    assert by_pk["MSFT|2026-01-02"]["right_digest"] == payload_hash(EQUAL)
+
+
+def test_an_exact_field_difference_keeps_only_digests() -> None:
+    left_row = {"close": "10.00", "volume": "100"}
+    right_row = {"close": "10.00", "volume": "101"}
+    claims = [
+        _claim("left-AAPL", LEFT, "AAPL|2026-01-02", left_row),
+        _claim("right-AAPL", RIGHT, "AAPL|2026-01-02", right_row),
+    ]
+
+    result = compare_sources(_contract(), claims, left=LEFT, right=RIGHT, as_of=K1)
+
+    assert result.gate == "block"
+    assert len(result.differences) == 1
+    difference = result.differences[0]
+    assert difference["field"] == "volume"
+    assert difference["kind"] == "value"
+    assert "101" not in json.dumps(difference)
+    assert "100" not in json.dumps(difference)
+
+
+def test_a_passing_rerun_supersedes_the_earlier_verdict() -> None:
+    equal_pair = [
+        _claim("left-AAPL", LEFT, "AAPL|2026-01-02", LEFT_AAPL),
+        _claim("right-AAPL", RIGHT, "AAPL|2026-01-02", LEFT_AAPL),
+        _claim("left-MSFT", LEFT, "MSFT|2026-01-02", EQUAL),
+        _claim("right-MSFT", RIGHT, "MSFT|2026-01-02", EQUAL),
+    ]
+    first = compare_sources(_contract(), equal_pair, left=LEFT, right=RIGHT, as_of=K1)
+    assert first.gate == "pass"
+
+    rerun = compare_sources(
+        _contract(rule_version="arb-2"),
+        equal_pair,
+        left=LEFT,
+        right=RIGHT,
+        as_of=K2,
+        previous_verdicts=first.verdicts,
+    )
+
+    assert rerun.gate == "pass"
+    previous = {row["pk"]: row["verdict_id"] for row in first.verdicts}
+    for verdict in rerun.verdicts:
+        assert verdict["supersedes"] == previous[verdict["pk"]]
+        assert verdict["rule_version"] == "arb-2"
+    assert rerun.verdicts[0]["verdict_id"] != first.verdicts[0]["verdict_id"]
+
+
+def test_long_decimals_compare_without_losing_precision() -> None:
+    value = {"close": "123456789012345678901234567890.12", "volume": "100"}
+    claims = [
+        _claim("left-AAPL", LEFT, "AAPL|2026-01-02", value),
+        _claim("right-AAPL", RIGHT, "AAPL|2026-01-02", value),
+    ]
+
+    result = compare_sources(_contract(), claims, left=LEFT, right=RIGHT, as_of=K1)
+
+    assert result.differences == ()
+    assert result.gate == "pass"
+
+
+def test_a_non_object_payload_blocks_as_a_payload_difference() -> None:
+    claims = [
+        _claim("left-AAPL", LEFT, "AAPL|2026-01-02", {"close": "10.00", "volume": "100"}),
+        _claim("right-AAPL", RIGHT, "AAPL|2026-01-02", {"close": "10.00", "volume": "100"}),
+    ]
+    claims[1]["payload"] = "10"
+    claims[1]["digest"] = payload_hash("10")
+
+    result = compare_sources(_contract(), claims, left=LEFT, right=RIGHT, as_of=K1)
+
+    assert result.gate == "block"
+    assert result.differences[0]["kind"] == "payload"
+
+
+def test_a_pending_correction_on_a_masked_key_holds_the_gate_at_unknown() -> None:
+    left_record = _correction(
+        claim_id="del-left", source=LEFT, target="left-AAPL", content_type="delete"
+    )
+    right_record = _correction(
+        claim_id="del-right",
+        source=RIGHT,
+        target="right-AAPL",
+        content_type="delete",
+        idempotency_key="corr-key-2",
+    )
+    left_record.pop("payload")
+    right_record.pop("payload")
+    claims = [
+        *_pair(),
+        build_correction(left_record, published_at=K2),
+        build_correction(right_record, published_at=K2),
+    ]
+
+    result = compare_sources(
+        _contract(),
+        claims,
+        left=LEFT,
+        right=RIGHT,
+        as_of=K2,
+        pending=[{"claim_id": "corr-pending", "pk": "AAPL|2026-01-02"}],
+    )
+
+    assert result.gate == "unknown"
+    assert "pending_correction" in result.reasons
+    assert "pending_correction" in result.reasons

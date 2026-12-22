@@ -160,3 +160,42 @@ def test_contract_mode_refuses_an_unsupported_pair() -> None:
         contract_mode({"fact_kind": "state", "temporal_shape": "interval"})
     with pytest.raises(ValueError, match="unsupported fact_kind"):
         contract_mode({"fact_kind": "attribute", "temporal_shape": "point"})
+
+
+def test_contract_refuses_a_non_finite_threshold() -> None:
+    for threshold in ("nan", "inf", "-1"):
+        contract = _contract()
+        contract["comparison"] = {
+            "fields": [
+                {
+                    "name": "close",
+                    "comparator": "decimal",
+                    "threshold": threshold,
+                    "precision": 2,
+                    "null_semantics": "equal",
+                }
+            ]
+        }
+
+        result = validate_dataset_contract(contract)
+
+        assert not result.ok, threshold
+
+
+def test_contract_refuses_empty_identity_roles_and_quality_checks() -> None:
+    contract = _contract()
+    contract["id"] = ""
+    contract["version"] = " "
+    contract["revision"] = {
+        **contract["revision"],  # type: ignore[dict-item]
+        "approval_roles": ["", "approver"],
+    }
+    contract["quality"] = {"checks": "row_count"}
+
+    result = validate_dataset_contract(contract)
+
+    messages = " ".join(issue.message for issue in result.issues)
+    assert "id must be non-empty text" in messages
+    assert "version must be non-empty text" in messages
+    assert "approval_roles" in messages
+    assert "quality checks must be a list" in messages

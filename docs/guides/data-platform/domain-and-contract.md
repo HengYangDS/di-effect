@@ -91,8 +91,9 @@ revocation is an `ignore` correction that carries `revokes`, the claim id it can
   A corrected row keeps the source identity and carries the correction claim id as provenance.
 - The effective corrections are those known at `k`, not revoked at `k` and not `ignore`.
   Corrections sharing an idempotency key collapse to one when their content agrees; a key reused
-  with different content is an issue. Two effective corrections on one target with different
-  content are an unresolved conflict and are not applied; identical repeats are one no-op.
+  with different content is an issue. Each remaining correction is resolved to a row key; two or
+  more that resolve to the same row are an unresolved conflict and none of them is applied. The
+  view reports each conflict as `{"pk": pk, "claims": sorted ids}`.
 - A version-bound correction whose target claim is no longer the latest version at `k` has
   expired: it does not apply and adds an `expiry` evidence row naming the target, the correction
   and the newer version. A key-bound correction reaches only the version at its own publication
@@ -100,11 +101,13 @@ revocation is an `ignore` correction that carries `revokes`, the claim id it can
 - `overwrite` replaces the target payload (which may be null) and digest with the correction's
   `after_digest`; `append` adds a version at the correction's `valid_from` when none exists, is a
   no-op for an identical version and an issue for a different one; `delete` masks the target in the
-  view without rewriting it; `ignore` has no effect.
+  view without rewriting it; `ignore` has no effect. Each applied correction adds a `correction`
+  evidence row to the view's `evidence`.
 
 `verdict_row(...)` records the winning source, rule version, input digest, evidence reference,
 knowledge time, the verdict it supersedes and the gate. `evidence_row(...)` records a `correction`,
-`expiry` or `compare` evidence row; `correction_evidence(correction)` builds the correction row.
+`expiry` or `compare` evidence row and refuses any other kind; `correction_evidence(correction)`
+builds the correction row.
 `verdicts_at(verdicts, as_of=k)` returns the verdicts known at a cutoff, so an earlier cutoff reads
 the earlier verdict and its rule version.
 
@@ -117,7 +120,8 @@ knowledge cutoff and returns a `CompareResult`:
 - A key missing from one side is a `missing` difference. On both sides, each field of the
   contract's `comparison.fields` is compared: `exact` compares text, `decimal` rounds both values
   to the field's precision and reports a difference above its absolute threshold, and
-  `null_semantics` decides two nulls. A masked row is treated as missing.
+  `null_semantics` decides two nulls. A payload that is not a JSON object is reported as a
+  `payload` difference. A masked row is treated as missing.
 - A difference row carries `pk`, `field`, `kind`, `magnitude`, `left_digest` and `right_digest`
   only; it never repeats the raw values of both sources.
 - The gate is `block` on any difference, unresolved correction conflict or correction issue;

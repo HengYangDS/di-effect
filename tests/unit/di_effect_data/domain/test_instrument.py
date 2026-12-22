@@ -137,3 +137,56 @@ def test_records_refuse_empty_identity_text() -> None:
             valid_to="2026-01-01T00:00:00",
             known_from="2026-01-02T00:00:00",
         )
+
+
+def test_overlapping_aliases_choose_the_later_known_correction() -> None:
+    earlier = InstrumentAlias(
+        instrument_id="inst-aapl",
+        source="vendor",
+        code="AAPL.US",
+        valid_from="2026-01-01T00:00:00",
+        valid_to=None,
+        known_from="2026-01-02T00:00:00",
+    )
+    corrected = InstrumentAlias(
+        instrument_id="inst-aapl-new",
+        source="vendor",
+        code="AAPL.US",
+        valid_from="2026-01-01T00:00:00",
+        valid_to=None,
+        known_from="2026-04-01T00:00:00",
+    )
+    aliases = [earlier, corrected]
+
+    assert (
+        resolve_alias(
+            aliases,
+            source="vendor",
+            code="AAPL.US",
+            valid_at="2026-04-15T00:00:00",
+            known_at="2026-03-15T00:00:00",
+        )
+        == "inst-aapl"
+    )
+    assert (
+        resolve_alias(
+            aliases,
+            source="vendor",
+            code="AAPL.US",
+            valid_at="2026-04-15T00:00:00",
+            known_at="2026-04-15T00:00:00",
+        )
+        == "inst-aapl-new"
+    )
+
+
+def test_instrument_refuses_a_non_positive_lot_size() -> None:
+    with pytest.raises(ValueError, match="lot_size"):
+        Instrument(
+            instrument_id="inst-aapl",
+            symbol="AAPL",
+            market="US",
+            currency="USD",
+            instrument_class="equity",
+            lot_size=0,
+        )

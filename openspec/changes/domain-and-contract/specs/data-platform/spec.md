@@ -104,9 +104,8 @@ refuse an empty intersection or a co-location conflict.
 The platform MUST keep vendor, derived and correction rows in one claims table. A correction MUST
 target one claim or key, carry a submitter, a distinct approver, reason, evidence reference, before
 and after digests, an idempotent key and a binding, and take its knowledge time at publication,
-which a submitter MUST NOT set or backdate. Its content type MUST follow its rule, two effective
-corrections on one target MUST conflict, and a version-bound correction MUST expire with an
-evidence row.
+which a submitter MUST NOT set or backdate. Its content type MUST follow its rule; two corrections
+resolving to one row MUST conflict; a version-bound correction MUST expire with an evidence row.
 
 #### Scenario: a correction is a claim of its source with a publication time
 
@@ -139,13 +138,15 @@ evidence row.
   tests/unit/di_effect_data/contract/test_claims.py::test_delete_on_a_missing_target_is_a_noop,
   tests/unit/di_effect_data/contract/test_claims.py::test_ignore_has_no_effect
 
-#### Scenario: two effective corrections on one target are an unresolved conflict
+#### Scenario: two corrections resolving to one row are an unresolved conflict
 
-- GIVEN two effective corrections on one target at a knowledge cutoff
+- GIVEN two effective corrections that resolve to one row at a knowledge cutoff
 - WHEN the corrected source view is derived
-- THEN the view MUST report the target as an unresolved conflict and MUST NOT apply either
+- THEN the view MUST report the row as an unresolved conflict and MUST NOT apply either
 - Acceptance:
-  tests/unit/di_effect_data/contract/test_claims.py::test_two_effective_corrections_on_one_target_conflict
+  tests/unit/di_effect_data/contract/test_claims.py::test_two_effective_corrections_on_one_target_conflict,
+  tests/unit/di_effect_data/contract/test_claims.py::test_identical_content_corrections_on_one_target_conflict,
+  tests/unit/di_effect_data/contract/test_claims.py::test_a_claim_bound_and_a_key_bound_correction_on_one_row_conflict
 
 #### Scenario: a version-bound correction expires with an evidence row
 
