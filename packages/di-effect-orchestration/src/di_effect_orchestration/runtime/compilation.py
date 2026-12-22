@@ -30,6 +30,11 @@ from di_effect_orchestration.runtime.compiled.artifacts import CompiledOrchestra
 from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationPlan
 from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationTask
 from di_effect_orchestration.runtime.compiled.source import CompiledOrchestrationSource
+from di_effect_orchestration.runtime.ir import AssetDecl
+from di_effect_orchestration.runtime.ir import Backfill
+from di_effect_orchestration.runtime.ir import Check
+from di_effect_orchestration.runtime.ir import LatePolicy
+from di_effect_orchestration.runtime.ir import Resource
 from di_effect_orchestration.runtime.providers.policies import compile_provider_policies
 
 # ============================================================================
@@ -110,6 +115,12 @@ def compile_orchestration_plan(
                 io_kind=_io_kind(resolved_meta.to_dict()),
                 asset_inputs=_asset_bindings(step.inputs),
                 asset_outputs=_asset_bindings(step.outputs),
+                resource=Resource.from_metadata(resolved_meta.to_dict()),
+                late_policy=LatePolicy.from_metadata(pipeline_meta),
+                checks=Check.from_quality_metadata(
+                    resolved_meta.to_dict(),
+                    target=step.name,
+                ),
             )
         )
 
@@ -136,7 +147,15 @@ def compile_orchestration_plan(
         tasks=tuple(tasks),
         issues=tuple(issues),
         ir=ir_artifacts,
+        assets=_asset_decls(pipeline_meta),
+        backfill=Backfill.from_metadata(pipeline_meta),
     )
+
+
+def _asset_decls(metadata: Mapping[str, object]) -> tuple[AssetDecl, ...]:
+    """Return the pipeline's asset declaration when its metadata names a dataset."""
+    declaration = AssetDecl.from_metadata(metadata)
+    return (declaration,) if declaration is not None else ()
 
 
 def compile_orchestration_source(

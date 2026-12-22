@@ -43,6 +43,8 @@ def test_compile_provider_policies_projects_supported_provider_facets() -> None:
         "run_tags": {
             "resource.queue": "etl",
             "release.version": "2026.1",
+            "resource.cpu": 2.0,
+            "resource.memory_mb": 512,
             "partition": "orders:day",
         },
         "max_concurrency": 4,

@@ -22,6 +22,11 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_orchestration.runtime.compiled.artifacts import CompiledAssetBinding
 from di_effect_orchestration.runtime.compiled.artifacts import CompiledOrchestrationTrigger
+from di_effect_orchestration.runtime.ir import AssetDecl
+from di_effect_orchestration.runtime.ir import Backfill
+from di_effect_orchestration.runtime.ir import Check
+from di_effect_orchestration.runtime.ir import LatePolicy
+from di_effect_orchestration.runtime.ir import Resource
 from di_effect_orchestration.runtime.providers.policies import provider_policy
 
 # ============================================================================
@@ -55,6 +60,9 @@ class CompiledOrchestrationTask:
     io_kind: str = "compute"
     asset_inputs: tuple[CompiledAssetBinding, ...] = field(factory=tuple)
     asset_outputs: tuple[CompiledAssetBinding, ...] = field(factory=tuple)
+    resource: Resource | None = None
+    late_policy: LatePolicy | None = None
+    checks: tuple[Check, ...] = field(factory=tuple)
 
     def __attrs_post_init__(self) -> None:
         """Normalize task-plan fields."""
@@ -105,6 +113,13 @@ class CompiledOrchestrationTask:
         )
         object.__setattr__(self, "asset_inputs", tuple(self.asset_inputs or ()))
         object.__setattr__(self, "asset_outputs", tuple(self.asset_outputs or ()))
+        if self.resource is not None and not isinstance(self.resource, Resource):
+            raise TypeError("resource must be a Resource")
+        if self.late_policy is not None and not isinstance(self.late_policy, LatePolicy):
+            raise TypeError("late_policy must be a LatePolicy")
+        object.__setattr__(self, "checks", tuple(self.checks or ()))
+        if any(not isinstance(item, Check) for item in self.checks):
+            raise TypeError("checks must be Check declarations")
 
     def to_payload(self) -> Mapping[str, object]:
         """Return a deterministic task payload."""
@@ -125,6 +140,11 @@ class CompiledOrchestrationTask:
                 "inputs": tuple(binding.to_payload() for binding in self.asset_inputs),
                 "outputs": tuple(binding.to_payload() for binding in self.asset_outputs),
             },
+            "resource": self.resource.to_payload() if self.resource is not None else None,
+            "late_policy": (
+                self.late_policy.to_payload() if self.late_policy is not None else None
+            ),
+            "checks": tuple(check.to_payload() for check in self.checks),
         }
 
     def provider_policy(self, provider: str) -> Mapping[str, object]:
@@ -151,6 +171,8 @@ class CompiledOrchestrationPlan:
     tasks: tuple[CompiledOrchestrationTask, ...] = field(factory=tuple)
     issues: tuple[object, ...] = field(factory=tuple)
     ir: Mapping[str, object] = field(factory=dict)
+    assets: tuple[AssetDecl, ...] = field(factory=tuple)
+    backfill: Backfill | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize plan fields."""
@@ -187,6 +209,11 @@ class CompiledOrchestrationPlan:
         object.__setattr__(self, "roots", _normalized_roots(self.roots, self.order, self.edges))
         object.__setattr__(self, "issues", tuple(self.issues or ()))
         object.__setattr__(self, "ir", dict(self.ir or {}))
+        object.__setattr__(self, "assets", tuple(self.assets or ()))
+        if any(not isinstance(item, AssetDecl) for item in self.assets):
+            raise TypeError("assets must be AssetDecl declarations")
+        if self.backfill is not None and not isinstance(self.backfill, Backfill):
+            raise TypeError("backfill must be a Backfill declaration")
 
     def to_payload(self) -> Mapping[str, object]:
         """Return a deterministic payload for adapter exports."""
@@ -206,6 +233,8 @@ class CompiledOrchestrationPlan:
             "lineage": _lineage_payload(self.tasks),
             "issues": self.issues,
             "ir": dict(self.ir),
+            "assets": tuple(asset.to_payload() for asset in self.assets),
+            "backfill": self.backfill.to_payload() if self.backfill is not None else None,
         }
 
     def task(self, name: str) -> CompiledOrchestrationTask:

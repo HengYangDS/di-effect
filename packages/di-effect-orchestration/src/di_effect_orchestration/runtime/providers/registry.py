@@ -141,6 +141,12 @@ _PROVIDERS: Mapping[str, OrchestrationProvider] = {
         policy_bindings=(
             ProviderPolicyBinding("resource.queue", "resource.queue", "run_tags"),
             ProviderPolicyBinding("release.version", "release.version", "run_tags"),
+            ProviderPolicyBinding("resource.cpu", "resource.cpu", "run_tags"),
+            ProviderPolicyBinding("resource.memory_mb", "resource.memory_mb", "run_tags"),
+            ProviderPolicyBinding(
+                "resource.service_account", "resource.service_account", "run_tags"
+            ),
+            ProviderPolicyBinding("resource.priority", "resource.priority", "run_tags"),
             ProviderPolicyBinding("resource.concurrency", "max_concurrency"),
             ProviderPolicyBinding("sla.max_duration_s", "sla_s"),
             ProviderPolicyBinding(

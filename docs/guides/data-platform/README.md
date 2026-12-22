@@ -37,6 +37,9 @@ pipelines for orchestrators, and describing data for catalogs and lineage. Start
 - [Lake Pins and Expiry](lake-pins-and-expiry.md): the cut vector and run manifest, the pin
   registry and shared lock, the keep-set expiry job, fail-closed pinned reads, the row-level
   `as_of` contract check and the T3 snapshot-scale baseline.
+- [Orchestration IR and Resource Projection](orchestration-and-resource-projection.md): the
+  orchestration IR declarations, the Kubernetes partition Pod shell, the backfill budget and the
+  Dagster execution of an export pipeline.
 - [Appendix](appendix.md): the rules applied to the metadata keys. The keys themselves are listed in
   the policy registry,
   [`registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml).

@@ -166,6 +166,8 @@ def test_build_provider_export_payload_omits_empty_pipeline_policy() -> None:
     )
 
     assert sorted(payload) == [
+        "assets",
+        "backfill",
         "context",
         "description",
         "edges",

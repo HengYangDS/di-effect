@@ -1,4 +1,6 @@
 {
+  "assets": [],
+  "backfill": null,
   "context": {
     "attempt": 2,
     "run_id": "run_adapter_001",
@@ -193,17 +195,23 @@
         ]
       },
       "callable": "tests.unit.di_effect_orchestration.test_export_contract._extract",
+      "checks": [],
       "downstream_tasks": [
         "load"
       ],
       "inputs": [],
       "io_kind": "compute",
+      "late_policy": {
+        "policy": "reprocess",
+        "window": null
+      },
       "metadata": {
         "catalog.name": "orders"
       },
       "outputs": [
         "raw"
       ],
+      "resource": null,
       "retries": 0,
       "run_context": {
         "as_of": "2024-12-31T00:00:00+00:00",
@@ -237,15 +245,21 @@
         "outputs": []
       },
       "callable": "tests.unit.di_effect_orchestration.test_export_contract._load",
+      "checks": [],
       "downstream_tasks": [],
       "inputs": [
         "raw"
       ],
       "io_kind": "compute",
+      "late_policy": {
+        "policy": "reprocess",
+        "window": null
+      },
       "metadata": {
         "catalog.name": "orders"
       },
       "outputs": [],
+      "resource": null,
       "retries": 0,
       "run_context": {
         "as_of": "2024-12-31T00:00:00+00:00",

@@ -192,6 +192,13 @@ purpose = "Maximum backfill runs."
 example = 24
 
 [[keys]]
+key = "backfill.budget_core_hours"
+scope = "pipeline"
+type = "float"
+purpose = "Backfill budget in CPU core-hours."
+example = 48.0
+
+[[keys]]
 key = "backfill.dedup_key"
 scope = "pipeline"
 type = "str"
@@ -205,6 +212,13 @@ type = "enum"
 purpose = "Late data policy."
 example = "quarantine"
 enum = ["drop", "reprocess", "quarantine"]
+
+[[keys]]
+key = "backfill.late_window"
+scope = "pipeline"
+type = "str"
+purpose = "Late-event quarantine window (ISO-8601 duration)."
+example = "PT24H"
 
 [[keys]]
 key = "partition.key"
@@ -816,6 +830,20 @@ scope = "step"
 type = "str"
 purpose = "Execution queue."
 example = "etl-heavy"
+
+[[keys]]
+key = "resource.priority"
+scope = "step"
+type = "str"
+purpose = "Execution priority class."
+example = "normal"
+
+[[keys]]
+key = "resource.service_account"
+scope = "step"
+type = "str"
+purpose = "Kubernetes service account for the partition Pod."
+example = "daily-batch"
 
 [[keys]]
 key = "resource.concurrency"
