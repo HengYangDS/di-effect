@@ -45,6 +45,7 @@ _SURFACE = {
         "FindingKind",
         "partition_finding",
         "reconcile_archive",
+        "reconcile_manifest",
     },
 }
 _FORBIDDEN_NAMES = {"export_archive", "write_manifest", "hold_dataset"}

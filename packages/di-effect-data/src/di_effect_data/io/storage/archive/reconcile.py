@@ -24,6 +24,7 @@ from di_effect_data.io.storage.archive.dataset import ArchiveError
 from di_effect_data.io.storage.archive.encoding import duckdb_digest
 from di_effect_data.io.storage.archive.layout import MANIFEST
 from di_effect_data.io.storage.archive.layout import partition_name
+from di_effect_data.io.storage.archive.manifest import ArchiveManifest
 from di_effect_data.io.storage.archive.manifest import PartitionEntry
 from di_effect_data.io.storage.archive.manifest import check_manifest
 from di_effect_data.io.storage.archive.manifest import read_manifest
@@ -92,6 +93,17 @@ def reconcile_archive(dataset: ArchiveDataset, root: Path | str) -> ArchiveRecon
             " there, or the root is not the archive's"
         )
     check_manifest(manifest, dataset)
+    return reconcile_manifest(dataset, root, manifest)
+
+
+def reconcile_manifest(
+    dataset: ArchiveDataset, root: Path | str, manifest: ArchiveManifest
+) -> ArchiveReconciliation:
+    """Check every listed partition of a manifest already read and checked, writing nothing.
+
+    A caller that also reads the manifest's files reads and checks it once and passes it here, so
+    the reconciliation and the caller's own reads see the same manifest.
+    """
     listed = sorted(manifest.partitions.items())
     findings = [
         finding

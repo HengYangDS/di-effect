@@ -9,8 +9,9 @@ relations:
 # Data Platform - The Frozen Archive Lake
 
 The archive lake keeps a cold copy of warehouse datasets as plain Parquet. It is frozen read-only:
-it accepts no new export. Its storage package declares datasets, reads manifests, encodes rows and
-reconciles the archive, and holds no operation that writes a partition or a manifest. New history
+it accepts no new export. Its storage package declares datasets, reads manifests, encodes rows,
+reconciles the archive and verifies a handover, and holds no operation that writes a partition or
+a manifest. New history
 goes to the lake's `curated` namespace through the lakehouse export described in the
 [DuckLake Research Zone](ducklake-research-zone.md) guide. `di_effect_data.io.storage.archive` owns
 the contract.
@@ -90,12 +91,14 @@ handover before retiring it:
 from di_effect_data.io.storage.archive.handover import verify_handover
 
 report = verify_handover(BARS, "/data/archive")
-assert report.retirable, report.reconciliation.findings
+assert report.retirable, (report.reconciliation.findings, report.files_unchanged)
 ```
 
 `verify_handover` runs reconciliation and reports the dataset retirable only when reconciliation is
-clean and every listed file kept its inode and SHA-256 across the check. It writes nothing and works
-on a read-only root; a finding, or a file changed during the check, keeps the dataset from retiring.
+clean and every listed file and the manifest kept their inode and SHA-256 across the check. It
+writes nothing and works on a read-only root; a finding, a missing file, or a file or manifest
+changed during the check keeps the dataset from retiring. It raises `ArchiveError` for an archive
+with no manifest or one written for another declaration.
 
 ## The checksum
 

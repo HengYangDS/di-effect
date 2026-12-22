@@ -3,10 +3,10 @@
 ### Requirement: The archive retires only after a clean handover
 
 An archive dataset SHALL be reported retirable only when reconciliation reports every listed
-partition clean and a handover check leaves every listed file's inode and SHA-256 unchanged. A
-handover check MUST write nothing and MUST work against an archive root the caller can only read.
-It MUST report the dataset not retirable when reconciliation has any finding or a listed file
-changed during the check.
+partition clean and a handover check leaves every listed file's and the manifest's inode and
+SHA-256 unchanged. A handover check MUST write nothing and MUST work against an archive root the
+caller can only read. It MUST report the dataset not retirable when reconciliation has any finding,
+a listed file is missing, or a listed file or the manifest changes during the check.
 
 #### Scenario: A clean archive is retirable and its files are unchanged
 
@@ -23,6 +23,14 @@ changed during the check.
   the manifest as they were
 - Acceptance:
   tests/unit/di_effect_data/io/storage/archive/test_handover.py::test_a_finding_keeps_the_archive_from_retiring
+
+#### Scenario: A missing listed file keeps the archive from retiring
+
+- **WHEN** a listed file is deleted and the handover check runs
+- **THEN** it reports the dataset not retirable and its files as not unchanged, and reconciliation
+  reports the partition missing
+- Acceptance:
+  tests/unit/di_effect_data/io/storage/archive/test_handover.py::test_a_missing_listed_file_keeps_the_archive_from_retiring
 
 #### Scenario: A file changed during the check keeps the archive from retiring
 

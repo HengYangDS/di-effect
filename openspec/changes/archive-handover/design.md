@@ -23,19 +23,23 @@ comparing archive digests with the lake's stamps; migrating a production archive
 
 ### 1. The check reports the condition and performs no retirement
 
-`verify_handover(dataset, root) -> ArchiveHandover` reads every listed file's inode and SHA-256,
-runs `reconcile_archive`, reads the identities again, and reports `files_unchanged` and
-`retirable` (reconciliation clean and files unchanged). It writes, renames and deletes nothing.
-Retiring the dataset stays the owner's act; the check is the evidence that its observable
-conditions hold. Alternative rejected: a `retire` function that deletes files, because retention
-and licence policy belongs to the owner and the frozen package promises no writer.
+`verify_handover(dataset, root) -> ArchiveHandover` reads and checks the manifest once, reads
+every listed file's inode and SHA-256, runs `reconcile_manifest` on that manifest, reads the
+identities again, and reports `files_unchanged` and `retirable` (reconciliation clean and files
+unchanged). It writes, renames and deletes nothing. Retiring the dataset stays the owner's act; the
+check is the evidence that its observable conditions hold. Alternative rejected: a `retire`
+function that deletes files, because retention and licence policy belongs to the owner and the
+frozen package promises no writer.
 
-### 2. Identity is the inode and the SHA-256 of each listed file
+### 2. Identity is the inode and the SHA-256 of each listed file and of the manifest
 
 Reconciliation covers rows, watermark, checksum and size; the inode and content digest across the
-check catch a rewritten or replaced file. A missing file is reported by reconciliation and omitted
-from the identities, so a dataset with a missing file is not retirable. Only files the manifest
-lists are checked.
+check catch a rewritten or replaced file. The manifest is read and checked once and passed to
+`reconcile_manifest`, so the reconciliation and both identity reads see the same manifest, and the
+manifest's own inode and SHA-256 are compared across the check too, so a manifest rewritten during
+the check makes the dataset not retirable. A missing listed file has no identity, so the files count
+as changed and reconciliation reports the partition missing. Only files the manifest lists are
+checked.
 
 ### 3. The archive package surface names the handover check
 
