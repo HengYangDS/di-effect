@@ -1,7 +1,7 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-12-17
+- **Last Updated**: 2026-12-22
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -49,10 +49,10 @@ How to read this file:
 - The repository publishes to GitHub alone, with its whole history, and becomes public there by the
   owner's decision. GitHub's hosted runners verify pushes to `dev`, `main` and proposal branches,
   and pull requests. The GitLab pipeline and its generated file are removed (DR-0054).
-- The repository is governed by ETHOS 0.2.0-beta.16, which upgrades from 0.2.0-beta.14. DR-0052 is
-  restored as a superseded record with DR-0054 as its successor, a status beta.16 reads.
-- The repository is governed by ETHOS 0.2.0-beta.18. `.ethos/profile.toml` declares the modules
-  that may write standard output and standard error under `[screen] modules`.
+- The repository is governed by ETHOS 0.2.0-beta.18, which upgrades from 0.2.0-beta.16. `modules`
+  under `[screen]` in `.ethos/profile.toml` declares the modules that may write standard output
+  and standard error, and the projected CI workflow is regenerated from beta.18's template.
+- DR-0052 is kept as a superseded record with DR-0054 as its successor, a status beta.16 reads.
 
 ### Fixed
 

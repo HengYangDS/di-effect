@@ -20,8 +20,11 @@ Change that bumps the pin. `test_interpreter_matrix.py` records the release unde
 
 ### D1. Bind the release directly from beta.16
 
-The pin names one exact release and `mise.lock` holds its four platform archives; mise installs
-beta.18 from the lock. No other tool pin moves.
+ETHOS 0.2.0-beta.18 upgrades from 0.2.0-beta.17, 0.2.0-beta.16, 0.2.0-beta.15 and
+0.2.0-beta.14 (its changelog), so no intermediate bind is needed. The pin names one exact release
+and `mise.lock` holds its platform archives; mise installs beta.18 from the lock. No other tool
+pin moves. Beta.18's projected CI template changes one condition in `.github/workflows/ci.yml`;
+`ethos lane project --apply` regenerates the file from it.
 
 ### D2. Declare the modules that write the screen streams
 

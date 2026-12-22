@@ -15,6 +15,7 @@ the Change that bumps the pin to a release that reads it.
   output and standard error.
 - The interpreter test records beta.18 as the release under which the `behavior` gate's
   interpreter was read, after reading it.
+- `.github/workflows/ci.yml` is regenerated from beta.18's projected template.
 
 Out of scope: other tool pins, the lock of the Python packages, and the ETHOS `CLI Surface`
 contract that the product added after beta.18.
@@ -32,4 +33,4 @@ None. The bind moves a pin and declares the presentation modules; no requirement
 ## Impact
 
 - `.config/mise/config.toml`, `.config/mise/mise.lock`, `.ethos/profile.toml`,
-  `tests/unit/repository/test_interpreter_matrix.py`, `CHANGELOG.md`.
+  `.github/workflows/ci.yml`, `tests/unit/repository/test_interpreter_matrix.py`, `CHANGELOG.md`.
