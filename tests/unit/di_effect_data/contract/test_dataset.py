@@ -1,0 +1,162 @@
+"""Tests for the merged dataset contract and its derived fact mode."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import copy
+
+import pytest
+
+from di_effect_data.contract.dataset import contract_mode
+from di_effect_data.contract.dataset import validate_dataset_contract
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+_BASE_CONTRACT: dict[str, object] = {
+    "schema": "di-effect.dataset-contract.v1",
+    "id": "quant.daily_bars",
+    "version": "1.0.0",
+    "fact_kind": "state",
+    "temporal_shape": "point",
+    "logical_key": ["instrument_id", "trading_day"],
+    "sources": [
+        {"id": "vendor_primary", "kind": "vendor", "licence_version": "licence-1.0"},
+        {"id": "vendor_backup", "kind": "vendor", "licence_version": "licence-1.0"},
+    ],
+    "read_modes": [
+        {"mode": "final", "authorization": "reader", "audit": "read-event"},
+        {"mode": "as_of", "row_level": True, "authorization": "reader", "audit": "read-event"},
+    ],
+    "arbitration": [
+        {
+            "rule_version": "arb-1",
+            "tie_break": "declared-priority",
+            "evidence_level": "digest",
+            "candidates": ["vendor_primary", "vendor_backup"],
+        }
+    ],
+    "comparison": {
+        "fields": [
+            {
+                "name": "close",
+                "comparator": "decimal",
+                "threshold": "0.01",
+                "precision": 2,
+                "null_semantics": "equal",
+            },
+            {"name": "volume", "comparator": "exact", "null_semantics": "equal"},
+        ]
+    },
+    "coverage": {"rules": ["both-sources"], "version": "cov-1"},
+    "completeness": {"fill": "no_fill"},
+    "revision": {
+        "allowed_content_types": ["append", "overwrite", "delete", "ignore"],
+        "approval_roles": ["submitter", "approver"],
+        "binding_scopes": ["version", "key"],
+        "expiry_rules": ["version-bound-expires-on-newer-version"],
+    },
+    "window": {"lag_window": "1d", "late_policy": "reprocess"},
+    "gate": {"blocking_scope": "partition", "fail_closed": True},
+    "quality": {"checks": ["row_count"]},
+    "retention": {"days": 3650},
+    "evidence": {"retention_days": 3650},
+}
+
+
+def _contract() -> dict[str, object]:
+    return copy.deepcopy(_BASE_CONTRACT)
+
+
+def _codes(report: object) -> set[str]:
+    return {str(item.code) for item in report.issues}  # type: ignore[attr-defined]
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_a_complete_contract_validates() -> None:
+    result = validate_dataset_contract(_contract())
+
+    assert result.ok
+    assert result.issues == ()
+
+
+def test_contract_refuses_a_missing_section() -> None:
+    contract = _contract()
+    del contract["comparison"]
+
+    result = validate_dataset_contract(contract)
+
+    assert not result.ok
+    assert "missing_section" in _codes(result)
+    assert any(issue.path == ("comparison",) for issue in result.issues)
+
+
+def test_contract_refuses_an_unknown_source_kind_and_read_mode() -> None:
+    contract = _contract()
+    contract["sources"] = [{"id": "vendor_primary", "kind": "scraped", "licence_version": "1.0"}]
+    contract["read_modes"] = [{"mode": "latest", "authorization": "reader", "audit": "read-event"}]
+
+    result = validate_dataset_contract(contract)
+
+    assert not result.ok
+    messages = " ".join(issue.message for issue in result.issues)
+    assert "unknown source kind" in messages
+    assert "unknown read mode" in messages
+
+
+def test_contract_refuses_a_gate_that_is_not_fail_closed() -> None:
+    contract = _contract()
+    contract["gate"] = {"blocking_scope": "partition", "fail_closed": False}
+
+    result = validate_dataset_contract(contract)
+
+    assert not result.ok
+    assert "not_fail_closed" in _codes(result)
+
+
+def test_event_contract_without_row_level_as_of_is_refused() -> None:
+    contract = _contract()
+    contract["fact_kind"] = "event"
+    contract["read_modes"] = [
+        {"mode": "final", "authorization": "reader", "audit": "read-event"},
+        {"mode": "as_of", "row_level": False, "authorization": "reader", "audit": "read-event"},
+    ]
+
+    result = validate_dataset_contract(contract)
+
+    assert not result.ok
+    assert "missing_row_level_as_of" in _codes(result)
+
+
+def test_event_contract_with_row_level_as_of_validates() -> None:
+    contract = _contract()
+    contract["fact_kind"] = "event"
+
+    result = validate_dataset_contract(contract)
+
+    assert result.ok
+
+
+def test_contract_mode_follows_fact_kind_and_temporal_shape() -> None:
+    assert contract_mode({"fact_kind": "event", "temporal_shape": "point"}) == "append"
+    assert contract_mode({"fact_kind": "state", "temporal_shape": "point"}) == "revision"
+    assert (
+        contract_mode(
+            {"fact_kind": "state", "temporal_shape": "point", "payload_kind": "object_ref"}
+        )
+        == "document"
+    )
+    assert contract_mode({"fact_kind": "attribute", "temporal_shape": "interval"}) == "interval"
+
+
+def test_contract_mode_refuses_an_unsupported_pair() -> None:
+    with pytest.raises(ValueError, match="unsupported fact_kind"):
+        contract_mode({"fact_kind": "state", "temporal_shape": "interval"})
+    with pytest.raises(ValueError, match="unsupported fact_kind"):
+        contract_mode({"fact_kind": "attribute", "temporal_shape": "point"})

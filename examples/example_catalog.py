@@ -124,6 +124,18 @@ def _notebook_reference_example_paths(*, subject: ExampleSubject | None = None) 
     )
 
 
+def _data_platform_payload(path: str, leaf: str, boundary: str) -> ExampleCatalogEntry:
+    """Return one data-platform payload catalog entry."""
+    return ExampleCatalogEntry(
+        path,
+        subject="data_platform",
+        leaf=leaf,
+        proof_kind="payload",
+        support_boundary=boundary,
+        data_platform_workflow=True,
+    )
+
+
 # ============================================================================
 # Module State
 # ============================================================================
@@ -252,13 +264,10 @@ EXAMPLE_CATALOG = (
         proof_kind="exit-code",
         support_boundary="Spec, Plan, and Runner boundary",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/ingestion/connectors/database.py",
-        subject="data_platform",
-        leaf="ingestion",
-        proof_kind="payload",
-        support_boundary="database connector factory payloads",
-        data_platform_workflow=True,
+        "ingestion",
+        "database connector factory payloads",
     ),
     ExampleCatalogEntry(
         "examples/data_platform/ingestion/connectors/dataframe.py",
@@ -278,165 +287,102 @@ EXAMPLE_CATALOG = (
         default_sweep=True,
         data_platform_workflow=True,
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/ingestion/connectors/redis.py",
-        subject="data_platform",
-        leaf="ingestion",
-        proof_kind="payload",
-        support_boundary="Redis snapshot ingestion payloads",
-        data_platform_workflow=True,
+        "ingestion",
+        "Redis snapshot ingestion payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/ingestion/connectors/dolphindb.py",
-        subject="data_platform",
-        leaf="ingestion",
-        proof_kind="payload",
-        support_boundary="DolphinDB time-series ingestion payloads",
-        data_platform_workflow=True,
+        "ingestion",
+        "DolphinDB time-series ingestion payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/ingestion/storage/hybrid.py",
-        subject="data_platform",
-        leaf="ingestion",
-        proof_kind="payload",
-        support_boundary="hybrid object-store and database storage payloads",
-        data_platform_workflow=True,
+        "ingestion",
+        "hybrid object-store and database storage payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/ingestion/storage/memmap.py",
-        subject="data_platform",
-        leaf="ingestion",
-        proof_kind="payload",
-        support_boundary="memory-map storage payloads",
-        data_platform_workflow=True,
+        "ingestion",
+        "memory-map storage payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/ingestion/storage/object_store.py",
-        subject="data_platform",
-        leaf="ingestion",
-        proof_kind="payload",
-        support_boundary="object-store ingestion payloads",
-        data_platform_workflow=True,
+        "ingestion",
+        "object-store ingestion payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/cdc_pit/cdc_to_pit.py",
-        subject="data_platform",
-        leaf="cdc_pit",
-        proof_kind="payload",
-        support_boundary="CDC event handling and point-in-time state payloads",
-        data_platform_workflow=True,
+        "cdc_pit",
+        "CDC event handling and point-in-time state payloads",
     ),
-    ExampleCatalogEntry(
-        "examples/data_platform/cdc_pit/binlog_realtime.py",
-        subject="data_platform",
-        leaf="cdc_pit",
-        proof_kind="payload",
-        support_boundary="binlog-style CDC payloads",
-        data_platform_workflow=True,
+    _data_platform_payload(
+        "examples/data_platform/cdc_pit/binlog_realtime.py", "cdc_pit", "binlog-style CDC payloads"
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/fusion/multi_source_fusion.py",
-        subject="data_platform",
-        leaf="fusion",
-        proof_kind="payload",
-        support_boundary="multi-source fusion payloads",
-        data_platform_workflow=True,
+        "fusion",
+        "multi-source fusion payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/fusion/multi_source_pit.py",
-        subject="data_platform",
-        leaf="fusion",
-        proof_kind="payload",
-        support_boundary="multi-source PIT alignment payloads",
-        data_platform_workflow=True,
+        "fusion",
+        "multi-source PIT alignment payloads",
     ),
-    ExampleCatalogEntry(
-        "examples/data_platform/fusion/multi_sink.py",
-        subject="data_platform",
-        leaf="fusion",
-        proof_kind="payload",
-        support_boundary="multi-sink fanout payloads",
-        data_platform_workflow=True,
+    _data_platform_payload(
+        "examples/data_platform/fusion/multi_sink.py", "fusion", "multi-sink fanout payloads"
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/quant/fundamental_pit.py",
-        subject="data_platform",
-        leaf="quant",
-        proof_kind="payload",
-        support_boundary="fundamental PIT and factor payloads",
-        data_platform_workflow=True,
+        "quant",
+        "fundamental PIT and factor payloads",
     ),
-    ExampleCatalogEntry(
-        "examples/data_platform/quant/minute_bars.py",
-        subject="data_platform",
-        leaf="quant",
-        proof_kind="payload",
-        support_boundary="minute-bar feature payloads",
-        data_platform_workflow=True,
+    _data_platform_payload(
+        "examples/data_platform/quant/minute_bars.py", "quant", "minute-bar feature payloads"
     ),
-    ExampleCatalogEntry(
-        "examples/data_platform/quant/tick_snapshot.py",
-        subject="data_platform",
-        leaf="quant",
-        proof_kind="payload",
-        support_boundary="tick snapshot feature payloads",
-        data_platform_workflow=True,
+    _data_platform_payload(
+        "examples/data_platform/quant/tick_snapshot.py", "quant", "tick snapshot feature payloads"
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
+        "examples/data_platform/quant/daily_two_source.py",
+        "quant",
+        "daily two-source compare, correction and gate payloads",
+    ),
+    _data_platform_payload(
         "examples/data_platform/governance/quality_lineage.py",
-        subject="data_platform",
-        leaf="governance",
-        proof_kind="payload",
-        support_boundary="quality and lineage payloads",
-        data_platform_workflow=True,
+        "governance",
+        "quality and lineage payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/governance/catalog_governance.py",
-        subject="data_platform",
-        leaf="governance",
-        proof_kind="payload",
-        support_boundary="catalog governance payloads",
-        data_platform_workflow=True,
+        "governance",
+        "catalog governance payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/governance/compliance.py",
-        subject="data_platform",
-        leaf="governance",
-        proof_kind="payload",
-        support_boundary="compliance guardrail payloads",
-        data_platform_workflow=True,
+        "governance",
+        "compliance guardrail payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/observability/pipeline_monitoring.py",
-        subject="data_platform",
-        leaf="observability",
-        proof_kind="payload",
-        support_boundary="pipeline monitoring payloads",
-        data_platform_workflow=True,
+        "observability",
+        "pipeline monitoring payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/observability/hot_path_health.py",
-        subject="data_platform",
-        leaf="observability",
-        proof_kind="payload",
-        support_boundary="hot-path health payloads",
-        data_platform_workflow=True,
+        "observability",
+        "hot-path health payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/streaming/micro_batch.py",
-        subject="data_platform",
-        leaf="streaming",
-        proof_kind="payload",
-        support_boundary="micro-batch streaming payloads",
-        data_platform_workflow=True,
+        "streaming",
+        "micro-batch streaming payloads",
     ),
-    ExampleCatalogEntry(
+    _data_platform_payload(
         "examples/data_platform/feature_store/reference_pipeline.py",
-        subject="data_platform",
-        leaf="feature_store",
-        proof_kind="payload",
-        support_boundary="feature-store reference payloads",
-        data_platform_workflow=True,
+        "feature_store",
+        "feature-store reference payloads",
     ),
     ExampleCatalogEntry(
         "examples/data_platform/orchestration/factor_scheduler.py",

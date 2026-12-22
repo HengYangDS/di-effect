@@ -60,7 +60,7 @@ def _run_wsgi(app: object, environ: object) -> object:
 
 
 def test_runnable_example_catalog_covers_every_service_free_example() -> None:
-    assert len(RUNNABLE_EXAMPLE_MODULES) == 42
+    assert len(RUNNABLE_EXAMPLE_MODULES) == 43
     assert "examples.data_platform.quant.daily_factor_pipeline" not in RUNNABLE_EXAMPLE_MODULES
     assert "examples.data_platform.hot_path.pipeline" not in RUNNABLE_EXAMPLE_MODULES
 

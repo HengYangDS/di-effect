@@ -1,0 +1,303 @@
+"""Two-source comparison and the gate.
+
+Responsibility: Compare two sources' corrected views at one knowledge cutoff by a contract's field
+comparators, write difference rows with digests and magnitudes only and return the gate.
+Usage: Use when a dataset partition must pass or be blocked before it is published.
+Boundary: In-memory comparison only; no storage, publication or orchestration.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from collections.abc import Iterable
+from collections.abc import Mapping
+from decimal import ROUND_HALF_UP
+from decimal import Decimal
+from decimal import InvalidOperation
+
+from attrs import frozen
+
+from di_effect_data.cdc.events.normalize import Row
+from di_effect_data.cdc.events.normalize import parse_ts
+from di_effect_data.cdc.events.normalize import payload_hash
+from di_effect_data.contract.claims import corrected_source_view
+from di_effect_data.contract.claims import evidence_row
+from di_effect_data.contract.claims import verdict_row
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+GATE_VERDICTS = ("pass", "block", "unknown")
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+@frozen
+class CompareResult:
+    """Outcome of one two-source compare at a knowledge cutoff."""
+
+    gate: str
+    differences: tuple[Row, ...]
+    verdicts: tuple[Row, ...]
+    evidence: tuple[Row, ...]
+    conflicts: tuple[Row, ...]
+    issues: tuple[Row, ...]
+    reasons: tuple[str, ...]
+    checked_keys: int
+
+
+def compare_sources(
+    contract: Mapping[str, object],
+    claims: Iterable[Mapping[str, object]],
+    *,
+    left: str,
+    right: str,
+    as_of: str,
+    pending: Iterable[Mapping[str, object]] = (),
+    previous_verdicts: Iterable[Mapping[str, object]] = (),
+) -> CompareResult:
+    """Compare two sources' corrected views at one knowledge cutoff and return the gate."""
+    claim_list = list(claims)
+    left_view = corrected_source_view(claim_list, source=left, as_of=as_of)
+    right_view = corrected_source_view(claim_list, source=right, as_of=as_of)
+    left_rows = {str(row["pk"]): row for row in left_view.rows if not row["masked"]}
+    right_rows = {str(row["pk"]): row for row in right_view.rows if not row["masked"]}
+    fields = _comparison_fields(contract)
+    both_present = bool(left_view.rows) and bool(right_view.rows)
+    differences = _differences(left_rows, right_rows, fields) if both_present else []
+    conflicts = left_view.conflicts + right_view.conflicts
+    issues = left_view.issues + right_view.issues
+    keys = sorted(set(left_rows) | set(right_rows))
+    reasons: list[str] = []
+    if differences:
+        reasons.append("difference")
+    if conflicts:
+        reasons.append("correction_conflict")
+    if issues:
+        reasons.append("correction_issue")
+    if not left_view.rows or not right_view.rows:
+        reasons.append("source_missing")
+    if any(_pending_touches(entry, keys) for entry in pending):
+        reasons.append("pending_correction")
+    gate = _gate(differences, conflicts, issues, reasons)
+    evidence = evidence_row(
+        kind="compare",
+        dataset=str(contract["id"]),
+        pk=None,
+        known_from=as_of,
+        reference=f"{contract['id']}:{left}:{right}:{as_of}",
+        detail={"left": left, "right": right, "differences": len(differences), "gate": gate},
+    )
+    verdicts: tuple[Row, ...] = ()
+    if gate == "pass":
+        verdicts = tuple(
+            _verdicts(
+                contract,
+                keys,
+                left,
+                right,
+                as_of,
+                str(evidence["reference"]),
+                _input_digest(left_rows, right_rows),
+                previous_verdicts,
+            )
+        )
+    return CompareResult(
+        gate=gate,
+        differences=tuple(differences),
+        verdicts=verdicts,
+        evidence=(evidence,),
+        conflicts=tuple(conflicts),
+        issues=tuple(issues),
+        reasons=tuple(reasons),
+        checked_keys=len(keys),
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _comparison_fields(contract: Mapping[str, object]) -> list[Mapping[str, object]]:
+    comparison = contract.get("comparison")
+    if not isinstance(comparison, Mapping):
+        raise TypeError("dataset contract comparison must be a mapping")
+    fields = comparison.get("fields")
+    if not isinstance(fields, (list, tuple)) or not fields:
+        raise TypeError("dataset contract comparison needs fields")
+    return [field for field in fields if isinstance(field, Mapping)]
+
+
+def _decimal_difference(
+    pk: str,
+    name: str,
+    field: Mapping[str, object],
+    left_value: object,
+    right_value: object,
+) -> Row | None:
+    quantum = Decimal(1).scaleb(-int(str(field["precision"])))
+    threshold = Decimal(str(field["threshold"]))
+    try:
+        left = Decimal(str(left_value)).quantize(quantum, rounding=ROUND_HALF_UP)
+        right = Decimal(str(right_value)).quantize(quantum, rounding=ROUND_HALF_UP)
+    except InvalidOperation:
+        return {"pk": pk, "field": name, "kind": "invalid", "magnitude": None}
+    magnitude = abs(left - right)
+    if magnitude <= threshold:
+        return None
+    return {"pk": pk, "field": name, "kind": "decimal", "magnitude": str(magnitude)}
+
+
+def _differences(
+    left_rows: Mapping[str, Row],
+    right_rows: Mapping[str, Row],
+    fields: list[Mapping[str, object]],
+) -> list[Row]:
+    differences: list[Row] = []
+    for pk in sorted(set(left_rows) | set(right_rows)):
+        left = left_rows.get(pk)
+        right = right_rows.get(pk)
+        if left is None or right is None:
+            differences.append(
+                {
+                    "pk": pk,
+                    "field": None,
+                    "kind": "missing",
+                    "magnitude": None,
+                    "left_digest": None if left is None else left["digest"],
+                    "right_digest": None if right is None else right["digest"],
+                }
+            )
+            continue
+        left_payload = _payload(left["payload"])
+        right_payload = _payload(right["payload"])
+        for field in fields:
+            name = str(field["name"])
+            diff = _field_difference(pk, field, left_payload.get(name), right_payload.get(name))
+            if diff is not None:
+                diff["left_digest"] = left["digest"]
+                diff["right_digest"] = right["digest"]
+                differences.append(diff)
+    return differences
+
+
+def _field_difference(
+    pk: str,
+    field: Mapping[str, object],
+    left_value: object,
+    right_value: object,
+) -> Row | None:
+    name = str(field["name"])
+    if left_value is None and right_value is None:
+        if field.get("null_semantics") == "equal":
+            return None
+        return {"pk": pk, "field": name, "kind": "null", "magnitude": None}
+    if left_value is None or right_value is None:
+        return {"pk": pk, "field": name, "kind": "null", "magnitude": None}
+    if field.get("comparator") == "decimal":
+        return _decimal_difference(pk, name, field, left_value, right_value)
+    if str(left_value) != str(right_value):
+        return {"pk": pk, "field": name, "kind": "value", "magnitude": None}
+    return None
+
+
+def _gate(
+    differences: list[Row],
+    conflicts: tuple[Row, ...],
+    issues: tuple[Row, ...],
+    reasons: list[str],
+) -> str:
+    if differences or conflicts or issues:
+        return "block"
+    if "source_missing" in reasons or "pending_correction" in reasons:
+        return "unknown"
+    return "pass"
+
+
+def _input_digest(left_rows: Mapping[str, Row], right_rows: Mapping[str, Row]) -> str:
+    digest_map = {
+        "left": {pk: row["digest"] for pk, row in sorted(left_rows.items())},
+        "right": {pk: row["digest"] for pk, row in sorted(right_rows.items())},
+    }
+    return payload_hash(digest_map)
+
+
+def _payload(payload: object) -> dict[str, object]:
+    if not isinstance(payload, str) or not payload:
+        return {}
+    try:
+        loaded = json.loads(payload)
+    except ValueError:
+        return {"value": payload}
+    if isinstance(loaded, dict):
+        return {str(key): value for key, value in loaded.items()}
+    return {"value": loaded}
+
+
+def _pending_touches(entry: Mapping[str, object], keys: list[str]) -> bool:
+    pk = entry.get("pk") or entry.get("target")
+    return isinstance(pk, str) and pk in keys
+
+
+def _previous_by_pk(
+    previous_verdicts: Iterable[Mapping[str, object]], as_of: str
+) -> dict[str, str]:
+    cutoff = parse_ts(as_of)
+    previous: dict[str, Mapping[str, object]] = {}
+    for row in previous_verdicts:
+        if parse_ts(str(row["known_from"])) > cutoff:
+            continue
+        pk = str(row["pk"])
+        if pk not in previous or str(row["known_from"]) >= str(previous[pk]["known_from"]):
+            previous[pk] = row
+    return {pk: str(row["verdict_id"]) for pk, row in previous.items()}
+
+
+def _verdicts(
+    contract: Mapping[str, object],
+    keys: list[str],
+    left: str,
+    right: str,
+    as_of: str,
+    evidence_ref: str,
+    input_digest: str,
+    previous_verdicts: Iterable[Mapping[str, object]],
+) -> list[Row]:
+    arbitration = contract.get("arbitration")
+    if not isinstance(arbitration, (list, tuple)) or not arbitration:
+        raise TypeError("dataset contract needs an arbitration rule")
+    rule = arbitration[0]
+    if not isinstance(rule, Mapping):
+        raise TypeError("dataset contract arbitration rule must be a mapping")
+    winner = _winner(rule, (left, right))
+    previous = _previous_by_pk(previous_verdicts, as_of)
+    return [
+        verdict_row(
+            contract,
+            pk=pk,
+            winner=winner,
+            rule_version=str(rule["rule_version"]),
+            input_digest=input_digest,
+            evidence_ref=evidence_ref,
+            known_from=as_of,
+            supersedes=previous.get(pk),
+            gate="pass",
+        )
+        for pk in keys
+    ]
+
+
+def _winner(rule: Mapping[str, object], sources: tuple[str, ...]) -> str | None:
+    candidates = rule.get("candidates")
+    if not isinstance(candidates, (list, tuple)):
+        return None
+    for candidate in candidates:
+        if str(candidate) in sources:
+            return str(candidate)
+    return None
