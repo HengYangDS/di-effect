@@ -34,6 +34,9 @@ pipelines for orchestrators, and describing data for catalogs and lineage. Start
 - [Quant Blueprint](quant-platform-blueprint.md): a target design for a quant data platform.
 - [Domain and Contract](domain-and-contract.md): the reference objects, the merged `DatasetContract`,
   claims with corrections, verdicts and evidence, and the two-source compare and gate.
+- [Lake Pins and Expiry](lake-pins-and-expiry.md): the cut vector and run manifest, the pin
+  registry and shared lock, the keep-set expiry job, fail-closed pinned reads, the row-level
+  `as_of` contract check and the T3 snapshot-scale baseline.
 - [Appendix](appendix.md): the rules applied to the metadata keys. The keys themselves are listed in
   the policy registry,
   [`registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml).

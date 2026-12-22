@@ -32,6 +32,7 @@ READ_MODES = ("final", "provisional", "as_of", "pinned", "audit")
 CONTENT_TYPES = ("append", "overwrite", "delete", "ignore")
 BINDING_SCOPES = ("version", "key")
 COMPARATORS = ("exact", "decimal")
+MUTATIONS = ("append", "physical_update_delete")
 MIN_APPROVAL_ROLES = 2
 NULL_SEMANTICS = ("equal", "mismatch")
 REQUIRED_SECTIONS = (
@@ -85,6 +86,7 @@ def validate_dataset_contract(contract: Mapping[str, object]) -> ValidationRepor
     issues.extend(_shape_issues(contract))
     issues.extend(_source_issues(contract))
     issues.extend(_read_mode_issues(contract))
+    issues.extend(_mutation_issues(contract))
     issues.extend(_arbitration_issues(contract))
     issues.extend(_comparison_issues(contract))
     issues.extend(_revision_issues(contract))
@@ -212,6 +214,42 @@ def _read_mode_issues(contract: Mapping[str, object]) -> list[ValidationIssue]:
                 "an event contract needs a row-level as_of read mode",
                 code="missing_row_level_as_of",
                 path=("read_modes",),
+            )
+        )
+    return issues
+
+
+def _mutation_issues(contract: Mapping[str, object]) -> list[ValidationIssue]:
+    mutation = contract.get("mutation", "append")
+    if mutation not in MUTATIONS:
+        return [issue(f"unknown mutation: {mutation!r}", code="unknown_value", path=("mutation",))]
+    if mutation != "physical_update_delete":
+        return []
+    if contract.get("derived") is not True:
+        return [
+            issue(
+                "a table written by physical UPDATE or DELETE needs a derived table declaration",
+                code="row_level_as_of_requires_immutable_append",
+                path=("mutation",),
+            )
+        ]
+    issues: list[ValidationIssue] = []
+    modes = contract.get("read_modes")
+    if isinstance(modes, (list, tuple)) and _has_row_level_as_of(modes):
+        issues.append(
+            issue(
+                "a derived table bounded by the reproducibility horizon has no row-level as_of",
+                code="derived_row_level_as_of_refused",
+                path=("read_modes",),
+            )
+        )
+    retention = contract.get("retention")
+    if not isinstance(retention, Mapping) or not _text(retention.get("reproducibility_horizon")):
+        issues.append(
+            issue(
+                "a derived table needs a reproducibility_horizon in retention",
+                code="missing_reproducibility_horizon",
+                path=("retention",),
             )
         )
     return issues

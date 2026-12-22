@@ -199,3 +199,56 @@ def test_contract_refuses_empty_identity_roles_and_quality_checks() -> None:
     assert "version must be non-empty text" in messages
     assert "approval_roles" in messages
     assert "quality checks must be a list" in messages
+
+
+def test_a_physical_update_delete_table_with_row_level_as_of_is_refused() -> None:
+    contract = _contract()
+    contract["mutation"] = "physical_update_delete"
+
+    result = validate_dataset_contract(contract)
+
+    assert "row_level_as_of_requires_immutable_append" in _codes(result)
+
+    derived_with_as_of = _contract()
+    derived_with_as_of["mutation"] = "physical_update_delete"
+    derived_with_as_of["derived"] = True
+    derived_with_as_of["retention"] = {"days": 30, "reproducibility_horizon": "30d"}
+    assert "derived_row_level_as_of_refused" in _codes(
+        validate_dataset_contract(derived_with_as_of)
+    )
+
+    unknown = _contract()
+    unknown["mutation"] = "rewrite"
+    assert "unknown_value" in _codes(validate_dataset_contract(unknown))
+
+
+def test_a_derived_table_without_row_level_as_of_and_with_a_horizon_validates() -> None:
+    contract = _contract()
+    contract["mutation"] = "physical_update_delete"
+    contract["derived"] = True
+    contract["read_modes"] = [{"mode": "final", "authorization": "reader", "audit": "read-event"}]
+    contract["retention"] = {"days": 30, "reproducibility_horizon": "30d"}
+
+    result = validate_dataset_contract(contract)
+
+    assert result.ok, [issue.message for issue in result.issues]
+
+
+def test_a_derived_table_without_a_reproducibility_horizon_is_refused() -> None:
+    contract = _contract()
+    contract["mutation"] = "physical_update_delete"
+    contract["derived"] = True
+    contract["read_modes"] = [{"mode": "final", "authorization": "reader", "audit": "read-event"}]
+
+    result = validate_dataset_contract(contract)
+
+    assert "missing_reproducibility_horizon" in _codes(result)
+
+
+def test_an_append_only_zipper_with_a_closing_version_is_not_refused() -> None:
+    contract = _contract()
+    contract["mutation"] = "append"
+
+    result = validate_dataset_contract(contract)
+
+    assert result.ok, [issue.message for issue in result.issues]
