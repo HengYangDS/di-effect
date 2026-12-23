@@ -1066,7 +1066,11 @@ finding without a key MUST be refused.
 
 ### Requirement: The Flip Guard Compares Against The Last Published Verdict
 
-A passing compare whose verdict would change the winner of a key relative to the last published verdict MUST block with reason `flip` and publish no verdict, unless the contract's `gate.flip_threshold` allows that many flips or a named release covers them. A change set larger than `gate.large_batch_threshold` MUST block with reason `release_required` without a named release. A vendor observation that arrived after the last published verdict and won by priority MUST NOT be a flip.
+A passing compare whose verdict would change a key's winner relative to the last published verdict
+MUST block with reason `flip`, unless `gate.flip_threshold` allows that many flips or a named
+release covers them. A change set larger than `gate.large_batch_threshold` MUST block with reason
+`release_required` without a named release. A vendor observation that arrived after that verdict
+and won by priority under the same rule version MUST NOT be a flip.
 
 #### Scenario: a flip against the last published verdict blocks
 
@@ -1078,7 +1082,7 @@ A passing compare whose verdict would change the winner of a key relative to the
 
 #### Scenario: a later vendor observation is not a flip
 
-- GIVEN a passing compare whose new winner is a vendor claim that arrived after the last published verdict
+- GIVEN a passing compare whose new winner is a vendor claim that arrived after the last published verdict, under the same rule version
 - WHEN the compare runs with that previous verdict
 - THEN the gate MUST be pass and the verdicts MUST be published
 - Acceptance:
@@ -1131,6 +1135,14 @@ A passing compare whose verdict would change the winner of a key relative to the
 - THEN the report MUST name the refused value
 - Acceptance:
   tests/unit/di_effect_data/contract/test_dataset.py::test_contract_refuses_an_invalid_gate_threshold
+
+#### Scenario: a rule change is a flip even when the vendors deliver again
+
+- GIVEN a published verdict, a new rule naming another winner, and both vendors' rows delivered again after that verdict
+- WHEN the compare runs at the new cutoff without a release
+- THEN the gate MUST be block with reason `flip`
+- Acceptance:
+  tests/unit/di_effect_data/contract/test_compare_rules.py::test_a_rule_change_flips_even_when_the_vendors_deliver_again
 
 ### Requirement: Coverage Is Classified Three Ways
 
@@ -1238,3 +1250,65 @@ validation MUST refuse a lag window that is not such a duration.
 - Acceptance:
   tests/unit/di_effect_data/contract/test_compare_coverage.py::test_an_unreadable_lag_window_is_refused,
   tests/unit/di_effect_data/contract/test_dataset.py::test_an_unreadable_lag_window_is_reported
+
+### Requirement: Arbitration Rules Follow The Knowledge Cutoff
+
+The compare MUST apply the arbitration rule with the latest `known_from` at or before
+`rules_as_of`, which defaults to the compare's cutoff and MUST NOT be later than it. A rule without
+`known_from` is known from the start. When no rule is known, the gate MUST NOT pass. Rules that
+share a `known_from` or a `rule_version` MUST be refused.
+
+#### Scenario: an earlier cutoff replays the earlier rule
+
+- GIVEN a contract whose second rule became known after an earlier cutoff and names another winner
+- WHEN the compare runs at the earlier cutoff and at the later one
+- THEN the earlier run MUST give the first rule's winner and version, whatever the list order
+- AND the later run MUST give the second rule's
+- Acceptance:
+  tests/unit/di_effect_data/contract/test_compare_rules.py::test_an_earlier_cutoff_replays_the_earlier_rule,
+  tests/unit/di_effect_data/contract/test_compare_rules.py::test_the_latest_known_rule_is_in_force
+
+#### Scenario: a later cutoff can be replayed under older rules
+
+- GIVEN a compare at a later cutoff and a `rules_as_of` before the second rule became known
+- WHEN the compare runs
+- THEN the first rule MUST be applied and the evidence MUST name `rules_as_of` and its version
+- AND its evidence reference MUST differ from the run under the current rules
+- Acceptance:
+  tests/unit/di_effect_data/contract/test_compare_rules.py::test_a_later_cutoff_replays_under_older_rules
+
+#### Scenario: rules from after the cutoff are refused
+
+- GIVEN a `rules_as_of` later than the compare's cutoff
+- WHEN the compare runs
+- THEN it MUST be refused with `ValueError`
+- Acceptance:
+  tests/unit/di_effect_data/contract/test_compare_rules.py::test_rules_from_after_the_cutoff_are_refused
+
+#### Scenario: a cutoff before the first rule is unknown
+
+- GIVEN a contract whose only rule becomes known after the cutoff
+- WHEN the compare runs
+- THEN the gate MUST be unknown with reason `no_rule` and no verdict MUST be written
+- AND a difference MUST still block
+- Acceptance:
+  tests/unit/di_effect_data/contract/test_compare_rules.py::test_a_cutoff_before_the_first_rule_is_unknown,
+  tests/unit/di_effect_data/contract/test_compare_rules.py::test_a_difference_outranks_a_missing_rule
+
+#### Scenario: a rule change that flips a winner needs a release
+
+- GIVEN a published verdict and a new rule that names another winner on unchanged data
+- WHEN the compare runs at the new cutoff
+- THEN the gate MUST be block with reason `flip`, and MUST pass when a named release covers it
+- Acceptance:
+  tests/unit/di_effect_data/contract/test_compare_rules.py::test_a_rule_change_that_flips_a_winner_needs_a_release
+
+#### Scenario: rules without an order are refused
+
+- GIVEN two rules that share a `known_from`, two undated rules, a repeated `rule_version` or an
+  unreadable `known_from`
+- WHEN the contract is validated
+- THEN each MUST be reported, and a compare over rules without an order MUST be refused
+- Acceptance:
+  tests/unit/di_effect_data/contract/test_dataset.py::test_contract_refuses_rules_without_an_order,
+  tests/unit/di_effect_data/contract/test_compare_rules.py::test_a_compare_over_rules_without_an_order_is_refused
