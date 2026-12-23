@@ -65,6 +65,15 @@ Target budget inside the 5 s, at the 99th percentile:
 - aggregate and write: 2.0 s
 - publish: 0.8 s
 
+`judge_hot_path_windows(windows, threshold=3)` in
+`di_effect_data.quality.hot_path_budget` judges ordered windows of stage latencies (each a
+mapping of `ingest`, `normalize`, `aggregate` and `publish` to a p99 in seconds) against these
+four budgets. It reports the stages above budget in the latest window, the stages above budget
+for three consecutive windows, the latest total, and `drop_heavy_metrics`, the first action of
+the target degradation order below, when a stage is breached. A latency equal to its budget is
+within it, and a stage within budget in a later window resets its streak. The kit still measures
+nothing; the caller passes the latencies it read.
+
 Target signals an operator would have to emit and watch, since the kit emits none of them:
 end-to-end latency, minute publication delay, watermark lag, ingest lag, events per second,
 publication error rate and patch backlog.
