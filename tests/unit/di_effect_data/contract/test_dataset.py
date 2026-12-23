@@ -304,3 +304,26 @@ def test_an_append_only_zipper_with_a_closing_version_is_not_refused() -> None:
     result = validate_dataset_contract(contract)
 
     assert result.ok, [issue.message for issue in result.issues]
+
+
+@pytest.mark.parametrize("lag_window", ["1 day", "P1D", "0d", "d"])
+def test_an_unreadable_lag_window_is_reported(lag_window: str) -> None:
+    contract = _contract()
+    contract["window"] = {"lag_window": lag_window, "late_policy": "reprocess"}
+
+    result = validate_dataset_contract(contract)
+
+    assert not result.ok
+    (finding,) = [item for item in result.issues if item.code == "invalid_value"]
+    assert finding.path == ("window", "lag_window")
+    assert lag_window in finding.message
+
+
+@pytest.mark.parametrize("lag_window", ["1d", "2h", "30m", "10s", "1w"])
+def test_a_lag_window_duration_validates(lag_window: str) -> None:
+    contract = _contract()
+    contract["window"] = {"lag_window": lag_window, "late_policy": "reprocess"}
+
+    result = validate_dataset_contract(contract)
+
+    assert result.ok, [issue.message for issue in result.issues]

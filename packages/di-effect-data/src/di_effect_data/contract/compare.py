@@ -26,6 +26,7 @@ from di_effect_data.cdc.events.normalize import payload_hash
 from di_effect_data.contract.claims import corrected_source_view
 from di_effect_data.contract.claims import evidence_row
 from di_effect_data.contract.claims import verdict_row
+from di_effect_data.contract.dataset import parse_lag_window
 
 # ============================================================================
 # Types and Constants
@@ -53,6 +54,8 @@ class CompareResult:
     falsifications: tuple[Row, ...]
     flips: tuple[Row, ...]
     release: Row | None
+    coverage: tuple[Row, ...]
+    lag_window: Row | None
 
 
 def compare_sources(
@@ -66,6 +69,7 @@ def compare_sources(
     previous_verdicts: Iterable[Mapping[str, object]] = (),
     falsifications: Iterable[Mapping[str, object]] = (),
     release: Mapping[str, object] | None = None,
+    coverage: Mapping[str, object] | None = None,
 ) -> CompareResult:
     """Compare two sources' corrected views at one knowledge cutoff and return the gate."""
     claim_list = list(claims)
@@ -83,6 +87,8 @@ def compare_sources(
     keys = sorted(set(left_rows) | set(right_rows))
     all_keys = sorted({str(row["pk"]) for row in (*left_view.rows, *right_view.rows)})
     matched_falsifications = _falsifications(falsifications, all_keys)
+    coverage_rows = _coverage_findings(coverage, all_keys)
+    lag_report = _lag_window_report(contract, left_view.rows, right_view.rows)
     reasons: list[str] = []
     if differences:
         reasons.append("difference")
@@ -96,6 +102,7 @@ def compare_sources(
         reasons.append("pending_correction")
     if matched_falsifications:
         reasons.append("falsified")
+    reasons.extend(_check_reasons(coverage_rows, lag_report))
     gate = _gate(differences, conflicts, issues, reasons)
     reference = f"{contract['id']}:{left}:{right}:{as_of}"
     flips: tuple[Row, ...] = ()
@@ -151,6 +158,8 @@ def compare_sources(
         falsifications=tuple(matched_falsifications),
         flips=flips,
         release=used_release,
+        coverage=tuple(coverage_rows),
+        lag_window=lag_report,
     )
 
 
@@ -377,15 +386,91 @@ def _later_observation(
     return parse_ts(str(row["known_from"])) > parse_ts(str(before["known_from"]))
 
 
+def _coverage_findings(coverage: Mapping[str, object] | None, observed: list[str]) -> list[Row]:
+    """Classify the partition against the registered coverage and report the three findings."""
+    if coverage is None:
+        return []
+    if not isinstance(coverage, Mapping):
+        raise TypeError("coverage must be a mapping of registered and no_event keys")
+    registered = _keys(coverage.get("registered", ()), "registered")
+    no_event = _keys(coverage.get("no_event", ()), "no_event")
+    outside = sorted(no_event - registered)
+    if outside:
+        raise ValueError(f"coverage no_event keys must be registered, not {outside[0]!r}")
+    seen = set(observed)
+    findings: list[Row] = []
+    for pk in sorted(registered | seen):
+        if pk in seen:
+            state = "covered" if pk in registered else "no_coverage"
+        else:
+            state = "no_event" if pk in no_event else "abnormal_missing"
+        if state != "covered":
+            findings.append({"pk": pk, "state": state})
+    return findings
+
+
+def _check_reasons(coverage_rows: list[Row], lag_report: Row | None) -> list[str]:
+    states = {str(row["state"]) for row in coverage_rows}
+    reasons = [
+        state for state in ("abnormal_missing", "no_coverage", "no_event") if state in states
+    ]
+    if lag_report is not None and not lag_report["within"]:
+        reasons.append("lag_window")
+    return reasons
+
+
+def _keys(values: object, name: str) -> set[str]:
+    if isinstance(values, (str, bytes)) or not isinstance(values, Iterable):
+        raise TypeError(f"coverage {name} must be an iterable of keys")
+    keys = list(values)
+    if any(not isinstance(key, str) or not key.strip() for key in keys):
+        raise ValueError(f"coverage {name} keys must be non-empty text")
+    return set(keys)
+
+
+def _lag_window_report(
+    contract: Mapping[str, object],
+    left_rows: tuple[Row, ...],
+    right_rows: tuple[Row, ...],
+) -> Row | None:
+    """Compare each side's latest known_from against the contract's lag window."""
+    window = contract.get("window")
+    if not isinstance(window, Mapping) or "lag_window" not in window:
+        return None
+    allowed = parse_lag_window(window.get("lag_window"))
+    if allowed is None:
+        raise ValueError(f"window lag_window is not a duration: {window.get('lag_window')!r}")
+    if not left_rows or not right_rows:
+        return None
+    left_cutoff = max(str(row["known_from"]) for row in left_rows)
+    right_cutoff = max(str(row["known_from"]) for row in right_rows)
+    difference = abs(parse_ts(left_cutoff) - parse_ts(right_cutoff))
+    return {
+        "left_cutoff": left_cutoff,
+        "right_cutoff": right_cutoff,
+        "allowed": str(window["lag_window"]),
+        "within": difference <= allowed,
+    }
+
+
 def _gate(
     differences: list[Row],
     conflicts: tuple[Row, ...],
     issues: tuple[Row, ...],
     reasons: list[str],
 ) -> str:
-    if differences or conflicts or issues or "falsified" in reasons:
+    if (
+        differences
+        or conflicts
+        or issues
+        or "falsified" in reasons
+        or "abnormal_missing" in reasons
+        or "lag_window" in reasons
+    ):
         return "block"
     if "source_missing" in reasons or "pending_correction" in reasons:
+        return "unknown"
+    if "no_coverage" in reasons or "no_event" in reasons:
         return "unknown"
     return "pass"
 

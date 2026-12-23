@@ -10,7 +10,9 @@ Boundary: Contract schema validation only; no storage, catalog or execution.
 # Imports
 # ============================================================================
 
+import re
 from collections.abc import Mapping
+from datetime import timedelta
 from decimal import Decimal
 from decimal import InvalidOperation
 
@@ -35,6 +37,8 @@ COMPARATORS = ("exact", "decimal")
 MUTATIONS = ("append", "physical_update_delete")
 MIN_APPROVAL_ROLES = 2
 NULL_SEMANTICS = ("equal", "mismatch")
+LAG_WINDOW_UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}
+_LAG_WINDOW_RE = re.compile(r"^\s*(\d+)\s*([smhdw])\s*$")
 REQUIRED_SECTIONS = (
     "id",
     "version",
@@ -58,6 +62,19 @@ REQUIRED_SECTIONS = (
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+def parse_lag_window(value: object) -> timedelta | None:
+    """Parse a lag window duration such as 1d, 2h or 30m; return None when unreadable."""
+    if not isinstance(value, str):
+        return None
+    match = _LAG_WINDOW_RE.match(value)
+    if not match:
+        return None
+    amount = int(match.group(1))
+    if amount <= 0:
+        return None
+    return timedelta(seconds=amount * LAG_WINDOW_UNITS[match.group(2)])
 
 
 def contract_mode(contract: Mapping[str, object]) -> str:
@@ -428,6 +445,15 @@ def _window_issues(contract: Mapping[str, object]) -> list[ValidationIssue]:
         issues.append(
             issue(
                 "window lag_window must be non-empty text", code="invalid_value", path=("window",)
+            )
+        )
+    elif parse_lag_window(window.get("lag_window")) is None:
+        issues.append(
+            issue(
+                "window lag_window must be a duration such as 1d, 2h or 30m, "
+                f"not {window.get('lag_window')!r}",
+                code="invalid_value",
+                path=("window", "lag_window"),
             )
         )
     if window.get("late_policy") not in LATE_POLICIES:

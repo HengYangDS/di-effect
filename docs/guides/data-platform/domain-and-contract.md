@@ -115,7 +115,8 @@ the earlier verdict and its rule version.
 ## Two-Source Compare and the Gate
 
 `di_effect_data.contract.compare.compare_sources(contract, claims, left=..., right=..., as_of=k,
-pending=(), previous_verdicts=(), falsifications=(), release=None)` compares the corrected views of
+pending=(), previous_verdicts=(), falsifications=(), release=None, coverage=None)` compares the
+corrected views of
 two sources at the same knowledge cutoff and returns a `CompareResult`:
 
 - A key missing from one side is a `missing` difference. On both sides, each field of the
@@ -148,6 +149,21 @@ two sources at the same knowledge cutoff and returns a `CompareResult`:
   `released_at` lets the passing compare publish past both thresholds; when it does, it is
   reported on `CompareResult.release` and named in the compare evidence row. A release passed when
   nothing exceeded a threshold is recorded on neither. An incomplete release raises `ValueError`.
+- Coverage is three-way. `coverage` is a mapping of `registered` keys (the coverage denominator)
+  and optional `no_event` keys, each non-empty text and every no-event key registered. A key
+  present on either side's view is `covered` when registered and `no_coverage` otherwise; a
+  registered key with no row is `no_event` when a no-event record names it and `abnormal_missing`
+  otherwise. `CompareResult.coverage` reports the keys that are not covered as `pk` and `state`.
+  `abnormal_missing` blocks the gate with that reason; `no_coverage` and `no_event` hold it at
+  unknown. A non-mapping coverage or an unregistered no-event key raises `TypeError` or
+  `ValueError`.
+- The lag window is the allowed difference between the two sides' knowledge cutoffs. When the
+  contract declares `window.lag_window` (a positive integer and a unit `s`, `m`, `h`, `d` or `w`,
+  such as `1d`), each side's cutoff is the latest `known_from` in its corrected view at `as_of`;
+  a difference greater than the window blocks the gate with reason `lag_window`, and
+  `CompareResult.lag_window` reports `left_cutoff`, `right_cutoff`, `allowed` and `within`. A
+  side with no rows or a contract without a window skips the check, and an unreadable lag window
+  raises `ValueError` (the contract validation also refuses it).
 
 A correction published at a later cutoff `k2` changes the corrected view only from `k2` on, so a
 rerun at `k2` passes when the views agree, while a read at `k1` still returns the old difference,
