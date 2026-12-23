@@ -14,6 +14,7 @@ Boundary: Does not delete in the warehouse, read the warehouse or write the lake
 from collections.abc import Mapping
 from collections.abc import Sequence
 from datetime import date
+from typing import Literal
 
 from attrs import frozen
 
@@ -29,7 +30,7 @@ from di_effect_data.io.storage.lakehouse.export import lake_export_manifest
 # Types and Constants
 # ============================================================================
 
-HELD_REASONS: tuple[str, ...] = ("in_window", "not_exported", "source_changed", "lake_mismatch")
+HoldReason = Literal["in_window", "not_exported", "source_changed", "lake_mismatch"]
 
 # ============================================================================
 # Public API
@@ -42,11 +43,11 @@ class PartitionRetirement:
 
     Attributes:
         deletable: The days past the service window whose export is reconciled, in day order.
-        held: The days kept, each with one of ``HELD_REASONS``, in day order.
+        held: The days kept with the reason they are held, in day order.
     """
 
     deletable: tuple[date, ...]
-    held: tuple[tuple[date, str], ...]
+    held: tuple[tuple[date, HoldReason], ...]
 
 
 def retirable_partitions(
@@ -60,21 +61,28 @@ def retirable_partitions(
     """Return the held warehouse partitions that may be deleted, and why the rest are held.
 
     ``through`` is the last day past the service window: a partition on or before it is past the
-    window, and a later day is still in the window. A day is retirable only when the export
+    window, and a later day is still in the window. A day inside the window is held as
+    ``in_window`` whatever the manifest says. Any other day is retirable only when the export
     manifest holds a revision for it, its warehouse stamp equals the latest revision's stamp,
     and its lake rows still stamp as that revision.
 
     Raises:
-        LakeError: The declaration is not in the ``curated`` namespace or the catalog holds no
-            export manifest.
+        LakeError: The declaration is not in the ``curated`` namespace, or a held partition is
+            past the window and the catalog holds no export manifest.
+        ValueError: The alias is not a plain identifier.
     """
     require_namespace(dataset, "curated")
     alias = plain_identifier(alias, field="alias")
-    latest = _latest_revisions(lake_export_manifest(connection, dataset, alias=alias))
+    latest: dict[date, ManifestRevision] | None = None
     deletable: list[date] = []
-    kept: list[tuple[date, str]] = []
+    kept: list[tuple[date, HoldReason]] = []
     for day in sorted(held):
-        reason = _hold_reason(connection, dataset, day, held[day], latest, through, alias)
+        if day > through:
+            kept.append((day, "in_window"))
+            continue
+        if latest is None:
+            latest = _latest_revisions(lake_export_manifest(connection, dataset, alias=alias))
+        reason = _hold_reason(connection, dataset, day, held[day], latest, alias)
         if reason is None:
             deletable.append(day)
         else:
@@ -102,11 +110,8 @@ def _hold_reason(
     day: date,
     stamp: PartitionStamp,
     latest: Mapping[date, ManifestRevision],
-    through: date,
     alias: str,
-) -> str | None:
-    if day > through:
-        return "in_window"
+) -> HoldReason | None:
     revision = latest.get(day)
     if revision is None:
         return "not_exported"

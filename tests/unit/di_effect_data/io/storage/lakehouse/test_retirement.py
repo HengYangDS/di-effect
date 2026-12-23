@@ -5,9 +5,12 @@
 # ============================================================================
 
 from datetime import date
+from datetime import datetime
 
+import pytest
 from attrs import evolve
 
+from di_effect_data.io.storage.lakehouse.dataset import LakeError
 from di_effect_data.io.storage.lakehouse.dataset import PartitionStamp
 from di_effect_data.io.storage.lakehouse.export import export_lake
 from di_effect_data.io.storage.lakehouse.retirement import PartitionRetirement
@@ -54,11 +57,17 @@ def test_an_exported_partition_past_the_window_is_retirable() -> None:
 
 def test_a_partition_inside_the_service_window_is_held() -> None:
     connection = _exported(FIRST, SECOND)
-    held = _warehouse(FIRST, SECOND)
+    held = _warehouse(FIRST, SECOND, TODAY)
 
     result = retirable_partitions(connection, BARS, through=FIRST, held=held)
 
-    assert result == PartitionRetirement(deletable=(FIRST,), held=((SECOND, "in_window"),))
+    assert result == PartitionRetirement(
+        deletable=(FIRST,),
+        held=((SECOND, "in_window"), (TODAY, "in_window")),
+    )
+
+    fresh = retirable_partitions(LakeConnection(), BARS, through=FIRST, held=_warehouse(TODAY))
+    assert fresh == PartitionRetirement(deletable=(), held=((TODAY, "in_window"),))
 
 
 def test_an_unexported_partition_is_held() -> None:
@@ -80,6 +89,17 @@ def test_a_warehouse_partition_changed_since_export_is_held() -> None:
     assert result == PartitionRetirement(deletable=(SECOND,), held=((FIRST, "source_changed"),))
 
 
+def test_a_stamp_differing_beyond_rows_is_source_changed() -> None:
+    connection = _exported(FIRST)
+    stamp = reference_stamp(BARS, hard_rows(FIRST))
+    for changed in (
+        evolve(stamp, fingerprint="0" * 32),
+        evolve(stamp, high_water_mark=f"{stamp.high_water_mark}9"),
+    ):
+        result = retirable_partitions(connection, BARS, through=FIRST, held={FIRST: changed})
+        assert result == PartitionRetirement(deletable=(), held=((FIRST, "source_changed"),))
+
+
 def test_a_lake_partition_disagreeing_with_the_manifest_is_held() -> None:
     connection = _exported(FIRST, SECOND)
     connection.raw.execute("DELETE FROM lake.curated.bars WHERE dt = ?", [FIRST])
@@ -88,3 +108,36 @@ def test_a_lake_partition_disagreeing_with_the_manifest_is_held() -> None:
     result = retirable_partitions(connection, BARS, through=SECOND, held=held)
 
     assert result == PartitionRetirement(deletable=(SECOND,), held=((FIRST, "lake_mismatch"),))
+
+
+def test_the_latest_revision_is_the_reference() -> None:
+    connection = LakeConnection()
+    source = MemorySource((FIRST, SECOND, TODAY))
+    export_lake(connection, BARS, source, through=SECOND, days=[FIRST, SECOND])
+    revision_one = reference_stamp(BARS, source.rows[FIRST])
+    extra = {
+        **hard_rows(FIRST)[0],
+        "symbol": "601318.SH",
+        "ts": datetime(2026, 1, 2, 10, 0),  # noqa: DTZ001 - naive by design
+    }
+    source.rows[FIRST].append(extra)
+    export_lake(connection, BARS, source, through=SECOND, days=[FIRST])
+    revision_two = reference_stamp(BARS, source.rows[FIRST])
+
+    current = retirable_partitions(connection, BARS, through=SECOND, held={FIRST: revision_two})
+    assert current == PartitionRetirement(deletable=(FIRST,), held=())
+
+    stale = retirable_partitions(connection, BARS, through=SECOND, held={FIRST: revision_one})
+    assert stale == PartitionRetirement(deletable=(), held=((FIRST, "source_changed"),))
+
+
+def test_the_declaration_and_the_manifest_are_required() -> None:
+    connection = _exported(FIRST)
+    held = _warehouse(FIRST)
+
+    with pytest.raises(LakeError):
+        retirable_partitions(connection, evolve(BARS, namespace="raw"), through=FIRST, held=held)
+    with pytest.raises(ValueError, match="alias"):
+        retirable_partitions(connection, BARS, through=FIRST, held=held, alias="bad-alias")
+    with pytest.raises(LakeError):
+        retirable_partitions(LakeConnection(), BARS, through=FIRST, held=held)

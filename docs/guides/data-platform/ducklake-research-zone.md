@@ -223,8 +223,11 @@ after their export. `through` is the last day past the service window; `held` ma
 partition the warehouse still holds to its current `PartitionStamp`. A day is retirable only when
 it is on or before `through`, the export manifest holds a revision for it, its warehouse stamp
 equals the latest revision's stamp, and the lake rows still stamp as that revision. Every other
-day is held with one of `in_window`, `not_exported`, `source_changed` or `lake_mismatch`. The
-function deletes nothing and reads no warehouse; issuing the delete belongs to the caller.
+day is held with one of `in_window`, `not_exported`, `source_changed` or `lake_mismatch`; a day
+after `through` is held as `in_window` whatever the manifest says, and the manifest is read only
+once a held partition is past the window, so a catalog without the manifest raises `LakeError`
+only then. The function deletes nothing and reads no warehouse; issuing the delete belongs to
+the caller.
 
 ## The archive lake
 

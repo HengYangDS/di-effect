@@ -34,9 +34,9 @@ stamps; it has no step that decides which warehouse partitions may be dropped.
   `exported_day_stamp`; a day whose lake rows no longer stamp as the latest revision is held as
   `lake_mismatch` even when the warehouse stamp matches.
 - **The window boundary is one day.** `through` is the last day past the service window; a
-  partition on or before it is eligible, a later day is held as `in_window`. The check runs
-  before the manifest lookup, so an unexported day inside the window is still held as
-  `in_window`.
+  partition on or before it is eligible, a day after it is held as `in_window` before the
+  manifest is read. The manifest is loaded only once a held partition is past the window, so a
+  catalog without the export manifest still reports every in-window partition as `in_window`.
 - **The decision writes nothing.** It returns the deletable days in day order and the held days
   with one of `in_window`, `not_exported`, `source_changed` or `lake_mismatch`.
 
@@ -51,5 +51,6 @@ stamps; it has no step that decides which warehouse partitions may be dropped.
 
 - **The warehouse stamp is the caller's reading.** The function trusts the stamp the caller
   passes for each warehouse partition; reading it from the warehouse belongs to the caller.
-- **A missing manifest table raises.** As with the export, a catalog without the export manifest
-  raises `LakeError` rather than treating every partition as unexported.
+- **A missing manifest table raises for a past-window partition.** As with the export, a catalog
+  without the export manifest raises `LakeError` rather than treating every partition as
+  unexported; a held partition inside the window is decided before the manifest is read.
