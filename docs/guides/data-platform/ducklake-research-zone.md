@@ -158,6 +158,44 @@ partition at once only one commits and the retried one reads what the other reco
 `tests/integration/di_effect_data/` and `tests/integration/examples/test_research_factor_job.py`
 prove these with two operating-system processes, because one interpreter cannot.
 
+## Check, then write: lock the write to the check's snapshot
+
+A check often reads one table and writes its result to another: a compare reads claims and writes
+verdicts. DuckLake sees no conflict when the claims change in between, so the verdict commits
+although it is out of date. `run_checked_write` in `di_effect_data.io.storage.lakehouse.checked_write`
+refuses that write. Read every input at one snapshot, decide, then write under the lock:
+
+```python
+from di_effect_data.io.storage.lakehouse.checked_write import run_checked_write
+
+snapshot = ducklake.list_ducklake_snapshots(connection)[-1].snapshot_id
+claims = ducklake.read_ducklake_dataset(connection, "curated.claims", snapshot=snapshot)
+published = ducklake.read_ducklake_dataset(connection, "curated.verdicts", snapshot=snapshot)
+verdicts = judge(claims, published)
+
+run_checked_write(
+    connection,
+    lambda lake: ducklake.write_ducklake_dataset(lake, "curated.verdicts", verdicts, mode="append"),
+    tables=["curated.claims", "curated.verdicts"],
+    snapshot=snapshot,
+)
+```
+
+Name every table the decision rests on, the verdict table included when the last published verdict
+is an input. The write compares them with the snapshot inside its own transaction and commits as
+the very next snapshot, or not at all:
+
+- A named table with an inserted, deleted or updated row, or any table definition in the catalog
+  that changed, raises `StaleCheckError`. Nothing is written and nothing is retried: read at a new
+  snapshot and decide again. A snapshot that has expired since the check is answered the same way.
+- A commit to any other table costs an attempt. The write compares and runs again, ten times by
+  default, and then raises `DuckLakeError`. Prepare the rows before the call, so that the write is
+  short.
+- Merging or flushing files is not a change.
+
+The lock sets DuckLake's `ducklake_max_retry_count` to 0 for the DuckDB instance and restores it, so
+do not commit through another cursor of the same instance meanwhile. It covers one catalog.
+
 ## A derived dataset: the daily bar factors
 
 The [lakehouse example](../../../examples/data_platform/lakehouse/README.md) exports closed days of

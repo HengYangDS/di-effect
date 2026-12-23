@@ -36,6 +36,12 @@ REFUSED = FakeTransactionError(
     " has dropped it already"
 )
 
+# The message it gave a commit another one overtook while ``ducklake_max_retry_count`` was 0.
+OVERTAKEN = FakeTransactionError(
+    "TransactionContext Error: Failed to commit: Failed to commit DuckLake transaction.\n"
+    "Exceeded the maximum retry count of 0 set by the ducklake_max_retry_count setting."
+)
+
 
 class FakeOptional:
     def __init__(self, available: bool, module: object | None = None) -> None:
@@ -394,8 +400,11 @@ def test_a_transaction_commits_its_work_once(ducklake: StubConnection) -> None:
     assert connection.statements == ["BEGIN TRANSACTION", "SELECT 1", "COMMIT"]
 
 
-def test_a_commit_refused_for_a_conflict_runs_the_work_again(ducklake: StubConnection) -> None:
-    connection = TransactionStub(REFUSED)
+@pytest.mark.parametrize("refusal", [REFUSED, OVERTAKEN])
+def test_a_commit_refused_for_a_conflict_runs_the_work_again(
+    ducklake: StubConnection, refusal: Exception
+) -> None:
+    connection = TransactionStub(refusal)
     calls: list[int] = []
 
     commit = ducklake_module.run_ducklake_transaction(connection, lambda _lake: calls.append(1))

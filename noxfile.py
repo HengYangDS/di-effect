@@ -32,6 +32,7 @@ SERVICE_TESTS = ("tests/services/connectors", "tests/services/e2e", "tests/servi
 # The modules that run only when a DuckLake catalog and a data directory are named. The proof's
 # `ducklake` session names both, so this is the whole scope of the acceptance it proves.
 DUCKLAKE_TESTS = (
+    "tests/integration/di_effect_data/test_ducklake_checked_write.py",
     "tests/integration/di_effect_data/test_ducklake_conflict.py",
     "tests/integration/di_effect_data/test_ducklake_dataset.py",
     "tests/integration/di_effect_data/test_ducklake_lakehouse.py",

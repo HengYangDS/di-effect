@@ -40,6 +40,8 @@ _REDACTED_CATALOG = "<catalog>"
 _REDACTED_DATA_PATH = "<data-path>"
 # The second line of the message DuckDB gives a commit that DuckLake refused for a conflict.
 _CONFLICT = "Transaction conflict"
+# What it says instead when another commit took the next snapshot and no retry was allowed.
+_OVERTAKEN = "Exceeded the maximum retry count of 0 "
 
 
 class DuckLakeError(RuntimeError):
@@ -477,11 +479,11 @@ def _committed(connection: object, *, alias: str) -> bool:
 
 
 def _is_conflict(exc: BaseException) -> bool:
-    """Whether a refused commit lost to another transaction's conflicting change."""
+    """Whether a refused commit lost to another transaction's commit."""
     conflict_type = getattr(_duckdb(), "TransactionException", None)
-    return (
-        isinstance(conflict_type, type) and isinstance(exc, conflict_type) and _CONFLICT in str(exc)
-    )
+    if not (isinstance(conflict_type, type) and isinstance(exc, conflict_type)):
+        return False
+    return _CONFLICT in str(exc) or _OVERTAKEN in str(exc)
 
 
 def _roll_back(connection: object) -> None:
