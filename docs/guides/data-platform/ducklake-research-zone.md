@@ -179,7 +179,8 @@ run_checked_write(
 )
 ```
 
-Name every table the decision rests on. The write compares them with the snapshot inside its own
+`inspect` stands for the caller's own check. Name every table the decision rests on. The write
+compares them with the snapshot inside its own
 transaction and commits as the very next snapshot, or not at all:
 
 - A named table with an inserted, deleted or updated row, or any table definition in the catalog
@@ -220,24 +221,27 @@ if result.gate == "pass":
     verdicts.publish_verdicts(connection, result, tables=["curated.claims"], snapshot=snapshot)
 ```
 
-`read_claims` stands for the caller's own read of its claims table. Read the claims and the last
-verdicts at the same snapshot. The publication appends the verdicts and their evidence row in one
-commit that rests on the claims, as the section above describes, and checks each key against the
-log:
+`read_claims` stands for the caller's own read of its claims table. Read every input at the same
+snapshot, and name every table one was read from: pending corrections, falsifications and coverage
+count as the claims do. The cutoff `k` is UTC. The publication appends the verdicts and their
+evidence row in one commit that rests on those tables, as the section above describes, and checks
+each key against the log:
 
 - The verdict must be later than the key's last published one and supersede exactly it. A compare
-  that was not given the last verdict, or that another publication overtook, raises
+  that was not given the last verdict, or that a publication for an earlier cutoff overtook, raises
   `StaleCheckError`: read and compare again.
 - The same compare published again appends nothing and returns zero, so a caller that lost the
   answer can run the same steps again.
-- A blocked compare, a replay under an earlier `rules_as_of`, a verdict for a cutoff at or before
-  the last published one, and a stored verdict id with other content raise `LakeError`.
+- A blocked compare, a replay under an earlier `rules_as_of`, a cutoff in the future, a cutoff at or
+  before the last published one, and a stored verdict id with other content raise `LakeError`.
 
-Another dataset's publication costs an attempt and no more. `last_verdicts` at an earlier cutoff
-returns the verdict known then.
+Another dataset's publication costs an attempt and no more. `last_verdicts` returns each key's
+verdict with the latest knowledge time up to a cutoff. A verdict for that cutoff may still be
+published later, so a backtest passes `snapshot` to read what the log held at its own time.
 
-The log does not hold blocked compares, differences or the published values. A release is stored
-as its id inside the evidence detail.
+The log does not hold blocked compares, differences or the published values. A pass whose keys are
+all masked has no verdict and stores nothing. A release is stored as its id inside the evidence
+detail.
 
 ## A derived dataset: the daily bar factors
 

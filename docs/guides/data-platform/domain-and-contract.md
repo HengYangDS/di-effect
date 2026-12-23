@@ -143,8 +143,9 @@ two sources at the same knowledge cutoff and returns a `CompareResult`:
   candidate present, the input digest covers both corrected views at `k`, the evidence reference
   names the compare evidence row, and `supersedes` names the earlier verdict for the key. The
   reference holds the dataset, both sources, the cutoff and the input digest, so two partitions
-  compared at one cutoff have two references. A compare run again at the cutoff it was published
-  at, with its own verdicts among the previous ones, gives the same rows.
+  compared at one cutoff have two references. A compare run again at a published
+  cutoff, on the same inputs, rules and contract and with its own verdicts among the previous ones,
+  gives the same rows.
   [Publish a compare's verdicts](ducklake-research-zone.md#publish-a-compares-verdicts) stores them.
 - A cross-table falsification finding is a mapping that names a `pk`, with optional `table` and
   `reason`. A finding on a key present on either side's view, a masked row included, blocks the

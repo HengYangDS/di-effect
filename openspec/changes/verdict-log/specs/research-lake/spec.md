@@ -2,7 +2,7 @@
 
 ### Requirement: Published Verdicts Form One Append-Only Log
 
-Verdicts and the evidence row they name SHALL be published in one commit that rests on the tables
+Verdicts and the evidence row they name SHALL be published in one commit that rests on every table
 the compare read. For each key a new verdict SHALL be later than its last published one and SHALL
 supersede exactly it; otherwise the publication MUST fail and leave no row. The same verdicts
 published again MUST write nothing. Only a passing compare under its own cutoff's rules SHALL be
@@ -16,6 +16,13 @@ published.
   returns none, and the evidence row that they name is stored
 - Acceptance:
   tests/integration/di_effect_data/test_ducklake_verdicts.py::test_a_blocked_day_is_corrected_published_and_read_at_both_cutoffs
+
+#### Scenario: A pinned read repeats
+
+- **WHEN** a verdict is published after a snapshot and the log is read at that snapshot
+- **THEN** the read returns what the log held then
+- Acceptance:
+  tests/integration/di_effect_data/test_ducklake_verdicts.py::test_a_pinned_read_does_not_see_a_verdict_published_later
 
 #### Scenario: A rule change is published only with a release
 
@@ -50,12 +57,14 @@ published.
 
 #### Scenario: A publication that would break the order is refused
 
-- **WHEN** the compare did not pass, replays older rules, was judged without the published verdict,
-  is not later than it, or has a stored verdict's id with other content
+- **WHEN** the compare did not pass, replays older rules, has a cutoff in the future, was judged
+  without the published verdict, is not later than it, or has a stored verdict's id with other
+  content
 - **THEN** the publication fails naming the cause and both tables are unchanged
 - Acceptance:
   tests/unit/di_effect_data/io/storage/lakehouse/test_verdicts.py::test_a_compare_that_did_not_pass_is_not_published,
   tests/unit/di_effect_data/io/storage/lakehouse/test_verdicts.py::test_a_replay_under_older_rules_is_not_published,
+  tests/unit/di_effect_data/io/storage/lakehouse/test_verdicts.py::test_a_cutoff_in_the_future_is_refused,
   tests/unit/di_effect_data/io/storage/lakehouse/test_verdicts.py::test_a_compare_judged_without_the_log_is_refused,
   tests/unit/di_effect_data/io/storage/lakehouse/test_verdicts.py::test_a_verdict_not_later_than_the_last_one_is_refused,
   tests/unit/di_effect_data/io/storage/lakehouse/test_verdicts.py::test_a_second_verdict_at_one_cutoff_is_refused,

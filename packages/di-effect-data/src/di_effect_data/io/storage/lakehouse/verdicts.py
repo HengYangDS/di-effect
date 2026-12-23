@@ -3,7 +3,8 @@
 Responsibility: Publish a passing compare's verdicts with the evidence row they name, each after and
 superseding its key's last one, and read the last verdicts at a knowledge cutoff.
 Usage: Call ``ensure_verdict_log`` once; then, at one snapshot, read the claims and
-``last_verdicts``, compare, and call ``publish_verdicts`` with the claims' tables and the snapshot.
+``last_verdicts``, compare, and call ``publish_verdicts`` with the snapshot and every table an input
+of the compare was read from.
 Boundary: No compare, claims table or published value; no blocked compare or replay is stored.
 """
 
@@ -17,7 +18,6 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from datetime import UTC
 from datetime import datetime
-from datetime import timedelta
 
 from di_effect_data.cdc.events.normalize import Row
 from di_effect_data.cdc.events.normalize import parse_ts
@@ -59,10 +59,11 @@ _EVIDENCE_COLUMNS: tuple[tuple[str, str], ...] = (
     ("known_from", _INSTANT),
     ("detail", "VARCHAR"),
 )
-_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
-# Microseconds since the epoch read the same whatever the connection's time zone is.
+_FORMAT = "%Y-%m-%dT%H:%M:%S"
+# Going through the epoch gives UTC text whatever the connection's time zone is.
 _VERDICT_SELECT = ", ".join(
-    f"epoch_us({name})" if kind == _INSTANT else name for name, kind in _VERDICT_COLUMNS
+    f"strftime(make_timestamp(epoch_us({name})), '{_FORMAT}')" if kind == _INSTANT else name
+    for name, kind in _VERDICT_COLUMNS
 )
 
 # ============================================================================
@@ -97,7 +98,10 @@ def last_verdicts(
     snapshot: int | None = None,
     alias: str = "lake",
 ) -> list[Row]:
-    """Return the last published verdict of each key known at a cutoff, in key order.
+    """Return each key's published verdict with the latest knowledge time up to a cutoff.
+
+    A verdict published later for an earlier cutoff changes the answer, unless the key already had
+    a later one. Pass ``snapshot`` to read what the log held then.
 
     Args:
         connection: An open DuckDB connection with the lake catalog attached.
@@ -108,7 +112,7 @@ def last_verdicts(
         alias: The name the lake catalog is attached under.
 
     Returns:
-        Verdict rows that ``compare_sources`` accepts as ``previous_verdicts``.
+        Verdict rows in key order, which ``compare_sources`` accepts as ``previous_verdicts``.
 
     Raises:
         LakeError: The log does not exist, or did not at the snapshot.
@@ -130,25 +134,28 @@ def publish_verdicts(
     """Append a passing compare's verdicts and their evidence row in one commit.
 
     The commit rests on the tables the compare read, as ``run_checked_write`` states. Each verdict
-    must be later than its key's last published one and supersede exactly it.
+    must be later than its key's last published one, supersede exactly it, and not lie in the
+    future: the log is append-only, and a key would refuse every cutoff before such a verdict.
 
     Args:
         connection: An open DuckDB connection with the lake catalog attached, in no transaction.
         result: The compare to publish, judged with ``last_verdicts`` as its previous verdicts.
-        tables: The ``namespace.table`` names the compare's claims were read from.
+        tables: The ``namespace.table`` names of every input read from the lake: the claims, and
+            pending corrections, falsifications or coverage when the compare took them from there.
         snapshot: The catalog snapshot they were read at.
         attempts: The most transactions to try, at least one.
         alias: The name the lake catalog is attached under.
 
     Returns:
-        How many verdicts were appended, zero when they were already published, and how many
-        attempts the commit took.
+        How many verdicts were appended, and how many attempts the commit took. Zero means that
+        they were already published, or that the compare judged no key; then nothing is stored.
 
     Raises:
         StaleCheckError: A compared table changed, or a key's last published verdict is not the one
             the compare judged against. Read and compare again.
-        LakeError: The gate did not pass, the compare replays older rules, or a verdict is not later
-            than its key's last one or is stored with other content.
+        LakeError: The gate did not pass, the compare replays older rules, its cutoff is in the
+            future, or a verdict is not later than its key's last one, also when that one was
+            published meanwhile, or is stored with other content.
         DuckLakeError: Every attempt was refused, or a commit failed for another reason.
     """
     alias = plain_identifier(alias, field="alias")
@@ -160,6 +167,8 @@ def publish_verdicts(
         evidence["known_from"]
     ):
         raise LakeError("a replay under older rules is not published")
+    if parse_ts(str(evidence["known_from"])) > datetime.now(UTC):
+        raise LakeError(f"the cutoff {evidence['known_from']} is in the future; give it in UTC")
     verdicts = [{**row, "known_from": _text(row["known_from"])} for row in result.verdicts]
     return run_checked_write(
         connection,
@@ -183,8 +192,8 @@ def _append(connection: object, verdicts: list[Row], evidence: Row, *, alias: st
         row["verdict_id"]: row
         for row in _read(
             connection,
-            f"FROM {log} WHERE verdict_id IN (SELECT unnest(?::VARCHAR[]))",
-            ([row["verdict_id"] for row in verdicts],),
+            f"FROM {log} WHERE dataset = ? AND verdict_id IN (SELECT unnest(?::VARCHAR[]))",
+            (evidence["dataset"], [row["verdict_id"] for row in verdicts]),
         )
     }
     if all(stored.get(row["verdict_id"]) == row for row in verdicts):
@@ -238,12 +247,8 @@ def _last(
 def _read(connection: object, clauses: str, parameters: Sequence[object]) -> list[Row]:
     """Return verdict rows in the form the compare gives them."""
     names = [name for name, _ in _VERDICT_COLUMNS]
-    rows: list[Row] = []
-    for values in fetch(connection, f"SELECT {_VERDICT_SELECT} {clauses}", parameters):
-        row: Row = dict(zip(names, values, strict=True))
-        row["known_from"] = _format(_EPOCH + timedelta(microseconds=int(str(row["known_from"]))))
-        rows.append(row)
-    return rows
+    rows = fetch(connection, f"SELECT {_VERDICT_SELECT} {clauses}", parameters)
+    return [dict(zip(names, row, strict=True)) for row in rows]
 
 
 def _insert(
@@ -263,8 +268,4 @@ def _insert(
 
 def _text(value: object) -> str:
     """Return a knowledge time in the one form the log is read back in."""
-    return _format(parse_ts(str(value)))
-
-
-def _format(instant: datetime) -> str:
-    return instant.strftime("%Y-%m-%dT%H:%M:%S")
+    return parse_ts(str(value)).strftime(_FORMAT)

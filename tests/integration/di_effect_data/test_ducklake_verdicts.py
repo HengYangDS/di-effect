@@ -263,6 +263,15 @@ def test_publishing_again_writes_nothing(day: Day) -> None:
     assert day.snapshot() == before, "neither call may leave a snapshot"
 
 
+def test_a_pinned_read_does_not_see_a_verdict_published_later(day: Day) -> None:
+    day.add(*AGREED)
+    before = day.snapshot()
+    day.publish(*day.judge(K1))
+
+    assert day.last(K1, snapshot=before) == []
+    assert len(day.last(K1)) == 1
+
+
 def test_changed_claims_refuse_the_publication(day: Day) -> None:
     day.add(*AGREED)
     judged = day.judge(K1)

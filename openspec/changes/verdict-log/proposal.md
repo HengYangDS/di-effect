@@ -36,8 +36,7 @@ None.
 ### Modified Capabilities
 
 - `research-lake`: adds the requirement `Published Verdicts Form One Append-Only Log`.
-- `data-platform`: `Verdicts And Evidence` states what an evidence reference identifies and what a
-  rerun gives.
+- `data-platform`: adds the requirement `A Compare Is Identified By What It Judged`.
 
 ## Impact
 

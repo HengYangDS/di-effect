@@ -19,8 +19,9 @@ writing the published values; the DolphinDB side.
 
 ### 1. The compared tables are locked, the log is compared key by key
 
-`publish_verdicts` passes the tables the compare read to `run_checked_write`. The log is not one of
-them. Every dataset appends to it, so locking the table would make each publication refuse every
+`publish_verdicts` passes the tables the compare read to `run_checked_write`. The log is not one
+of them: it is an append table with several writers, which DR-0059 allows by key. Every dataset
+appends to it, so locking the table would make each publication refuse every
 other open one. The transaction reads the last published verdict of each judged key instead. The
 commit takes the next snapshot or none, so nothing can be published between that read and the
 commit, and another dataset's publication costs an attempt.
@@ -28,7 +29,10 @@ commit, and another dataset's publication costs an attempt.
 ### 2. One order for each key
 
 For each key the new verdict must be later than the last published one and must supersede exactly
-it. The first rule keeps an old cutoff's answer from changing after it was read. The second proves
+it. The first rule fixes the answer for every cutoff before the last published verdict. A cutoff after
+it can still gain a verdict later, so a read that must repeat, such as a backtest's, pins the
+snapshot. A cutoff in the future is refused, because the key would then refuse every real one until
+that time, and the log cannot take a verdict back. The second rule proves
 that the compare was judged against the log: one given no `previous_verdicts` ran without its flip
 guard, and is refused when the log has a verdict. That refusal is a `StaleCheckError`, because the
 answer is to read and judge again.
@@ -72,6 +76,12 @@ enough to need it.
 
 ## Risks / Trade-offs
 
+- Measured in the review on a SQLite catalog, with 5,000 keys and a log of 3 million rows in 1,500
+  files: 0.29 s to publish and 0.04 s to read. With another process committing to other tables, 12
+  of 12 publications succeeded at 7 commits a second and 11 of 12 at 13 a second. A busier catalog
+  needs more attempts, or a catalog of its own for the log.
+- A pass whose keys are all masked by deletions has no verdict, so nothing is stored for it, and the
+  last verdict of such a key stays its last.
 - Published values and their verdicts are two commits until a caller writes both. A hook that
   writes the values in the publication's transaction would join in `publish_verdicts`.
 - A release is stored by its id only, inside the evidence detail; its approver is not.

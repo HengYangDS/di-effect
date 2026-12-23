@@ -56,6 +56,7 @@ def lake(monkeypatch: pytest.MonkeyPatch) -> object:
     ) -> DuckLakeCommit[int]:
         assert options["tables"] == [CLAIMS]
         assert options["snapshot"] == 3
+        assert options["attempts"] == 10
         return run_ducklake_transaction(connection, work)
 
     monkeypatch.setattr(verdicts_module, "run_checked_write", checked)
@@ -139,6 +140,42 @@ def test_the_same_compare_published_again_writes_nothing(lake: object) -> None:
 
     assert _publish(lake, rerun) == 0
     assert _stored(lake) == (2, 1)
+
+
+def test_a_cutoff_written_without_a_leading_zero_keeps_its_place(lake: object) -> None:
+    nine, ten = "2026-01-05T9:00:00", "2026-01-05T10:00:00"
+    _publish(lake, _judge(nine))
+
+    assert _publish(lake, _judge(nine)) == 0
+    previous = last_verdicts(lake, DATASET, [AAPL, MSFT], as_of=ten)
+    assert _publish(lake, _judge(ten, previous_verdicts=previous)) == 2
+
+
+def test_the_log_lives_in_the_catalog_it_is_asked_for(lake: object) -> None:
+    lake.execute("ATTACH ':memory:' AS warehouse")  # type: ignore[attr-defined]
+    ensure_verdict_log(lake, alias="warehouse")
+
+    publish_verdicts(lake, _judge(K1), tables=[CLAIMS], snapshot=3, alias="warehouse")
+
+    assert _stored(lake) == (0, 0)
+    assert len(last_verdicts(lake, DATASET, [AAPL], as_of=K1, alias="warehouse")) == 1
+
+
+def test_two_datasets_whose_ids_and_keys_join_alike_both_publish(lake: object) -> None:
+    for dataset, pk in (("a", "b:c"), ("a:b", "c")):
+        claims = [_claim(f"{side}-{pk}", side, pk, LEFT_AAPL) for side in (LEFT, RIGHT)]
+        contract = {**_contract(), "id": dataset}
+        result = compare_sources(contract, claims, left=LEFT, right=RIGHT, as_of=K1)
+
+        assert _publish(lake, result) == 1
+        assert _publish(lake, result) == 0
+
+
+def test_a_cutoff_in_the_future_is_refused(lake: object) -> None:
+    with pytest.raises(LakeError, match="2999-01-01T00:00:00 is in the future"):
+        _publish(lake, _judge("2999-01-01T00:00:00"))
+
+    assert _stored(lake) == (0, 0)
 
 
 def test_a_compare_that_did_not_pass_is_not_published(lake: object) -> None:

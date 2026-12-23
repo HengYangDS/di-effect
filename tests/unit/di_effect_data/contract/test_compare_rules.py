@@ -97,8 +97,24 @@ def test_an_evidence_reference_identifies_its_inputs() -> None:
     first, again = _compare([FIRST], as_of=K1), _compare([FIRST], as_of=K1)
     second = _compare([FIRST], claims=other, as_of=K1)
 
+    # Within the comparator's threshold, so the compare passes on another right-hand value.
+    near = _claim("right-near", RIGHT, AAPL, {**LEFT_AAPL, "close": "10.001"})
+    third = _compare([FIRST], claims=[_claim("left-AAPL", LEFT, AAPL, LEFT_AAPL), near], as_of=K1)
+
+    assert third.gate == "pass"
     assert first.evidence[0]["reference"] == again.evidence[0]["reference"]
-    assert first.evidence[0]["reference"] != second.evidence[0]["reference"]
+    assert len({result.evidence[0]["reference"] for result in (first, second, third)}) == 3
+
+
+def test_another_rules_verdict_at_the_same_cutoff_is_superseded() -> None:
+    first = _compare([FIRST], as_of=K1)
+    published = _compare([FIRST], as_of=K2, previous_verdicts=first.verdicts)
+
+    renamed = _compare(
+        [{**FIRST, "rule_version": "arb-3"}], as_of=K2, previous_verdicts=published.verdicts
+    )
+
+    assert renamed.verdicts[0]["supersedes"] == published.verdicts[0]["verdict_id"]
 
 
 def test_a_rerun_gives_the_published_verdict() -> None:
