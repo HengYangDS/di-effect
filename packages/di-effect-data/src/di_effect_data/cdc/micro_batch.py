@@ -30,13 +30,6 @@ from di_effect_data.cdc.state.checkpoint import build_checkpoint
 from di_effect_data.cdc.state.checkpoint import build_watermark
 
 # ============================================================================
-# Types and Constants
-# ============================================================================
-
-DEFAULT_TABLE = "orders"
-DEFAULT_JOB = "cdc"
-
-# ============================================================================
 # Public API
 # ============================================================================
 
@@ -66,14 +59,17 @@ def run_micro_batch(
     checkpoint: Mapping[str, object] | None = None,
     watermark: Mapping[str, object] | None = None,
     policy: str = DEFAULT_LATE_POLICY,
-    table: str = DEFAULT_TABLE,
-    job: str = DEFAULT_JOB,
+    table: str | None = None,
+    job: str | None = None,
 ) -> MicroBatch:
     """Run one CDC micro-batch from the previous checkpoint and watermark.
 
     An unknown late policy raises ``ValueError``. The watermark advances to the batch's latest
-    source time and the checkpoint to its latest position; neither moves backwards.
+    source time and the checkpoint to its latest position; neither moves backwards. ``table``
+    and ``job`` override the names the previous checkpoint and watermark carry.
     """
+    if policy is None:
+        raise ValueError("unsupported late policy: None")
     chosen = read_late_policy({LATE_POLICY_KEY: policy})
     ordered = sorted(normalize_cdc_events(events), key=checkpoint_sort_key)
     routed = _route(ordered, watermark, chosen)
@@ -111,43 +107,51 @@ def _event_time(watermark: Mapping[str, object] | None) -> str | None:
 def _position(checkpoint: Mapping[str, object] | None) -> tuple[datetime, int] | None:
     if not checkpoint or checkpoint.get("last_source_ts") in (None, ""):
         return None
-    return (
-        parse_ts(str(checkpoint["last_source_ts"])),
-        normalize_int(checkpoint.get("last_source_seq")),
+    return checkpoint_sort_key(
+        {
+            "source_ts": str(checkpoint["last_source_ts"]),
+            "source_seq": normalize_int(checkpoint.get("last_source_seq")),
+        }
     )
+
+
+def _choose(caller: str | None, previous: object) -> str | None:
+    if caller is not None:
+        return caller
+    return None if previous in (None, "") else str(previous)
 
 
 def _next_checkpoint(
     ordered: list[Row],
     checkpoint: Mapping[str, object] | None,
-    table: str,
+    table: str | None,
 ) -> Row | None:
     if not ordered:
-        return dict(checkpoint) if checkpoint else None
+        return dict(checkpoint) if checkpoint is not None else None
     last = ordered[-1]
     prior = _position(checkpoint)
     if prior is not None and checkpoint_sort_key(last) <= prior:
         return dict(checkpoint)
-    prior_table = checkpoint.get("table") if checkpoint else None
-    return build_checkpoint([last], table=str(prior_table or table))
+    previous_table = checkpoint.get("table") if checkpoint is not None else None
+    return build_checkpoint([last], table=_choose(table, previous_table) or "orders")
 
 
 def _next_watermark(
     ordered: list[Row],
     watermark: Mapping[str, object] | None,
-    job: str,
-    table: str,
+    job: str | None,
+    table: str | None,
 ) -> Row | None:
     if not ordered:
-        return dict(watermark) if watermark else None
+        return dict(watermark) if watermark is not None else None
     last = ordered[-1]
     prior = _event_time(watermark)
     if prior is not None and parse_ts(str(last["source_ts"])) <= parse_ts(prior):
         return dict(watermark)
-    prior_job = watermark.get("job") if watermark else None
-    prior_table = watermark.get("table_name") if watermark else None
+    previous_job = watermark.get("job") if watermark is not None else None
+    previous_table = watermark.get("table_name") if watermark is not None else None
     return build_watermark(
         [last],
-        job=str(prior_job or job),
-        table_name=str(prior_table or table),
+        job=_choose(job, previous_job) or "cdc",
+        table_name=_choose(table, previous_table) or "orders",
     )

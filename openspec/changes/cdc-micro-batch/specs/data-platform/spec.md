@@ -2,7 +2,7 @@
 
 ### Requirement: CDC Micro-Batch Advances Its Checkpoint And Watermark
 
-A CDC micro-batch MUST run over the events of one batch with the previous checkpoint and watermark: the late policy MUST route events before the previous watermark, the watermark MUST advance to the batch's latest source time and MUST NOT move backwards, and the checkpoint MUST advance only to a later position and MUST NOT move backwards. An empty batch MUST leave the checkpoint and the watermark unchanged, and an unknown late policy MUST be refused.
+A CDC micro-batch MUST run over the events of one batch with the previous checkpoint and watermark: the late policy MUST route events before the previous watermark, the watermark MUST advance to the batch's latest source time and MUST NOT move backwards, and the checkpoint MUST advance only to a later `(source_ts, source_seq)` position and MUST NOT move backwards. An empty batch MUST leave the checkpoint and the watermark unchanged, and an unknown late policy MUST be refused.
 
 #### Scenario: the late policy routes a late event against the previous watermark
 
@@ -30,8 +30,8 @@ A CDC micro-batch MUST run over the events of one batch with the previous checkp
 
 #### Scenario: the checkpoint advances and never moves backwards
 
-- GIVEN a checkpoint at 10:00
-- WHEN a batch's last event is later than 10:00, or every event is at or before 10:00
+- GIVEN a checkpoint at `(10:00, 5)`
+- WHEN a batch's last event is later than `(10:00, 5)`, or every event is at or before it
 - THEN the next checkpoint MUST be the batch's last event, or remain the previous checkpoint
 - Acceptance:
   tests/unit/di_effect_data/cdc/test_micro_batch.py::test_the_checkpoint_advances_and_never_moves_backwards

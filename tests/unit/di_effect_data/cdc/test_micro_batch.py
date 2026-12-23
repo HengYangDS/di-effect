@@ -55,9 +55,11 @@ def test_late_events_are_routed_against_the_previous_watermark() -> None:
     fresh = _event("2", "2026-01-02T10:01:00", 11)
     watermark = _watermark("2026-01-02T10:00:00")
 
-    dropped = run_micro_batch([late, fresh], watermark=watermark, policy="drop")
+    on_watermark = _event("0", "2026-01-02T10:00:00", 9)
+
+    dropped = run_micro_batch([late, fresh, on_watermark], watermark=watermark, policy="drop")
+    assert [event["pk"] for event in dropped.accepted] == ["0", "2"]
     assert [event["pk"] for event in dropped.dropped] == ["1"]
-    assert [event["pk"] for event in dropped.accepted] == ["2"]
     assert dropped.quarantined == ()
 
     reprocessed = run_micro_batch([late, fresh], watermark=watermark, policy="reprocess")
@@ -76,6 +78,8 @@ def test_an_unknown_policy_is_refused() -> None:
         run_micro_batch([], policy="ignore")
     with pytest.raises(ValueError, match="late policy"):
         run_micro_batch([_event("1", "2026-01-02T10:01:00", 1)], policy="ignore")
+    with pytest.raises(ValueError, match="late policy"):
+        run_micro_batch([], policy=None)  # type: ignore[arg-type]
 
 
 def test_the_watermark_advances_and_never_moves_backwards() -> None:
@@ -104,6 +108,14 @@ def test_the_checkpoint_advances_and_never_moves_backwards() -> None:
     assert later.checkpoint["last_source_ts"] == "2026-01-02T10:02:00"
     assert later.checkpoint["last_source_seq"] == 7
 
+    same_time_next_seq = run_micro_batch(
+        [_event("5", "2026-01-02T10:00:00", 6)],
+        checkpoint=prior,
+    )
+    assert same_time_next_seq.checkpoint is not None
+    assert same_time_next_seq.checkpoint["last_source_ts"] == "2026-01-02T10:00:00"
+    assert same_time_next_seq.checkpoint["last_source_seq"] == 6
+
     older = run_micro_batch(
         [_event("3", "2026-01-02T09:00:00", 1), _event("4", "2026-01-02T10:00:00", 5)],
         checkpoint=prior,
@@ -124,3 +136,58 @@ def test_an_empty_batch_keeps_the_checkpoint_and_watermark() -> None:
     first = run_micro_batch([])
     assert first.checkpoint is None
     assert first.watermark is None
+
+
+def test_the_first_batch_builds_checkpoint_and_watermark_and_accepts_all_events() -> None:
+    event = _event("1", "2026-01-02T09:59:00", 3)
+    result = run_micro_batch([event], table="trades", job="feed", policy="drop")
+    assert [row["pk"] for row in result.accepted] == ["1"]
+    assert result.checkpoint is not None
+    assert result.checkpoint["table"] == "trades"
+    assert result.checkpoint["last_source_ts"] == "2026-01-02T09:59:00"
+    assert result.watermark is not None
+    assert result.watermark["job"] == "feed"
+    assert result.watermark["event_time"] == "2026-01-02T09:59:00"
+
+
+def test_the_routed_events_are_normalized() -> None:
+    raw = {
+        "pk": 7,
+        "op": "R",
+        "source_ts": "2026-01-02T10:01:00",
+        "ingest_ts": "2026-01-02T10:01:01",
+        "payload": {"a": 1},
+    }
+    result = run_micro_batch([raw])
+    accepted = result.accepted[0]
+    assert accepted["pk"] == "7"
+    assert accepted["op"] == "c"
+    assert accepted["known_from"] == "2026-01-02T10:01:01"
+    assert str(accepted["hash"]).startswith("sha256:")
+
+
+def test_the_callers_table_and_job_override_the_previous_names() -> None:
+    prior_checkpoint = _checkpoint("2026-01-02T10:00:00", 5)
+    prior_watermark = _watermark("2026-01-02T10:00:00")
+    result = run_micro_batch(
+        [_event("1", "2026-01-02T10:01:00", 6)],
+        checkpoint=prior_checkpoint,
+        watermark=prior_watermark,
+        table="trades",
+        job="feed",
+    )
+    assert result.checkpoint is not None
+    assert result.checkpoint["table"] == "trades"
+    assert result.watermark is not None
+    assert result.watermark["job"] == "feed"
+    assert result.watermark["table_name"] == "trades"
+
+    kept = run_micro_batch(
+        [_event("1", "2026-01-02T10:01:00", 6)],
+        checkpoint=prior_checkpoint,
+        watermark=prior_watermark,
+    )
+    assert kept.checkpoint is not None
+    assert kept.checkpoint["table"] == "orders"
+    assert kept.watermark is not None
+    assert kept.watermark["job"] == "cdc"

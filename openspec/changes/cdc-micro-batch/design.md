@@ -39,10 +39,23 @@ late policy must read the watermark the previous batch reached.
   checkpoint back.
 - **The batch result lists normalized events.** `accepted`, `dropped` and `quarantined` hold the
   events after `normalize_cdc_event`; the caller builds claims or merges the zipper from
-  `accepted`. The next checkpoint and watermark use the same `table`, `job` and `table_name`
-  the previous ones name unless the caller passes another.
-- **An unknown late policy is refused even for an empty batch.** It is read with
+  `accepted`. An explicit `table` or `job` argument names the next checkpoint and watermark;
+  without one they keep the name the previous state carries, and the first batch uses `orders`
+  and `cdc`.
+- **An unknown late policy is refused even for an empty batch.** `None` and any value outside
+  `drop`, `reprocess` and `quarantine` raise `ValueError`; otherwise the policy is read with
   `read_late_policy`, the same reader the pipeline metadata uses.
+- **A split state starts the checkpoint from the batch.** When a caller passes a watermark but
+  no checkpoint, the next checkpoint is built from the batch even if it lies behind the
+  watermark; only the watermark stays forward.
+
+### Alternatives
+
+- **Returning a checkpoint only for events the policy accepted.** A dropped or quarantined event
+  is still read from the source, so advancing the checkpoint past it keeps it from being read
+  again; the watermark already blocks anything older.
+- **Comparing the checkpoint only by `source_ts`.** Two events can share a source time, so the
+  position compares by `source_ts` and `source_seq` as `checkpoint_sort_key` does.
 
 ## Risks / Trade-offs
 
