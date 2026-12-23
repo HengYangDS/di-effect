@@ -114,8 +114,8 @@ the earlier verdict and its rule version.
 ## Two-Source Compare and the Gate
 
 `di_effect_data.contract.compare.compare_sources(contract, claims, left=..., right=..., as_of=k,
-pending=(), previous_verdicts=())` compares the corrected views of two sources at the same
-knowledge cutoff and returns a `CompareResult`:
+pending=(), previous_verdicts=(), falsifications=())` compares the corrected views of two sources
+at the same knowledge cutoff and returns a `CompareResult`:
 
 - A key missing from one side is a `missing` difference. On both sides, each field of the
   contract's `comparison.fields` is compared: `exact` compares text, `decimal` rounds both values
@@ -130,6 +130,16 @@ knowledge cutoff and returns a `CompareResult`:
 - On `pass`, one verdict row is written per compared key: the winner is the first arbitration
   candidate present, the input digest covers both corrected views at `k`, the evidence reference
   names the compare evidence row, and `supersedes` names the earlier verdict for the key.
+- A cross-table falsification finding is a mapping that names a `pk`, with optional `table` and
+  `reason`. A finding on a key in the partition blocks the gate with reason `falsified` and is
+  reported on `falsifications` as `pk`, `table` and `reason`; it derives no value, adds no
+  difference row and publishes no verdict. A finding on another key does not block, and a finding
+  without a `pk` raises `ValueError`.
+- The flip guard compares a passing compare's winners with the last published verdict: the latest
+  row of `previous_verdicts` for the key at or before `as_of` whose `gate` is `pass` or absent. A
+  changed winner blocks the gate with reason `flip`, publishes no verdict and is reported on
+  `flips` as `pk`, `previous_winner`, `winner` and `previous_verdict`. A vendor claim whose
+  `known_from` is later than the published verdict's that wins by priority is not a flip.
 
 A correction published at a later cutoff `k2` changes the corrected view only from `k2` on, so a
 rerun at `k2` passes when the views agree, while a read at `k1` still returns the old difference,

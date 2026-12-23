@@ -50,6 +50,8 @@ class CompareResult:
     issues: tuple[Row, ...]
     reasons: tuple[str, ...]
     checked_keys: int
+    falsifications: tuple[Row, ...]
+    flips: tuple[Row, ...]
 
 
 def compare_sources(
@@ -61,6 +63,7 @@ def compare_sources(
     as_of: str,
     pending: Iterable[Mapping[str, object]] = (),
     previous_verdicts: Iterable[Mapping[str, object]] = (),
+    falsifications: Iterable[Mapping[str, object]] = (),
 ) -> CompareResult:
     """Compare two sources' corrected views at one knowledge cutoff and return the gate."""
     claim_list = list(claims)
@@ -75,6 +78,7 @@ def compare_sources(
     issues = left_view.issues + right_view.issues
     keys = sorted(set(left_rows) | set(right_rows))
     all_keys = sorted({str(row["pk"]) for row in (*left_view.rows, *right_view.rows)})
+    matched_falsifications = _falsifications(falsifications, all_keys)
     reasons: list[str] = []
     if differences:
         reasons.append("difference")
@@ -86,29 +90,39 @@ def compare_sources(
         reasons.append("source_missing")
     if any(_pending_touches(entry, all_keys) for entry in pending):
         reasons.append("pending_correction")
+    if matched_falsifications:
+        reasons.append("falsified")
     gate = _gate(differences, conflicts, issues, reasons)
-    evidence = evidence_row(
-        kind="compare",
-        dataset=str(contract["id"]),
-        pk=None,
-        known_from=as_of,
-        reference=f"{contract['id']}:{left}:{right}:{as_of}",
-        detail={"left": left, "right": right, "differences": len(differences), "gate": gate},
-    )
+    reference = f"{contract['id']}:{left}:{right}:{as_of}"
+    flips: tuple[Row, ...] = ()
     verdicts: tuple[Row, ...] = ()
     if gate == "pass":
-        verdicts = tuple(
+        candidate = tuple(
             _verdicts(
                 contract,
                 keys,
                 left,
                 right,
                 as_of,
-                str(evidence["reference"]),
+                reference,
                 _input_digest(left_rows, right_rows),
                 previous_verdicts,
             )
         )
+        flips = tuple(_flips(candidate, left_rows, right_rows, previous_verdicts, as_of))
+        if flips:
+            gate = "block"
+            reasons.append("flip")
+        else:
+            verdicts = candidate
+    evidence = evidence_row(
+        kind="compare",
+        dataset=str(contract["id"]),
+        pk=None,
+        known_from=as_of,
+        reference=reference,
+        detail={"left": left, "right": right, "differences": len(differences), "gate": gate},
+    )
     return CompareResult(
         gate=gate,
         differences=tuple(differences),
@@ -118,6 +132,8 @@ def compare_sources(
         issues=tuple(issues),
         reasons=tuple(reasons),
         checked_keys=len(keys),
+        falsifications=tuple(matched_falsifications),
+        flips=flips,
     )
 
 
@@ -225,13 +241,79 @@ def _field_difference(
     return None
 
 
+def _falsifications(findings: Iterable[Mapping[str, object]], keys: list[str]) -> list[Row]:
+    partition = set(keys)
+    matched: list[Row] = []
+    for finding in findings:
+        pk = finding.get("pk")
+        if not isinstance(pk, str) or not pk.strip():
+            raise ValueError("a falsification finding must name a non-empty pk")
+        if pk not in partition:
+            continue
+        matched.append(
+            {
+                "pk": pk,
+                "table": str(finding.get("table") or ""),
+                "reason": str(finding.get("reason") or ""),
+            }
+        )
+    return matched
+
+
+def _flips(
+    verdicts: tuple[Row, ...],
+    left_rows: Mapping[str, Row],
+    right_rows: Mapping[str, Row],
+    previous_verdicts: Iterable[Mapping[str, object]],
+    as_of: str,
+) -> list[Row]:
+    published = _previous_by_pk(previous_verdicts, as_of)
+    flips: list[Row] = []
+    for verdict in verdicts:
+        pk = str(verdict["pk"])
+        before = published.get(pk)
+        if before is None or before.get("winner") in (None, verdict["winner"]):
+            continue
+        if _later_observation(str(verdict["winner"]), before, pk, left_rows, right_rows):
+            continue
+        flips.append(
+            {
+                "pk": pk,
+                "previous_winner": before.get("winner"),
+                "winner": verdict["winner"],
+                "previous_verdict": before.get("verdict_id"),
+            }
+        )
+    return flips
+
+
+def _later_observation(
+    winner: str,
+    before: Mapping[str, object],
+    pk: str,
+    left_rows: Mapping[str, Row],
+    right_rows: Mapping[str, Row],
+) -> bool:
+    row = next(
+        (
+            candidate
+            for candidate in (left_rows.get(pk), right_rows.get(pk))
+            if candidate is not None and candidate.get("source") == winner
+        ),
+        None,
+    )
+    if row is None or row.get("source_kind") != "vendor":
+        return False
+    return parse_ts(str(row["known_from"])) > parse_ts(str(before["known_from"]))
+
+
 def _gate(
     differences: list[Row],
     conflicts: tuple[Row, ...],
     issues: tuple[Row, ...],
     reasons: list[str],
 ) -> str:
-    if differences or conflicts or issues:
+    if differences or conflicts or issues or "falsified" in reasons:
         return "block"
     if "source_missing" in reasons or "pending_correction" in reasons:
         return "unknown"
@@ -268,16 +350,18 @@ def _pending_touches(entry: Mapping[str, object], keys: list[str]) -> bool:
 
 def _previous_by_pk(
     previous_verdicts: Iterable[Mapping[str, object]], as_of: str
-) -> dict[str, str]:
+) -> dict[str, Mapping[str, object]]:
     cutoff = parse_ts(as_of)
     previous: dict[str, Mapping[str, object]] = {}
     for row in previous_verdicts:
+        if row.get("gate") not in (None, "pass"):
+            continue
         if parse_ts(str(row["known_from"])) > cutoff:
             continue
         pk = str(row["pk"])
         if pk not in previous or str(row["known_from"]) >= str(previous[pk]["known_from"]):
             previous[pk] = row
-    return {pk: str(row["verdict_id"]) for pk, row in previous.items()}
+    return previous
 
 
 def _verdicts(
@@ -297,7 +381,9 @@ def _verdicts(
     if not isinstance(rule, Mapping):
         raise TypeError("dataset contract arbitration rule must be a mapping")
     winner = _winner(rule, (left, right))
-    previous = _previous_by_pk(previous_verdicts, as_of)
+    previous = {
+        pk: str(row["verdict_id"]) for pk, row in _previous_by_pk(previous_verdicts, as_of).items()
+    }
     return [
         verdict_row(
             contract,
