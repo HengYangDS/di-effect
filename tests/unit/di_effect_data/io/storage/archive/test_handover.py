@@ -79,12 +79,14 @@ def test_a_clean_archive_is_retirable_and_its_files_are_unchanged(archive: Path)
         for path in _listed(archive)
     }
 
-    report = verify_handover(BARS, archive)
+    report = verify_handover(BARS, archive, migrated_days=(FIRST, SECOND))
 
     assert report.retirable
     assert report.reconciliation.clean
     assert report.reconciliation.checked == (FIRST, SECOND)
     assert report.files_unchanged
+    assert report.unexpected == ()
+    assert report.unmigrated == ()
     assert {
         path: (path.stat().st_ino, sha256(path.read_bytes()).hexdigest())
         for path in _listed(archive)
@@ -107,7 +109,7 @@ def test_a_finding_keeps_the_archive_from_retiring(archive: Path) -> None:
     manifest_path = archive / "bars" / MANIFEST
     manifest_before = manifest_path.read_bytes()
 
-    report = verify_handover(BARS, archive)
+    report = verify_handover(BARS, archive, migrated_days=(FIRST, SECOND))
 
     assert not report.retirable
     assert not report.reconciliation.clean
@@ -129,7 +131,7 @@ def test_a_file_changed_during_the_check_is_not_retirable(
 
     monkeypatch.setattr(handover_module, "reconcile_manifest", corrupting)
 
-    report = verify_handover(BARS, archive)
+    report = verify_handover(BARS, archive, migrated_days=(FIRST, SECOND))
 
     assert not report.files_unchanged
     assert not report.retirable
@@ -150,7 +152,7 @@ def test_a_file_replaced_with_the_same_bytes_is_not_retirable(
 
     monkeypatch.setattr(handover_module, "reconcile_manifest", replacing)
 
-    report = verify_handover(BARS, archive)
+    report = verify_handover(BARS, archive, migrated_days=(FIRST, SECOND))
 
     assert not report.files_unchanged
     assert not report.retirable
@@ -159,7 +161,7 @@ def test_a_file_replaced_with_the_same_bytes_is_not_retirable(
 def test_a_missing_listed_file_keeps_the_archive_from_retiring(archive: Path) -> None:
     (archive / "bars" / "dt=2026-01-02" / PART_FILE).unlink()
 
-    report = verify_handover(BARS, archive)
+    report = verify_handover(BARS, archive, migrated_days=(FIRST, SECOND))
 
     assert not report.retirable
     assert not report.files_unchanged
@@ -169,9 +171,72 @@ def test_a_missing_listed_file_keeps_the_archive_from_retiring(archive: Path) ->
     assert {(identity.day, identity.path) for identity in report.files} == {(SECOND, PART_FILE)}
 
 
+def test_an_unmigrated_day_keeps_the_archive_from_retiring(archive: Path) -> None:
+    report = verify_handover(BARS, archive, migrated_days=(FIRST,))
+
+    assert report.reconciliation.clean
+    assert report.files_unchanged
+    assert report.unexpected == ()
+    assert report.unmigrated == (SECOND,)
+    assert not report.retirable
+
+
+def test_leftover_entries_keep_the_archive_from_retiring(archive: Path) -> None:
+    home = archive / "bars"
+    (home / "_writer.lock").write_bytes(b"")
+    (home / "_staging").mkdir()
+    (home / "dt=2026-01-09").mkdir()
+    extra = home / "dt=2026-01-02" / "part-1.parquet"
+    extra.write_bytes(b"")
+
+    report = verify_handover(BARS, archive, migrated_days=(FIRST, SECOND))
+
+    assert report.reconciliation.clean
+    assert report.files_unchanged
+    assert report.unmigrated == ()
+    assert report.unexpected == (
+        "_staging",
+        "_writer.lock",
+        "dt=2026-01-02/part-1.parquet",
+        "dt=2026-01-09",
+    )
+    assert not report.retirable
+    assert (home / "_writer.lock").exists()
+    assert extra.exists()
+
+
+def test_a_listed_file_in_a_subdirectory_is_accounted_for(archive: Path) -> None:
+    home = archive / "bars"
+    directory = home / "dt=2026-01-02"
+    (directory / "sub").mkdir()
+    (directory / PART_FILE).rename(directory / "sub" / PART_FILE)
+    manifest = read_manifest(home / MANIFEST)
+    assert manifest is not None
+    entry = manifest.partitions[FIRST.isoformat()]
+    nested = evolve(
+        entry,
+        files=(PartitionFile(path=f"sub/{PART_FILE}", size=entry.files[0].size),),
+    )
+    (home / MANIFEST).write_bytes(
+        manifest_bytes(
+            evolve(manifest, partitions={**manifest.partitions, FIRST.isoformat(): nested})
+        )
+    )
+
+    report = verify_handover(BARS, archive, migrated_days=(FIRST, SECOND))
+
+    assert report.reconciliation.clean
+    assert report.unexpected == ()
+    assert report.retirable
+    assert {(identity.day, identity.path) for identity in report.files} == {
+        (FIRST, f"sub/{PART_FILE}"),
+        (SECOND, PART_FILE),
+    }
+
+
 def test_a_missing_manifest_is_refused(tmp_path: Path) -> None:
     with pytest.raises(ArchiveError):
-        verify_handover(BARS, tmp_path)
+        verify_handover(BARS, tmp_path, migrated_days=(FIRST, SECOND))
 
 
 def test_a_foreign_manifest_is_refused(archive: Path) -> None:
@@ -181,7 +246,7 @@ def test_a_foreign_manifest_is_refused(archive: Path) -> None:
     (home / MANIFEST).write_bytes(manifest_bytes(evolve(manifest, dataset="other")))
 
     with pytest.raises(ArchiveError):
-        verify_handover(BARS, archive)
+        verify_handover(BARS, archive, migrated_days=(FIRST, SECOND))
 
 
 def test_a_read_only_archive_root_passes_the_handover_check(archive: Path) -> None:
@@ -194,7 +259,7 @@ def test_a_read_only_archive_root_passes_the_handover_check(archive: Path) -> No
         for item in (*directories, archive):
             item.chmod(0o555)
 
-        report = verify_handover(BARS, archive)
+        report = verify_handover(BARS, archive, migrated_days=(FIRST, SECOND))
 
         assert report.retirable
         assert report.reconciliation.clean

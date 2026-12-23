@@ -90,15 +90,24 @@ handover before retiring it:
 ```python
 from di_effect_data.io.storage.archive.handover import verify_handover
 
-report = verify_handover(BARS, "/data/archive")
-assert report.retirable, (report.reconciliation.findings, report.files_unchanged)
+report = verify_handover(BARS, "/data/archive", migrated_days=migrated)
+assert report.retirable, (
+    report.reconciliation.findings,
+    report.files_unchanged,
+    report.unexpected,
+    report.unmigrated,
+)
 ```
 
 `verify_handover` runs reconciliation and reports the dataset retirable only when reconciliation is
-clean and every listed file and the manifest kept their inode and SHA-256 across the check. It
-writes nothing and works on a read-only root; a finding, a missing file, or a file or manifest
-changed during the check keeps the dataset from retiring. It raises `ArchiveError` for an archive
-with no manifest or one written for another declaration.
+clean, every listed file and the manifest kept their inode and SHA-256 across the check, the
+caller names every listed day as migrated to the lake and reconciled, and the dataset directory
+holds only the manifest and the listed partitions and files. It writes nothing and works on a
+read-only root. A finding, a missing file, a file or manifest changed during the check, an
+unexpected entry (old export residue such as `_writer.lock` or `_staging`, an unlisted partition
+directory, or a file a listing does not name) or an unmigrated listed day keeps the dataset from
+retiring, and the report names each one. It raises `ArchiveError` for an archive with no manifest
+or one written for another declaration.
 
 ## The checksum
 
