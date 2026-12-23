@@ -112,6 +112,7 @@ refresh this block.
 | `data_platform` | `archive`              |              1 | `spec-source` | `spec source`                 |
 | `data_platform` | `lakehouse`            |              1 | `spec-source` | `spec source`                 |
 | `data_platform` | `research`             |              1 | `spec-source` | `spec source`                 |
+| `data_platform` | `compare`              |              1 | `spec-source` | `spec source`                 |
 
 <!-- /DOC-AUTO -->
 

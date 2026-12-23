@@ -201,28 +201,47 @@ catalog.
 `di_effect_data.io.storage.lakehouse.verdicts` keeps the verdicts of
 [`compare_sources`](domain-and-contract.md#two-source-compare-and-the-gate) in two append-only
 tables of the catalog's `main` schema: `lake_verdicts`, one row for each key and publication, and
-`lake_compare_evidence`, one row for each published compare. Create them once, before any check:
+`lake_compare_evidence`, one row for each published compare. Its input, one dataset's
+claims, is kept in a table of its own by `lakehouse.claims`. Create the tables once, before any check:
 
 ```python
 from di_effect_data.contract.compare import compare_sources
-from di_effect_data.io.storage.lakehouse import verdicts
+from di_effect_data.io.storage.lakehouse import claims, verdicts
 
+claims.ensure_claims_table(connection, "raw.bar_claims")
 verdicts.ensure_verdict_log(connection)
+claims.append_claims(connection, "raw.bar_claims", vendor_claims)
+
+
 
 snapshot = ducklake.list_ducklake_snapshots(connection)[-1].snapshot_id
-claims = read_claims(connection, "curated.claims", snapshot=snapshot)
+day = claims.read_claims(
+    connection, "raw.bar_claims", valid_from=start, valid_to=end, snapshot=snapshot
+)
 previous = verdicts.last_verdicts(
-    connection, contract["id"], {row["pk"] for row in claims}, as_of=k, snapshot=snapshot
+    connection, contract["id"], {row["pk"] for row in day}, as_of=k, snapshot=snapshot
 )
 result = compare_sources(
-    contract, claims, left="vendor_a", right="vendor_b", as_of=k, previous_verdicts=previous
+    contract, day, left="vendor_a", right="vendor_b", as_of=k, previous_verdicts=previous
 )
 if result.gate == "pass":
-    verdicts.publish_verdicts(connection, result, tables=["curated.claims"], snapshot=snapshot)
+    verdicts.publish_verdicts(
+        connection, result, tables=["raw.bar_claims"], snapshot=snapshot, write=write_bars
+    )
+
 ```
 
-`read_claims` stands for the caller's own read of its claims table. Read every input at the same
-snapshot, and name every table one was read from: pending corrections, falsifications and coverage
+`vendor_claims` are rows as `build_claim` and `build_correction` return them, and `write_bars` is the
+caller's own function that writes the admitted values through the connection it is given.
+
+Give each dataset its own claims table, because a publication is refused when a table that its
+compare read has changed. `append_claims` stores a claim once under its id: one that arrives again is
+skipped and keeps its first times, and a stored id with other content raises `LakeError`. A
+claim's `known_from` is when the platform publishes it, so give new claims the present time.
+`read_claims` selects the keys with a claim valid from within the range and returns every claim of
+those keys, so a correction without a valid time of its own is included.
+
+Read every input at the same snapshot, and name every table one was read from: pending corrections, falsifications and coverage
 count as the claims do. The cutoff `k` is UTC. The publication appends the verdicts and their
 evidence row in one commit that rests on those tables, as the section above describes, and checks
 each key against the log:
@@ -238,6 +257,10 @@ each key against the log:
 Another dataset's publication costs an attempt and no more. `last_verdicts` returns each key's
 verdict with the latest knowledge time up to a cutoff. A verdict for that cutoff may still be
 published later, so a backtest passes `snapshot` to read what the log held at its own time.
+
+`write` runs after the verdicts are appended and before the commit, so a value and its verdict are
+stored together or not at all. It does not run when the verdicts were already published. The
+[compare example](../../../examples/data_platform/compare/README.md) is a daily job built this way.
 
 The log does not hold blocked compares, differences or the published values. A pass whose keys are
 all masked has no verdict and stores nothing. A release is stored as its id inside the evidence

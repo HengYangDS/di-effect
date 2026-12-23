@@ -18,6 +18,7 @@ from di_effect_orchestration.platforms.dagster import merge_dagster_definitions
 
 # isort: split
 from examples.data_platform.archive._projections import build_archive_dagster_projection_bundle
+from examples.data_platform.compare._projections import build_compare_dagster_projection_bundle
 from examples.data_platform.hot_path._projections import (
     build_hot_path_l1_skeleton_dagster_projection_bundle,
 )
@@ -55,7 +56,8 @@ def _definitions() -> object:
     archive = build_archive_dagster_projection_bundle().projection("definitions")
     lake = build_lake_export_dagster_projection_bundle().projection("definitions")
     research = build_research_dagster_projection_bundle().projection("definitions")
-    return merge_dagster_definitions((quant_daily, hot_path, archive, lake, research))
+    compare = build_compare_dagster_projection_bundle().projection("definitions")
+    return merge_dagster_definitions((quant_daily, hot_path, archive, lake, research, compare))
 
 
 # ============================================================================

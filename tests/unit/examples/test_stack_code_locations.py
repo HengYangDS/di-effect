@@ -46,6 +46,7 @@ _HOT_PATH_PROJECTIONS = "examples.data_platform.hot_path._projections"
 _ARCHIVE_PROJECTIONS = "examples.data_platform.archive._projections"
 _LAKEHOUSE_PROJECTIONS = "examples.data_platform.lakehouse._projections"
 _RESEARCH_PROJECTIONS = "examples.data_platform.research._projections"
+_COMPARE_PROJECTIONS = "examples.data_platform.compare._projections"
 _DATA_MAP_PATH = Path("build/runtime/work/examples/hot_path/data_map.json")
 _SHARED_FORBIDDEN_TOKENS = ("from di_effect_data.pipeline.dsl.steps import", "@step(")
 _FORBIDDEN_PROVIDER_TOKENS = {
@@ -338,6 +339,22 @@ def test_dagster_repository_builds_definitions_through_projection_bundles(
         ),
     )
 
+    def _build_compare_dagster_projection_bundle() -> _FakeBundle:
+        build_calls["compare"] = {}
+        definitions = _FakeDefinitions(
+            ["daily_two_source_compare"], ["daily_two_source_compare_schedule"]
+        )
+        return _FakeBundle({"definitions": definitions}, {})
+
+    monkeypatch.setitem(
+        sys.modules,
+        _COMPARE_PROJECTIONS,
+        module_double(
+            _COMPARE_PROJECTIONS,
+            build_compare_dagster_projection_bundle=_build_compare_dagster_projection_bundle,
+        ),
+    )
+
     module = _import_fresh(_DAGSTER_REPOSITORY_MODULE)
 
     assert build_calls == {
@@ -349,6 +366,7 @@ def test_dagster_repository_builds_definitions_through_projection_bundles(
         "archive": {},
         "lakehouse": {},
         "research": {},
+        "compare": {},
     }
     assert module.defs.jobs == [
         "quant_daily_demo",
@@ -356,6 +374,7 @@ def test_dagster_repository_builds_definitions_through_projection_bundles(
         "archive_bars_reconcile",
         "lake_bars_export",
         "research_bar_factors",
+        "daily_two_source_compare",
     ]
     assert module.defs.schedules == [
         "quant_daily_demo_schedule",
@@ -363,6 +382,7 @@ def test_dagster_repository_builds_definitions_through_projection_bundles(
         "archive_bars_reconcile_schedule",
         "lake_bars_export_schedule",
         "research_bar_factors_schedule",
+        "daily_two_source_compare_schedule",
     ]
 
 

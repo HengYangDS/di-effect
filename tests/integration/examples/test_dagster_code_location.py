@@ -91,12 +91,14 @@ def test_the_code_location_loads_with_its_jobs_schedules_and_sensor() -> None:
 
     assert {
         "archive_bars_reconcile",
+        "daily_two_source_compare",
         "hot_path_l1_skeleton",
         "lake_bars_export",
         "research_bar_factors",
     } <= jobs
     assert {
         "archive_bars_reconcile_schedule",
+        "daily_two_source_compare_schedule",
         "lake_bars_export_schedule",
         "research_bar_factors_schedule",
     } <= schedules

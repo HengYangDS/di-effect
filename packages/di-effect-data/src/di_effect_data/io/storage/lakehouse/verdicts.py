@@ -13,6 +13,7 @@ Boundary: No compare, claims table or published value; no blocked compare or rep
 # ============================================================================
 
 import json
+from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -25,7 +26,12 @@ from di_effect_data.contract.compare import CompareResult
 from di_effect_data.io.storage.ducklake import DuckLakeCommit
 from di_effect_data.io.storage.ducklake import run_ducklake_transaction
 from di_effect_data.io.storage.lakehouse._duckdb import execute
-from di_effect_data.io.storage.lakehouse._duckdb import fetch
+from di_effect_data.io.storage.lakehouse._records import INSTANT
+from di_effect_data.io.storage.lakehouse._records import append_records
+from di_effect_data.io.storage.lakehouse._records import declared
+from di_effect_data.io.storage.lakehouse._records import in_stored_form
+from di_effect_data.io.storage.lakehouse._records import instant_text
+from di_effect_data.io.storage.lakehouse._records import read_records
 from di_effect_data.io.storage.lakehouse.checked_write import StaleCheckError
 from di_effect_data.io.storage.lakehouse.checked_write import run_checked_write
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
@@ -38,7 +44,6 @@ from di_effect_data.io.storage.lakehouse.dataset import plain_identifier
 VERDICT_TABLE = "lake_verdicts"
 EVIDENCE_TABLE = "lake_compare_evidence"
 
-_INSTANT = "TIMESTAMP WITH TIME ZONE"
 _VERDICT_COLUMNS: tuple[tuple[str, str], ...] = (
     ("verdict_id", "VARCHAR"),
     ("dataset", "VARCHAR"),
@@ -48,7 +53,7 @@ _VERDICT_COLUMNS: tuple[tuple[str, str], ...] = (
     ("rule_version", "VARCHAR"),
     ("input_digest", "VARCHAR"),
     ("evidence_ref", "VARCHAR"),
-    ("known_from", _INSTANT),
+    ("known_from", INSTANT),
     ("supersedes", "VARCHAR"),
     ("gate", "VARCHAR"),
 )
@@ -56,14 +61,8 @@ _EVIDENCE_COLUMNS: tuple[tuple[str, str], ...] = (
     ("reference", "VARCHAR"),
     ("kind", "VARCHAR"),
     ("dataset", "VARCHAR"),
-    ("known_from", _INSTANT),
+    ("known_from", INSTANT),
     ("detail", "VARCHAR"),
-)
-_FORMAT = "%Y-%m-%dT%H:%M:%S"
-# Going through the epoch gives UTC text whatever the connection's time zone is.
-_VERDICT_SELECT = ", ".join(
-    f"strftime(make_timestamp(epoch_us({name})), '{_FORMAT}')" if kind == _INSTANT else name
-    for name, kind in _VERDICT_COLUMNS
 )
 
 # ============================================================================
@@ -83,8 +82,7 @@ def ensure_verdict_log(connection: object, *, alias: str = "lake") -> None:
             (VERDICT_TABLE, _VERDICT_COLUMNS),
             (EVIDENCE_TABLE, _EVIDENCE_COLUMNS),
         ):
-            declared = ", ".join(f"{name} {kind}" for name, kind in columns)
-            execute(lake, f"CREATE TABLE IF NOT EXISTS {alias}.{table} ({declared})")
+            execute(lake, f"CREATE TABLE IF NOT EXISTS {alias}.{table} ({declared(columns)})")
 
     run_ducklake_transaction(connection, create, alias=alias)
 
@@ -128,6 +126,7 @@ def publish_verdicts(
     *,
     tables: Sequence[str],
     snapshot: int,
+    write: Callable[[object], None] | None = None,
     attempts: int = 10,
     alias: str = "lake",
 ) -> DuckLakeCommit[int]:
@@ -143,6 +142,9 @@ def publish_verdicts(
         tables: The ``namespace.table`` names of every input read from the lake: the claims, and
             pending corrections, falsifications or coverage when the compare took them from there.
         snapshot: The catalog snapshot they were read at.
+        write: Writes the published values through the connection, in the same transaction after the
+            verdicts, once per attempt. When it raises, nothing is stored. It does not run when the
+            verdicts were already published.
         attempts: The most transactions to try, at least one.
         alias: The name the lake catalog is attached under.
 
@@ -163,16 +165,23 @@ def publish_verdicts(
         raise LakeError(f"a compare whose gate is {result.gate!r} publishes no verdict")
     (evidence,) = result.evidence
     detail = evidence["detail"]
-    if not isinstance(detail, Mapping) or _text(detail["rules_as_of"]) != _text(
+    if not isinstance(detail, Mapping) or instant_text(detail["rules_as_of"]) != instant_text(
         evidence["known_from"]
     ):
         raise LakeError("a replay under older rules is not published")
     if parse_ts(str(evidence["known_from"])) > datetime.now(UTC):
         raise LakeError(f"the cutoff {evidence['known_from']} is in the future; give it in UTC")
-    verdicts = [{**row, "known_from": _text(row["known_from"])} for row in result.verdicts]
+    verdicts = [in_stored_form(row, _VERDICT_COLUMNS) for row in result.verdicts]
+
+    def publish(lake: object) -> int:
+        appended = _append(lake, verdicts, evidence, alias=alias)
+        if appended and write is not None:
+            write(lake)
+        return appended
+
     return run_checked_write(
         connection,
-        lambda lake: _append(lake, verdicts, evidence, alias=alias),
+        publish,
         tables=tables,
         snapshot=snapshot,
         attempts=attempts,
@@ -190,8 +199,9 @@ def _append(connection: object, verdicts: list[Row], evidence: Row, *, alias: st
     log = f"{alias}.{VERDICT_TABLE}"
     stored = {
         row["verdict_id"]: row
-        for row in _read(
+        for row in read_records(
             connection,
+            _VERDICT_COLUMNS,
             f"FROM {log} WHERE dataset = ? AND verdict_id IN (SELECT unnest(?::VARCHAR[]))",
             (evidence["dataset"], [row["verdict_id"] for row in verdicts]),
         )
@@ -204,13 +214,13 @@ def _append(connection: object, verdicts: list[Row], evidence: Row, *, alias: st
     last = {row["pk"]: row for row in _last(connection, log, str(evidence["dataset"]), pks, None)}
     for row in verdicts:
         _require_next(row, last.get(row["pk"]))
-    _insert(connection, log, _VERDICT_COLUMNS, verdicts)
+    append_records(connection, log, _VERDICT_COLUMNS, verdicts)
     detail = json.dumps(evidence["detail"], sort_keys=True)
-    _insert(
+    append_records(
         connection,
         f"{alias}.{EVIDENCE_TABLE}",
         _EVIDENCE_COLUMNS,
-        [{**evidence, "known_from": _text(evidence["known_from"]), "detail": detail}],
+        [{**evidence, "detail": detail}],
     )
     return len(verdicts)
 
@@ -236,36 +246,10 @@ def _last(
     """Return each key's verdict with the latest knowledge time, up to a cutoff when given."""
     known = "" if cutoff is None else " AND known_from <= ?"
     parameters: tuple[object, ...] = (dataset, list(pks))
-    return _read(
+    return read_records(
         connection,
+        _VERDICT_COLUMNS,
         f"FROM {log} WHERE dataset = ? AND pk IN (SELECT unnest(?::VARCHAR[])){known}"
         " QUALIFY row_number() OVER (PARTITION BY pk ORDER BY known_from DESC) = 1 ORDER BY pk",
         parameters if cutoff is None else (*parameters, cutoff),
     )
-
-
-def _read(connection: object, clauses: str, parameters: Sequence[object]) -> list[Row]:
-    """Return verdict rows in the form the compare gives them."""
-    names = [name for name, _ in _VERDICT_COLUMNS]
-    rows = fetch(connection, f"SELECT {_VERDICT_SELECT} {clauses}", parameters)
-    return [dict(zip(names, row, strict=True)) for row in rows]
-
-
-def _insert(
-    connection: object, table: str, columns: Sequence[tuple[str, str]], rows: Sequence[Row]
-) -> None:
-    """Append rows as one statement, one list parameter for each column."""
-    values = ", ".join(f"unnest(?::{kind}[])" for _, kind in columns)
-    execute(
-        connection,
-        f"INSERT INTO {table} SELECT {values}",
-        [
-            [parse_ts(str(row[name])) if kind == _INSTANT else row[name] for row in rows]
-            for name, kind in columns
-        ],
-    )
-
-
-def _text(value: object) -> str:
-    """Return a knowledge time in the one form the log is read back in."""
-    return parse_ts(str(value)).strftime(_FORMAT)

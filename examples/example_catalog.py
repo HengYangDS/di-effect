@@ -430,6 +430,13 @@ EXAMPLE_CATALOG = (
         support_boundary="research bar factors spec before Dagster projection",
     ),
     ExampleCatalogEntry(
+        "examples/data_platform/compare/pipeline.py",
+        subject="data_platform",
+        leaf="compare",
+        proof_kind="spec-source",
+        support_boundary="daily two-source compare spec before Dagster projection",
+    ),
+    ExampleCatalogEntry(
         "examples/data_platform/quant/daily_factor_pipeline.py",
         subject="data_platform",
         leaf="quant",

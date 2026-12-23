@@ -89,8 +89,10 @@ def _judge(as_of: str, *, rule_version: str = "arb-1", **options: object) -> Com
     )
 
 
-def _publish(lake: object, result: CompareResult) -> int:
-    return publish_verdicts(lake, result, tables=[CLAIMS], snapshot=3).value
+def _publish(
+    lake: object, result: CompareResult, *, write: Callable[[object], None] | None = None
+) -> int:
+    return publish_verdicts(lake, result, tables=[CLAIMS], snapshot=3, write=write).value
 
 
 def _stored(lake: object) -> tuple[int, int]:
@@ -159,6 +161,39 @@ def test_the_log_lives_in_the_catalog_it_is_asked_for(lake: object) -> None:
 
     assert _stored(lake) == (0, 0)
     assert len(last_verdicts(lake, DATASET, [AAPL], as_of=K1, alias="warehouse")) == 1
+
+
+def test_a_value_is_written_in_the_verdicts_transaction(lake: object) -> None:
+    lake.execute("CREATE TABLE lake.bars (pk VARCHAR)")  # type: ignore[attr-defined]
+    seen: list[tuple[int, int]] = []
+
+    def write(connection: object) -> None:
+        seen.append(_stored(connection))
+        connection.execute("INSERT INTO lake.bars VALUES ('AAPL')")  # type: ignore[attr-defined]
+
+    _publish(lake, _judge(K1), write=write)
+
+    assert seen == [(2, 1)]
+    assert lake.execute("SELECT * FROM lake.bars").fetchall() == [("AAPL",)]  # type: ignore[attr-defined]
+
+
+def test_a_failed_write_leaves_no_verdict(lake: object) -> None:
+    def write(_lake: object) -> None:
+        raise KeyError("no such value")
+
+    with pytest.raises(KeyError, match="no such value"):
+        _publish(lake, _judge(K1), write=write)
+
+    assert _stored(lake) == (0, 0)
+
+
+def test_a_repeated_publication_does_not_write_again(lake: object) -> None:
+    calls: list[object] = []
+
+    first = _publish(lake, _judge(K1), write=calls.append)
+    again = _publish(lake, _judge(K1), write=calls.append)
+
+    assert (first, again, len(calls)) == (2, 0, 1)
 
 
 def test_two_datasets_whose_ids_and_keys_join_alike_both_publish(lake: object) -> None:

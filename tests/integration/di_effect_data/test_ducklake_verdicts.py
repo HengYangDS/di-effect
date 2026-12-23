@@ -192,7 +192,7 @@ def _publish_overtaken(
         stderr=subprocess.STDOUT,
         text=True,
     )
-    insert = verdicts_module._insert
+    insert = verdicts_module.append_records
 
     def pausing(*arguments: object) -> None:
         # The log has been compared by now; the other process commits before this one does.
@@ -203,7 +203,7 @@ def _publish_overtaken(
     try:
         _await(gate / "ready", process)
         judged = day.judge(as_of)
-        monkeypatch.setattr(verdicts_module, "_insert", pausing)
+        monkeypatch.setattr(verdicts_module, "append_records", pausing)
         return day.publish(*judged)
     finally:
         process.kill()
