@@ -145,9 +145,9 @@ two sources at the same knowledge cutoff and returns a `CompareResult`:
   keys whose candidate winner differs from the last published verdict, a key with no published
   verdict included — larger than `gate.large_batch_threshold` blocks with reason
   `release_required`. A named `release` mapping naming non-empty text `id`, `approver` and
-  `released_at` lets the passing compare publish past both thresholds; it is reported on
-  `CompareResult.release` and named in the compare evidence row. An incomplete release raises
-  `ValueError`.
+  `released_at` lets the passing compare publish past both thresholds; when it does, it is
+  reported on `CompareResult.release` and named in the compare evidence row. A release passed when
+  nothing exceeded a threshold is recorded on neither. An incomplete release raises `ValueError`.
 
 A correction published at a later cutoff `k2` changes the corrected view only from `k2` on, so a
 rerun at `k2` passes when the views agree, while a read at `k1` still returns the old difference,

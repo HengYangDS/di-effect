@@ -121,7 +121,9 @@ def test_contract_refuses_an_invalid_gate_threshold(name: str, value: object) ->
     result = validate_dataset_contract(contract)
 
     assert not result.ok
-    assert "invalid_value" in _codes(result)
+    (finding,) = [item for item in result.issues if item.code == "invalid_value"]
+    assert finding.path == ("gate", name)
+    assert repr(value) in finding.message
 
 
 def test_contract_accepts_gate_thresholds() -> None:

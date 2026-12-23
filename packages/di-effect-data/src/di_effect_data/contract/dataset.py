@@ -456,7 +456,7 @@ def _gate_issues(contract: Mapping[str, object]) -> list[ValidationIssue]:
         issues.append(issue("gate must be fail-closed", code="not_fail_closed", path=("gate",)))
     issues.extend(
         issue(
-            f"gate {name} must be a non-negative integer",
+            f"gate {name} must be a non-negative integer, not {gate[name]!r}",
             code="invalid_value",
             path=("gate", name),
         )

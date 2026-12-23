@@ -308,7 +308,7 @@ def _threshold_reasons(
     flips: tuple[Row, ...],
     published: Mapping[str, Mapping[str, object]],
 ) -> list[str]:
-    """Return the threshold reasons a passing compare exceeds without a release."""
+    """Return the threshold reasons a passing compare exceeds."""
     flip_threshold, large_batch_threshold = _thresholds(contract)
     reasons: list[str] = []
     if len(flips) > flip_threshold:
@@ -327,13 +327,15 @@ def _threshold_reasons(
 
 def _thresholds(contract: Mapping[str, object]) -> tuple[int, int | None]:
     """Return the contract gate's flip threshold and large-batch threshold."""
-    gate = contract.get("gate")
-    if not isinstance(gate, Mapping):
+    if "gate" not in contract:
         return 0, None
+    gate = contract["gate"]
+    if not isinstance(gate, Mapping):
+        raise TypeError(f"dataset contract gate must be a mapping, not {gate!r}")
     flip = _non_negative(gate.get("flip_threshold", 0), "flip_threshold")
-    raw_large = gate.get("large_batch_threshold")
-    large = None if raw_large is None else _non_negative(raw_large, "large_batch_threshold")
-    return flip, large
+    if "large_batch_threshold" not in gate:
+        return flip, None
+    return flip, _non_negative(gate["large_batch_threshold"], "large_batch_threshold")
 
 
 def _non_negative(value: object, name: str) -> int:
