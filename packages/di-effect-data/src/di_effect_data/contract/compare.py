@@ -113,6 +113,8 @@ def compare_sources(  # noqa: PLR0913
     reference = f"{contract['id']}:{left}:{right}:{as_of}"
     if rules_at != as_of:
         reference = f"{reference}:{rules_at}"
+    digest = _input_digest(left_rows, right_rows)
+    reference = f"{reference}:{digest}"
     flips: tuple[Row, ...] = ()
     verdicts: tuple[Row, ...] = ()
     used_release: Row | None = None
@@ -127,7 +129,7 @@ def compare_sources(  # noqa: PLR0913
                 right,
                 as_of,
                 reference,
-                _input_digest(left_rows, right_rows),
+                digest,
                 published,
             )
         )
@@ -486,9 +488,9 @@ def _verdicts(
     published: Mapping[str, Mapping[str, object]],
 ) -> list[Row]:
     winner = winning_source(rule, (left, right))
-    previous = {pk: str(row["verdict_id"]) for pk, row in published.items()}
-    return [
-        verdict_row(
+    rows: list[Row] = []
+    for pk in keys:
+        row = verdict_row(
             contract,
             pk=pk,
             winner=winner,
@@ -496,8 +498,12 @@ def _verdicts(
             input_digest=input_digest,
             evidence_ref=evidence_ref,
             known_from=as_of,
-            supersedes=previous.get(pk),
             gate="pass",
         )
-        for pk in keys
-    ]
+        before = published.get(pk)
+        if before is not None:
+            # A rerun finds its own published verdict and supersedes what that one did.
+            own = before["verdict_id"] == row["verdict_id"]
+            row["supersedes"] = before.get("supersedes") if own else str(before["verdict_id"])
+        rows.append(row)
+    return rows

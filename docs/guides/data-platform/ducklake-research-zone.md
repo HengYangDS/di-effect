@@ -160,30 +160,27 @@ prove these with two operating-system processes, because one interpreter cannot.
 
 ## Check, then write: lock the write to the check's snapshot
 
-A check often reads one table and writes its result to another: a compare reads claims and writes
-verdicts. DuckLake sees no conflict when the claims change in between, so the verdict commits
-although it is out of date. `run_checked_write` in `di_effect_data.io.storage.lakehouse.checked_write`
+A check often reads one table and writes its result to another. DuckLake sees no conflict when the
+first table changes in between, so the result commits although it is out of date. `run_checked_write` in `di_effect_data.io.storage.lakehouse.checked_write`
 refuses that write. Read every input at one snapshot, decide, then write under the lock:
 
 ```python
 from di_effect_data.io.storage.lakehouse.checked_write import run_checked_write
 
 snapshot = ducklake.list_ducklake_snapshots(connection)[-1].snapshot_id
-claims = ducklake.read_ducklake_dataset(connection, "curated.claims", snapshot=snapshot)
-published = ducklake.read_ducklake_dataset(connection, "curated.verdicts", snapshot=snapshot)
-verdicts = judge(claims, published)
+bars = ducklake.read_ducklake_dataset(connection, "curated.bars", snapshot=snapshot)
+findings = inspect(bars)
 
 run_checked_write(
     connection,
-    lambda lake: ducklake.write_ducklake_dataset(lake, "curated.verdicts", verdicts, mode="append"),
-    tables=["curated.claims", "curated.verdicts"],
+    lambda lake: ducklake.write_ducklake_dataset(lake, "research.findings", findings, mode="append"),
+    tables=["curated.bars"],
     snapshot=snapshot,
 )
 ```
 
-Name every table the decision rests on, the verdict table included when the last published verdict
-is an input. The write compares them with the snapshot inside its own transaction and commits as
-the very next snapshot, or not at all:
+Name every table the decision rests on. The write compares them with the snapshot inside its own
+transaction and commits as the very next snapshot, or not at all:
 
 - A named table with an inserted, deleted or updated row, or any table definition in the catalog
   that changed, raises `StaleCheckError`. Nothing is written and nothing is retried: read at a new
@@ -197,6 +194,50 @@ the very next snapshot, or not at all:
 The connection must hold no open transaction. During the write its own `ducklake_max_retry_count`
 is 0, and it is put back afterwards; other connections are not affected. The lock covers one
 catalog.
+
+## Publish a compare's verdicts
+
+`di_effect_data.io.storage.lakehouse.verdicts` keeps the verdicts of
+[`compare_sources`](domain-and-contract.md#two-source-compare-and-the-gate) in two append-only
+tables of the catalog's `main` schema: `lake_verdicts`, one row for each key and publication, and
+`lake_compare_evidence`, one row for each published compare. Create them once, before any check:
+
+```python
+from di_effect_data.contract.compare import compare_sources
+from di_effect_data.io.storage.lakehouse import verdicts
+
+verdicts.ensure_verdict_log(connection)
+
+snapshot = ducklake.list_ducklake_snapshots(connection)[-1].snapshot_id
+claims = read_claims(connection, "curated.claims", snapshot=snapshot)
+previous = verdicts.last_verdicts(
+    connection, contract["id"], {row["pk"] for row in claims}, as_of=k, snapshot=snapshot
+)
+result = compare_sources(
+    contract, claims, left="vendor_a", right="vendor_b", as_of=k, previous_verdicts=previous
+)
+if result.gate == "pass":
+    verdicts.publish_verdicts(connection, result, tables=["curated.claims"], snapshot=snapshot)
+```
+
+`read_claims` stands for the caller's own read of its claims table. Read the claims and the last
+verdicts at the same snapshot. The publication appends the verdicts and their evidence row in one
+commit that rests on the claims, as the section above describes, and checks each key against the
+log:
+
+- The verdict must be later than the key's last published one and supersede exactly it. A compare
+  that was not given the last verdict, or that another publication overtook, raises
+  `StaleCheckError`: read and compare again.
+- The same compare published again appends nothing and returns zero, so a caller that lost the
+  answer can run the same steps again.
+- A blocked compare, a replay under an earlier `rules_as_of`, a verdict for a cutoff at or before
+  the last published one, and a stored verdict id with other content raise `LakeError`.
+
+Another dataset's publication costs an attempt and no more. `last_verdicts` at an earlier cutoff
+returns the verdict known then.
+
+The log does not hold blocked compares, differences or the published values. A release is stored
+as its id inside the evidence detail.
 
 ## A derived dataset: the daily bar factors
 

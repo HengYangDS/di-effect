@@ -84,7 +84,31 @@ def test_naming_the_default_rules_cutoff_changes_nothing() -> None:
     default = _compare([FIRST, SECOND], as_of=K2)
 
     assert _compare([FIRST, SECOND], as_of=K2, rules_as_of=K2) == default
-    assert default.evidence[0]["reference"] == f"quant.daily_bars:{LEFT}:{RIGHT}:{K2}"
+    digest = default.verdicts[0]["input_digest"]
+    assert default.evidence[0]["reference"] == f"quant.daily_bars:{LEFT}:{RIGHT}:{K2}:{digest}"
+
+
+def test_an_evidence_reference_identifies_its_inputs() -> None:
+    other = [
+        _claim("left-next", LEFT, "AAPL|2026-01-05", LEFT_AAPL),
+        _claim("right-next", RIGHT, "AAPL|2026-01-05", LEFT_AAPL),
+    ]
+
+    first, again = _compare([FIRST], as_of=K1), _compare([FIRST], as_of=K1)
+    second = _compare([FIRST], claims=other, as_of=K1)
+
+    assert first.evidence[0]["reference"] == again.evidence[0]["reference"]
+    assert first.evidence[0]["reference"] != second.evidence[0]["reference"]
+
+
+def test_a_rerun_gives_the_published_verdict() -> None:
+    first = _compare([FIRST], as_of=K1)
+    published = _compare([FIRST], as_of=K2, previous_verdicts=first.verdicts)
+
+    rerun = _compare([FIRST], as_of=K2, previous_verdicts=[*first.verdicts, *published.verdicts])
+
+    assert rerun.verdicts == published.verdicts
+    assert rerun.verdicts[0]["supersedes"] == first.verdicts[0]["verdict_id"]
 
 
 def test_a_later_cutoff_replays_under_older_rules() -> None:

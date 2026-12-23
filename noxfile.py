@@ -36,6 +36,7 @@ DUCKLAKE_TESTS = (
     "tests/integration/di_effect_data/test_ducklake_conflict.py",
     "tests/integration/di_effect_data/test_ducklake_dataset.py",
     "tests/integration/di_effect_data/test_ducklake_lakehouse.py",
+    "tests/integration/di_effect_data/test_ducklake_verdicts.py",
     "tests/integration/examples/test_research_factor_job.py",
 )
 COVERAGE = ".config/checks/coverage/coverage.toml"
