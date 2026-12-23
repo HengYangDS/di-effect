@@ -306,7 +306,7 @@ def test_an_append_only_zipper_with_a_closing_version_is_not_refused() -> None:
     assert result.ok, [issue.message for issue in result.issues]
 
 
-@pytest.mark.parametrize("lag_window", ["1 day", "P1D", "0d", "d"])
+@pytest.mark.parametrize("lag_window", ["1 day", "P1D", "0d", "d", "1000000000d"])
 def test_an_unreadable_lag_window_is_reported(lag_window: str) -> None:
     contract = _contract()
     contract["window"] = {"lag_window": lag_window, "late_policy": "reprocess"}

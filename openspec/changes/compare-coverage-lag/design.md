@@ -25,10 +25,12 @@ check-write snapshot lock, rule replay, and any storage or publication step.
 ### 1. Coverage is classified three ways and reported only when not covered
 
 `compare_sources` takes `coverage`, a keyword-only mapping with `registered` (the coverage
-denominator) and optional `no_event` (registered no-event records). Both are iterables of
-non-empty text keys; a key outside `registered` in `no_event`, a non-mapping coverage or a key
-that is not non-empty text raises `ValueError`. The partition is the union of `registered` and
-the keys present on either side's view.
+denominator, required) and optional `no_event` (registered no-event records). Both are iterables
+of non-empty text keys. A coverage that is not a mapping, or whose `registered` or `no_event` is
+not an iterable of keys, raises `TypeError`; a key that is not non-empty text, an unknown key of
+the mapping, a missing `registered` or a no-event key outside `registered` raises `ValueError`.
+The partition is the union of `registered` and the keys present on either side's view, masked
+rows included, so a key whose rows are all masked is still covered.
 
 - A key present on either side's view is `covered` when registered and `no_coverage` otherwise.
 - A registered key with no row on either side is `no_event` when a no-event record names it and
@@ -44,8 +46,10 @@ pass. Without `coverage` the check does not run, so existing callers keep their 
 
 The contract's `window.lag_window` is a duration written as a positive integer and a unit `s`,
 `m`, `h`, `d` or `w` (for example `1d`, `2h`, `30m`); `validate_dataset_contract` refuses any
-other text. When the contract declares a window and both sides have rows at `as_of`, each side's
-knowledge cutoff is the latest `known_from` in that side's corrected view, masked rows included.
+other text, and a duration too large for a `timedelta` reads as unreadable. When the contract
+declares a window and both sides have rows at `as_of`, each side's knowledge cutoff is the
+latest `known_from` among that side's claims known at `as_of`, base, derived and correction
+claims included, so a correction advances its side's cutoff.
 The compare reports `CompareResult.lag_window` as `{"left_cutoff", "right_cutoff", "allowed",
 "within"}` where `allowed` is the lag window text as declared, and blocks the gate with reason
 `lag_window` when the difference between the two cutoffs is greater than the duration. A side

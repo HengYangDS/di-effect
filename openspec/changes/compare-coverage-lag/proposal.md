@@ -38,7 +38,8 @@ Bounds The Two Sides' Knowledge Cutoffs`.
 
 ## Impact
 
-- `packages/di-effect-data/src/di_effect_data/contract/compare.py`
+- `packages/di-effect-data/src/di_effect_data/contract/compare.py`,
+  `contract/compare_checks.py`
 - `packages/di-effect-data/src/di_effect_data/contract/dataset.py`
 - `tests/unit/di_effect_data/contract/test_compare_coverage.py`, `test_dataset.py`
 - `docs/guides/data-platform/domain-and-contract.md`

@@ -6,6 +6,7 @@
 
 import pytest
 
+from di_effect_data.contract.claims import build_correction
 from di_effect_data.contract.compare import compare_sources
 from tests.unit.di_effect_data.contract.test_compare import EQUAL
 from tests.unit.di_effect_data.contract.test_compare import K1
@@ -15,6 +16,7 @@ from tests.unit.di_effect_data.contract.test_compare import LEFT_AAPL
 from tests.unit.di_effect_data.contract.test_compare import RIGHT
 from tests.unit.di_effect_data.contract.test_compare import _claim
 from tests.unit.di_effect_data.contract.test_compare import _contract
+from tests.unit.di_effect_data.contract.test_compare import _correction
 
 # ============================================================================
 # Private Helpers
@@ -120,6 +122,8 @@ def test_an_expected_key_with_no_row_is_abnormal_missing() -> None:
         ({"registered": [""]}, ValueError),
         ({"registered": [3]}, ValueError),
         ({"registered": [AAPL], "no_event": [MSFT]}, ValueError),
+        ({"registered": [AAPL], "regsitered": []}, ValueError),
+        ({}, ValueError),
     ],
 )
 def test_a_malformed_coverage_is_refused(coverage: object, error: type[Exception]) -> None:
@@ -177,3 +181,112 @@ def test_an_unreadable_lag_window_is_refused() -> None:
             right=RIGHT,
             as_of=K1,
         )
+
+
+def test_a_registered_key_on_one_side_only_is_covered() -> None:
+    claims = [_claim("left-AAPL", LEFT, AAPL, LEFT_AAPL)]
+
+    registered = compare_sources(
+        _contract(), claims, left=LEFT, right=RIGHT, as_of=K1, coverage={"registered": [AAPL]}
+    )
+    unregistered = compare_sources(
+        _contract(), claims, left=LEFT, right=RIGHT, as_of=K1, coverage={"registered": []}
+    )
+
+    assert registered.coverage == ()
+    assert unregistered.coverage == ({"pk": AAPL, "state": "no_coverage"},)
+
+
+def test_a_masked_key_is_still_covered() -> None:
+    left_delete = _correction(
+        claim_id="del-left", source=LEFT, target="left-AAPL", content_type="delete"
+    )
+    right_delete = _correction(
+        claim_id="del-right",
+        source=RIGHT,
+        target="right-AAPL",
+        content_type="delete",
+        idempotency_key="corr-key-2",
+    )
+    left_delete.pop("payload")
+    right_delete.pop("payload")
+    claims = [
+        *_equal_pair(),
+        build_correction(left_delete, published_at=K2),
+        build_correction(right_delete, published_at=K2),
+    ]
+
+    result = compare_sources(
+        _contract(),
+        claims,
+        left=LEFT,
+        right=RIGHT,
+        as_of=K2,
+        coverage={"registered": [AAPL]},
+    )
+
+    assert result.coverage == ()
+
+
+def test_a_contract_without_a_window_skips_the_lag_window() -> None:
+    result = compare_sources(_contract(), _equal_pair(), left=LEFT, right=RIGHT, as_of=K1)
+
+    assert result.lag_window is None
+
+
+def test_a_missing_side_skips_the_lag_window() -> None:
+    claims = [_claim("left-AAPL", LEFT, AAPL, LEFT_AAPL)]
+
+    result = compare_sources(_windowed("1h"), claims, left=LEFT, right=RIGHT, as_of=K1)
+
+    assert result.gate == "unknown"
+    assert "source_missing" in result.reasons
+    assert result.lag_window is None
+
+
+def test_a_lag_equal_to_the_window_passes() -> None:
+    claims = [
+        _claim("left-AAPL", LEFT, AAPL, LEFT_AAPL, known_from=K1),
+        _claim("right-AAPL", RIGHT, AAPL, LEFT_AAPL, known_from=K2),
+    ]
+
+    result = compare_sources(_windowed("6h"), claims, left=LEFT, right=RIGHT, as_of=K2)
+
+    assert result.gate == "pass"
+    assert result.lag_window is not None
+    assert result.lag_window["within"] is True
+
+
+def test_a_masked_row_counts_toward_the_side_cutoff() -> None:
+    delete = _correction(
+        claim_id="del-left", source=LEFT, target="left-AAPL", content_type="delete"
+    )
+    delete.pop("payload")
+    claims = [
+        *_equal_pair(),
+        build_correction(delete, published_at=K2),
+    ]
+
+    result = compare_sources(_windowed("1h"), claims, left=LEFT, right=RIGHT, as_of=K2)
+
+    assert result.lag_window is not None
+    assert result.lag_window["left_cutoff"] == K2
+    assert result.lag_window["right_cutoff"] == K1
+    assert result.lag_window["within"] is False
+
+
+def test_a_correction_advances_the_side_cutoff() -> None:
+    correction = _correction(claim_id="corr-left", source=LEFT, target="left-AAPL")
+    claims = [
+        _claim("left-AAPL", LEFT, AAPL, LEFT_AAPL, known_from=K1),
+        _claim("right-AAPL", RIGHT, AAPL, LEFT_AAPL, known_from=K2),
+        build_correction(correction, published_at=K2),
+    ]
+
+    result = compare_sources(_windowed("1h"), claims, left=LEFT, right=RIGHT, as_of=K2)
+
+    assert result.gate == "pass"
+    assert result.lag_window is not None
+    assert result.lag_window["left_cutoff"] == K2
+    assert result.lag_window["right_cutoff"] == K2
+    assert result.lag_window["within"] is True

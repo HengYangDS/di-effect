@@ -74,7 +74,10 @@ def parse_lag_window(value: object) -> timedelta | None:
     amount = int(match.group(1))
     if amount <= 0:
         return None
-    return timedelta(seconds=amount * LAG_WINDOW_UNITS[match.group(2)])
+    try:
+        return timedelta(seconds=amount * LAG_WINDOW_UNITS[match.group(2)])
+    except OverflowError:
+        return None
 
 
 def contract_mode(contract: Mapping[str, object]) -> str:
