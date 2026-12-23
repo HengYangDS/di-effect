@@ -2,7 +2,7 @@
 
 ### Requirement: Cross-Table Falsification Vetoes The Compare
 
-A cross-table falsification finding that names a key in the compare's partition MUST veto the
+A cross-table falsification finding that names a key present on either side's view MUST veto the
 compare, block the gate and derive no value. A finding for another key MUST NOT block, and a
 finding without a key MUST be refused.
 
@@ -14,8 +14,8 @@ finding without a key MUST be refused.
   difference row and no verdict MUST be produced
 - AND a finding naming a key outside the partition MUST leave the gate at pass
 - Acceptance:
-  tests/unit/di_effect_data/contract/test_compare.py::test_a_cross_table_falsification_vetoes_the_gate_and_derives_nothing,
-  tests/unit/di_effect_data/contract/test_compare.py::test_a_falsification_for_another_partition_does_not_block
+  tests/unit/di_effect_data/contract/test_compare_checks.py::test_a_cross_table_falsification_vetoes_the_gate_and_derives_nothing,
+  tests/unit/di_effect_data/contract/test_compare_checks.py::test_a_falsification_for_another_partition_does_not_block
 
 #### Scenario: a falsification finding must name a key
 
@@ -23,7 +23,7 @@ finding without a key MUST be refused.
 - WHEN the compare runs
 - THEN it MUST refuse the finding with `ValueError`
 - Acceptance:
-  tests/unit/di_effect_data/contract/test_compare.py::test_a_falsification_finding_without_a_key_is_refused
+  tests/unit/di_effect_data/contract/test_compare_checks.py::test_a_falsification_finding_without_a_key_is_refused
 
 ### Requirement: The Flip Guard Compares Against The Last Published Verdict
 
@@ -39,7 +39,7 @@ after the last published verdict and won by priority MUST NOT be a flip.
 - THEN the gate MUST be block with reason `flip`, no verdict MUST be published and the flipped
   key MUST be reported
 - Acceptance:
-  tests/unit/di_effect_data/contract/test_compare.py::test_a_flip_against_the_last_published_verdict_blocks
+  tests/unit/di_effect_data/contract/test_compare_checks.py::test_a_flip_against_the_last_published_verdict_blocks
 
 #### Scenario: a later vendor observation is not a flip
 
@@ -48,7 +48,7 @@ after the last published verdict and won by priority MUST NOT be a flip.
 - WHEN the compare runs with that previous verdict
 - THEN the gate MUST be pass and the verdicts MUST be published
 - Acceptance:
-  tests/unit/di_effect_data/contract/test_compare.py::test_a_later_vendor_observation_is_not_a_flip
+  tests/unit/di_effect_data/contract/test_compare_checks.py::test_a_later_vendor_observation_is_not_a_flip
 
 #### Scenario: an unchanged winner is not a flip
 
@@ -56,4 +56,4 @@ after the last published verdict and won by priority MUST NOT be a flip.
 - WHEN the compare runs with that previous verdict
 - THEN the gate MUST be pass and the verdicts MUST be published
 - Acceptance:
-  tests/unit/di_effect_data/contract/test_compare.py::test_an_unchanged_winner_is_not_a_flip
+  tests/unit/di_effect_data/contract/test_compare_checks.py::test_an_unchanged_winner_is_not_a_flip

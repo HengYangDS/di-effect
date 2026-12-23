@@ -131,9 +131,9 @@ at the same knowledge cutoff and returns a `CompareResult`:
   candidate present, the input digest covers both corrected views at `k`, the evidence reference
   names the compare evidence row, and `supersedes` names the earlier verdict for the key.
 - A cross-table falsification finding is a mapping that names a `pk`, with optional `table` and
-  `reason`. A finding on a key in the partition blocks the gate with reason `falsified` and is
-  reported on `falsifications` as `pk`, `table` and `reason`; it derives no value, adds no
-  difference row and publishes no verdict. A finding on another key does not block, and a finding
+  `reason`. A finding on a key present on either side's view, a masked row included, blocks the
+  gate with reason `falsified` and is reported on `falsifications` as `pk`, `table` and `reason`;
+  it derives no value, adds no difference row and publishes no verdict. A finding on another key does not block, and a finding
   without a `pk` raises `ValueError`.
 - The flip guard compares a passing compare's winners with the last published verdict: the latest
   row of `previous_verdicts` for the key at or before `as_of` whose `gate` is `pass` or absent. A

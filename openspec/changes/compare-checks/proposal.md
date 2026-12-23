@@ -34,7 +34,7 @@ Flip Guard Compares Against The Last Published Verdict`.
 ## Impact
 
 - `packages/di-effect-data/src/di_effect_data/contract/compare.py`
-- `tests/unit/di_effect_data/contract/test_compare.py`
+- `tests/unit/di_effect_data/contract/test_compare_checks.py`
 - `docs/guides/data-platform/domain-and-contract.md`
 
 Out of scope: coverage registration, the lag window, the check-write snapshot lock, the contract's

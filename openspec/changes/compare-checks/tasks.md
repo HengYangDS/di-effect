@@ -7,7 +7,7 @@
       Done when the veto blocks on a partition key, derives nothing, ignores another partition and
       refuses a finding without a `pk`, and the guard blocks a changed winner except a later vendor
       observation.
-- [x] 1.2 Add unit tests in `tests/unit/di_effect_data/contract/test_compare.py` for the veto, the
+- [x] 1.2 Add unit tests in `tests/unit/di_effect_data/contract/test_compare_checks.py` for the veto, the
       other-partition finding, the refused finding, the flip block, the later observation and an
       unchanged winner. Done when those tests pass.
 

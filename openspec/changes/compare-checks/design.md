@@ -30,7 +30,7 @@ key cannot be matched or refused. Optional `table` and `reason` are kept as text
 is copied into the result, so a finding from another table never carries that table's raw values
 or licence into this difference table.
 
-A finding whose `pk` is one of the partition's keys, present on either side's view, adds reason
+A finding whose `pk` is present on either side's view, a masked row included, adds reason
 `falsified`, blocks the gate and is reported on `CompareResult.falsifications` as
 `{"pk", "table", "reason"}`. A finding for any other key belongs to another partition and is
 ignored. Falsification never adds a difference row, never picks a winner and never produces a
@@ -41,8 +41,9 @@ derived something from it and would mix two tables' licences in one row.
 
 ### 2. The flip guard compares winners with the last published verdict
 
-A published verdict is the latest row of `previous_verdicts` for the key with `known_from` at or
-before `as_of` and `gate` `pass` (or absent). A flip is a key whose new verdict's `winner`
+`previous_verdicts` is read once into the published verdicts of each key, so a one-shot iterator
+cannot empty the guard. A published verdict is the latest row of `previous_verdicts` for the key
+with `known_from` at or before `as_of` and `gate` `pass` (or absent). A flip is a key whose new verdict's `winner`
 differs from that published verdict's `winner`. One change is not a flip: the new winner's row in
 the corrected view is a vendor claim (`source_kind` `vendor`) whose `known_from` is later than
 the published verdict's `known_from`, because a real observation arriving later wins by priority

@@ -67,6 +67,7 @@ def compare_sources(
 ) -> CompareResult:
     """Compare two sources' corrected views at one knowledge cutoff and return the gate."""
     claim_list = list(claims)
+    previous_list = list(previous_verdicts)
     left_view = corrected_source_view(claim_list, source=left, as_of=as_of)
     right_view = corrected_source_view(claim_list, source=right, as_of=as_of)
     left_rows = {str(row["pk"]): row for row in left_view.rows if not row["masked"]}
@@ -97,6 +98,7 @@ def compare_sources(
     flips: tuple[Row, ...] = ()
     verdicts: tuple[Row, ...] = ()
     if gate == "pass":
+        published = _previous_by_pk(previous_list, as_of)
         candidate = tuple(
             _verdicts(
                 contract,
@@ -106,10 +108,10 @@ def compare_sources(
                 as_of,
                 reference,
                 _input_digest(left_rows, right_rows),
-                previous_verdicts,
+                published,
             )
         )
-        flips = tuple(_flips(candidate, left_rows, right_rows, previous_verdicts, as_of))
+        flips = tuple(_flips(candidate, left_rows, right_rows, published))
         if flips:
             gate = "block"
             reasons.append("flip")
@@ -264,10 +266,8 @@ def _flips(
     verdicts: tuple[Row, ...],
     left_rows: Mapping[str, Row],
     right_rows: Mapping[str, Row],
-    previous_verdicts: Iterable[Mapping[str, object]],
-    as_of: str,
+    published: Mapping[str, Mapping[str, object]],
 ) -> list[Row]:
-    published = _previous_by_pk(previous_verdicts, as_of)
     flips: list[Row] = []
     for verdict in verdicts:
         pk = str(verdict["pk"])
@@ -372,7 +372,7 @@ def _verdicts(
     as_of: str,
     evidence_ref: str,
     input_digest: str,
-    previous_verdicts: Iterable[Mapping[str, object]],
+    published: Mapping[str, Mapping[str, object]],
 ) -> list[Row]:
     arbitration = contract.get("arbitration")
     if not isinstance(arbitration, (list, tuple)) or not arbitration:
@@ -381,9 +381,7 @@ def _verdicts(
     if not isinstance(rule, Mapping):
         raise TypeError("dataset contract arbitration rule must be a mapping")
     winner = _winner(rule, (left, right))
-    previous = {
-        pk: str(row["verdict_id"]) for pk, row in _previous_by_pk(previous_verdicts, as_of).items()
-    }
+    previous = {pk: str(row["verdict_id"]) for pk, row in published.items()}
     return [
         verdict_row(
             contract,
