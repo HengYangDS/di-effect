@@ -145,9 +145,57 @@ def warm_back(
     return WarmBack(loaded=tuple(loaded), unchanged=tuple(unchanged))
 
 
+def rebuild_projection(
+    connection: object,
+    dataset: LakeDataset,
+    target: WarmBackTarget,
+    *,
+    snapshot: int | None = None,
+    alias: str = "lake",
+) -> WarmBack:
+    """Rebuild a warehouse projection from every day the lake export manifest lists for it.
+
+    Reads the export manifest at the current state or ``snapshot`` and warms back every day it
+    lists for ``dataset``, up to the latest day it lists, with the warm-back verification and
+    mark ledger. A catalog without the manifest, or a manifest that lists no day for the table,
+    returns an empty result without calling the target.
+
+    Raises:
+        LakeError: The read-back rows hold another day or stamp differently from the manifest.
+        ValueError: The alias or the snapshot is invalid.
+    """
+    alias = plain_identifier(alias, field="alias")
+    pin = _pin(snapshot)
+    if not table_exists(connection, MANIFEST_TABLE, alias=alias):
+        return WarmBack(loaded=(), unchanged=())
+    latest = _latest_day(connection, dataset, alias=alias, pin=pin)
+    if latest is None:
+        return WarmBack(loaded=(), unchanged=())
+    return warm_back(connection, dataset, target, through=latest, snapshot=snapshot, alias=alias)
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _latest_day(
+    connection: object,
+    dataset: LakeDataset,
+    *,
+    alias: str,
+    pin: str,
+) -> date | None:
+    """Return the latest day the manifest lists for ``dataset``, or ``None``."""
+    rows = fetch(
+        connection,
+        f"SELECT max(partition_day) FROM {alias}.{MANIFEST_TABLE}{pin}"  # noqa: S608
+        " WHERE dataset = ?",
+        (dataset.qualified,),
+    )
+    if not rows or rows[0][0] is None:
+        return None
+    return cast("date", rows[0][0])
 
 
 def _pin(snapshot: int | None) -> str:
