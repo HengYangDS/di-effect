@@ -64,7 +64,8 @@ rule with `rule_version`, `tie_break`, `evidence_level` and ordered `candidates`
 `mismatch`, and for decimal a non-negative `threshold` and integer `precision`); `coverage`;
 `completeness`; `revision` (`allowed_content_types`, two distinct `approval_roles`,
 `binding_scopes`, `expiry_rules`); `window` (`lag_window`, `late_policy`); `gate`
-(`blocking_scope`, `fail_closed` true); `quality.checks`; `retention`; and `evidence`.
+(`blocking_scope`, `fail_closed` true, and optional non-negative integer `flip_threshold` and
+`large_batch_threshold`); `quality.checks`; `retention`; and `evidence`.
 
 A contract that declares `fact_kind` `event` without a read mode `as_of` marked `row_level: true`
 is refused: a row-level `as_of` read is the precondition of an event fact. `contract_mode(contract)`
@@ -114,8 +115,8 @@ the earlier verdict and its rule version.
 ## Two-Source Compare and the Gate
 
 `di_effect_data.contract.compare.compare_sources(contract, claims, left=..., right=..., as_of=k,
-pending=(), previous_verdicts=(), falsifications=())` compares the corrected views of two sources
-at the same knowledge cutoff and returns a `CompareResult`:
+pending=(), previous_verdicts=(), falsifications=(), release=None)` compares the corrected views of
+two sources at the same knowledge cutoff and returns a `CompareResult`:
 
 - A key missing from one side is a `missing` difference. On both sides, each field of the
   contract's `comparison.fields` is compared: `exact` compares text, `decimal` rounds both values
@@ -139,7 +140,14 @@ at the same knowledge cutoff and returns a `CompareResult`:
   row of `previous_verdicts` for the key at or before `as_of` whose `gate` is `pass` or absent. A
   changed winner blocks the gate with reason `flip`, publishes no verdict and is reported on
   `flips` as `pk`, `previous_winner`, `winner` and `previous_verdict`. A vendor claim whose
-  `known_from` is later than the published verdict's that wins by priority is not a flip.
+  `known_from` is later than the published verdict's that wins by priority is not a flip. The
+  contract's `gate.flip_threshold` (default 0) allows that many flips to publish; a change set —
+  keys whose candidate winner differs from the last published verdict, a key with no published
+  verdict included — larger than `gate.large_batch_threshold` blocks with reason
+  `release_required`. A named `release` mapping naming non-empty text `id`, `approver` and
+  `released_at` lets the passing compare publish past both thresholds; it is reported on
+  `CompareResult.release` and named in the compare evidence row. An incomplete release raises
+  `ValueError`.
 
 A correction published at a later cutoff `k2` changes the corrected view only from `k2` on, so a
 rerun at `k2` passes when the views agree, while a read at `k1` still returns the old difference,

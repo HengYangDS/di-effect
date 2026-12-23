@@ -454,7 +454,20 @@ def _gate_issues(contract: Mapping[str, object]) -> list[ValidationIssue]:
         )
     if gate.get("fail_closed") is not True:
         issues.append(issue("gate must be fail-closed", code="not_fail_closed", path=("gate",)))
+    issues.extend(
+        issue(
+            f"gate {name} must be a non-negative integer",
+            code="invalid_value",
+            path=("gate", name),
+        )
+        for name in ("flip_threshold", "large_batch_threshold")
+        if name in gate and not _non_negative_integer(gate[name])
+    )
     return issues
+
+
+def _non_negative_integer(value: object) -> bool:
+    return not isinstance(value, bool) and isinstance(value, int) and value >= 0
 
 
 def _section_issues(

@@ -112,6 +112,32 @@ def test_contract_refuses_an_unknown_source_kind_and_read_mode() -> None:
     assert "unknown read mode" in messages
 
 
+@pytest.mark.parametrize("name", ["flip_threshold", "large_batch_threshold"])
+@pytest.mark.parametrize("value", [-1, True, "1", 1.5])
+def test_contract_refuses_an_invalid_gate_threshold(name: str, value: object) -> None:
+    contract = _contract()
+    contract["gate"] = {"blocking_scope": "partition", "fail_closed": True, name: value}
+
+    result = validate_dataset_contract(contract)
+
+    assert not result.ok
+    assert "invalid_value" in _codes(result)
+
+
+def test_contract_accepts_gate_thresholds() -> None:
+    contract = _contract()
+    contract["gate"] = {
+        "blocking_scope": "partition",
+        "fail_closed": True,
+        "flip_threshold": 2,
+        "large_batch_threshold": 10,
+    }
+
+    result = validate_dataset_contract(contract)
+
+    assert result.ok
+
+
 def test_contract_refuses_a_gate_that_is_not_fail_closed() -> None:
     contract = _contract()
     contract["gate"] = {"blocking_scope": "partition", "fail_closed": False}

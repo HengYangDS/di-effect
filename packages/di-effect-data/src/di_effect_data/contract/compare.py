@@ -52,6 +52,7 @@ class CompareResult:
     checked_keys: int
     falsifications: tuple[Row, ...]
     flips: tuple[Row, ...]
+    release: Row | None
 
 
 def compare_sources(
@@ -64,10 +65,12 @@ def compare_sources(
     pending: Iterable[Mapping[str, object]] = (),
     previous_verdicts: Iterable[Mapping[str, object]] = (),
     falsifications: Iterable[Mapping[str, object]] = (),
+    release: Mapping[str, object] | None = None,
 ) -> CompareResult:
     """Compare two sources' corrected views at one knowledge cutoff and return the gate."""
     claim_list = list(claims)
     previous_list = list(previous_verdicts)
+    named = _release(release)
     left_view = corrected_source_view(claim_list, source=left, as_of=as_of)
     right_view = corrected_source_view(claim_list, source=right, as_of=as_of)
     left_rows = {str(row["pk"]): row for row in left_view.rows if not row["masked"]}
@@ -97,6 +100,7 @@ def compare_sources(
     reference = f"{contract['id']}:{left}:{right}:{as_of}"
     flips: tuple[Row, ...] = ()
     verdicts: tuple[Row, ...] = ()
+    used_release: Row | None = None
     if gate == "pass":
         published = _previous_by_pk(previous_list, as_of)
         candidate = tuple(
@@ -112,18 +116,28 @@ def compare_sources(
             )
         )
         flips = tuple(_flips(candidate, left_rows, right_rows, published))
-        if flips:
+        blocked = _threshold_reasons(contract, candidate, flips, published)
+        if blocked and named is None:
             gate = "block"
-            reasons.append("flip")
+            reasons.extend(blocked)
         else:
             verdicts = candidate
+            if blocked:
+                used_release = named
     evidence = evidence_row(
         kind="compare",
         dataset=str(contract["id"]),
         pk=None,
         known_from=as_of,
         reference=reference,
-        detail={"left": left, "right": right, "differences": len(differences), "gate": gate},
+        detail={
+            "left": left,
+            "right": right,
+            "differences": len(differences),
+            "flips": len(flips),
+            "release": None if used_release is None else used_release["id"],
+            "gate": gate,
+        },
     )
     return CompareResult(
         gate=gate,
@@ -136,6 +150,7 @@ def compare_sources(
         checked_keys=len(keys),
         falsifications=tuple(matched_falsifications),
         flips=flips,
+        release=used_release,
     )
 
 
@@ -285,6 +300,59 @@ def _flips(
             }
         )
     return flips
+
+
+def _threshold_reasons(
+    contract: Mapping[str, object],
+    verdicts: tuple[Row, ...],
+    flips: tuple[Row, ...],
+    published: Mapping[str, Mapping[str, object]],
+) -> list[str]:
+    """Return the threshold reasons a passing compare exceeds without a release."""
+    flip_threshold, large_batch_threshold = _thresholds(contract)
+    reasons: list[str] = []
+    if len(flips) > flip_threshold:
+        reasons.append("flip")
+    if large_batch_threshold is not None:
+        changed = sum(
+            1
+            for verdict in verdicts
+            if verdict["pk"] not in published
+            or published[str(verdict["pk"])].get("winner") != verdict["winner"]
+        )
+        if changed > large_batch_threshold:
+            reasons.append("release_required")
+    return reasons
+
+
+def _thresholds(contract: Mapping[str, object]) -> tuple[int, int | None]:
+    """Return the contract gate's flip threshold and large-batch threshold."""
+    gate = contract.get("gate")
+    if not isinstance(gate, Mapping):
+        return 0, None
+    flip = _non_negative(gate.get("flip_threshold", 0), "flip_threshold")
+    raw_large = gate.get("large_batch_threshold")
+    large = None if raw_large is None else _non_negative(raw_large, "large_batch_threshold")
+    return flip, large
+
+
+def _non_negative(value: object, name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"gate {name} must be a non-negative integer, not {value!r}")
+    return value
+
+
+def _release(release: Mapping[str, object] | None) -> Row | None:
+    """Return the named release row, refusing one that does not name id, approver and time."""
+    if release is None:
+        return None
+    row: Row = {}
+    for key in ("id", "approver", "released_at"):
+        value = release.get(key)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"a named release must name a non-empty {key}")
+        row[key] = value
+    return row
 
 
 def _later_observation(
