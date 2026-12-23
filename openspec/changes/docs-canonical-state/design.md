@@ -7,19 +7,19 @@ accepts `canonical` and reports the departed values `active`, `experimental` and
 `repository_paradigm_document_state_departed`. The product's `ethos lane repair-paradigm` command
 previews a repair plan for each reported gap. Its `--apply` takes the plan through patch
 admission, which requires each changed file's references to be declared at the baseline; three
-release notes in the plan name `pip`, which the baseline does not declare, so the product refuses
-the whole plan.
+release notes in the plan (`docs/reference/release/release-notes-v0.3.1.md`, `v0.4.0.md`,
+`v0.5.0.md`) name `pip` in their bodies, and this repository does not declare `pip`, so the
+product refuses the whole plan. The admission is intended design.
 
 ## Goals / Non-Goals
 
 ### Goals
 
-- The 62 reported pages that the patch admission does not refuse carry `state: canonical`, with
-  no other change to the page.
+- All 65 reported pages carry `state: canonical`, with no other change to the page.
 
 ### Non-Goals
 
-- Any edit to the three release notes that name `pip`; the owner decides those.
+- Declaring `pip` or any other tool reference.
 - Rewriting any page body, including pages that discuss their own status in prose.
 - The 376 report-only findings from the same preview.
 
@@ -28,9 +28,10 @@ the whole plan.
 ### D1. The preview owns the plan; the edit is ordinary
 
 The preview is the authority for each path and its new line. After a passing path prewrite for
-the 65 planned paths and this Change, the 62 admitted lines are written as the plan's diff
-holds. The product's `--apply` is not used because its patch admission refuses the whole plan on
-three pages outside this Change's scope.
+the 65 planned paths and this Change, each state line is written as the plan's diff holds. The
+product's `--apply` is not used because its patch admission refuses the plan on the three
+release-notes pages, and the owner chose not to add a `pip` declaration; ordinary edit is the
+documented route and the commit hook and full proof still judge the result.
 
 ### D2. Bodies stay as written
 
@@ -39,7 +40,11 @@ of an unsettled status was the front matter value are named to the owner instead
 
 ## Risks / Trade-offs
 
-- `canonical` states the page is settled; a page that was only marked `experimental` in its
-  front matter may read stronger than intended. Such pages are reported.
-- Three pages keep a departed `state` until the owner decides, so the paradigm check still
-  reports three gaps after this Change.
+- `canonical` states the page is settled, while six pages state a weaker status in their
+  bodies: four keep `**Status**: Candidate` (`docs/research/check-and-suite-time.md`,
+  `docs/research/dolphindb-evaluation.md`, `docs/research/platform-governance-patterns.md`,
+  `docs/research/ruling-and-code-differences.md`) and two say `Promoted in part`
+  (`docs/research/data-platform-companion-services.md`, `docs/research/dolphindb-ecosystem.md`).
+  Their bodies are not rewritten here; the mismatch stays for the owner to revisit.
+- The three release-notes pages keep their `python -m pip install` examples and gain no
+  declaration; a later check that re-evaluates their references may report them again.

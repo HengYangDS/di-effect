@@ -1,7 +1,7 @@
 ---
 subject: di-effect:reference:release:release-notes-v0.5.0
 role: history
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---
