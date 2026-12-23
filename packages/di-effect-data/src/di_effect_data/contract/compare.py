@@ -23,6 +23,8 @@ from attrs import frozen
 from di_effect_data.cdc.events.normalize import Row
 from di_effect_data.cdc.events.normalize import parse_ts
 from di_effect_data.cdc.events.normalize import payload_hash
+from di_effect_data.contract.arbitration import rule_in_force
+from di_effect_data.contract.arbitration import winning_source
 from di_effect_data.contract.claims import corrected_source_view
 from di_effect_data.contract.claims import evidence_row
 from di_effect_data.contract.claims import verdict_row
@@ -60,7 +62,7 @@ class CompareResult:
     lag_window: Row | None
 
 
-def compare_sources(
+def compare_sources(  # noqa: PLR0913
     contract: Mapping[str, object],
     claims: Iterable[Mapping[str, object]],
     *,
@@ -72,8 +74,11 @@ def compare_sources(
     falsifications: Iterable[Mapping[str, object]] = (),
     release: Mapping[str, object] | None = None,
     coverage: Mapping[str, object] | None = None,
+    rules_as_of: str | None = None,
 ) -> CompareResult:
     """Compare two sources' corrected views at one knowledge cutoff and return the gate."""
+    rules_at = _rules_cutoff(rules_as_of, as_of)
+    rule = rule_in_force(contract, rules_as_of=rules_at)
     claim_list = list(claims)
     previous_list = list(previous_verdicts)
     named = _release(release)
@@ -93,30 +98,30 @@ def compare_sources(
     lag_report = lag_window_report(
         contract, claim_list, left, right, as_of, bool(left_view.rows and right_view.rows)
     )
-    reasons: list[str] = []
-    if differences:
-        reasons.append("difference")
-    if conflicts:
-        reasons.append("correction_conflict")
-    if issues:
-        reasons.append("correction_issue")
-    if not left_view.rows or not right_view.rows:
-        reasons.append("source_missing")
-    if any(_pending_touches(entry, all_keys) for entry in pending):
-        reasons.append("pending_correction")
-    if matched_falsifications:
-        reasons.append("falsified")
+    raised = {
+        "difference": bool(differences),
+        "correction_conflict": bool(conflicts),
+        "correction_issue": bool(issues),
+        "source_missing": not both_present,
+        "pending_correction": any(_pending_touches(entry, all_keys) for entry in pending),
+        "falsified": bool(matched_falsifications),
+        "no_rule": rule is None,
+    }
+    reasons = [reason for reason, holds in raised.items() if holds]
     reasons.extend(check_reasons(coverage_rows, lag_report))
     gate = _gate(differences, conflicts, issues, reasons)
     reference = f"{contract['id']}:{left}:{right}:{as_of}"
+    if rules_at != as_of:
+        reference = f"{reference}:{rules_at}"
     flips: tuple[Row, ...] = ()
     verdicts: tuple[Row, ...] = ()
     used_release: Row | None = None
-    if gate == "pass":
+    if gate == "pass" and rule is not None:
         published = _previous_by_pk(previous_list, as_of)
         candidate = tuple(
             _verdicts(
                 contract,
+                rule,
                 keys,
                 left,
                 right,
@@ -147,6 +152,8 @@ def compare_sources(
             "differences": len(differences),
             "flips": len(flips),
             "release": None if used_release is None else used_release["id"],
+            "rules_as_of": rules_at,
+            "rule_version": None if rule is None else str(rule["rule_version"]),
             "gate": gate,
         },
     )
@@ -405,7 +412,7 @@ def _gate(
         or "lag_window" in reasons
     ):
         return "block"
-    unknown = {"source_missing", "pending_correction", "no_coverage", "no_event"}
+    unknown = {"source_missing", "pending_correction", "no_coverage", "no_event", "no_rule"}
     if unknown.intersection(reasons):
         return "unknown"
     return "pass"
@@ -455,8 +462,18 @@ def _previous_by_pk(
     return previous
 
 
+def _rules_cutoff(rules_as_of: str | None, as_of: str) -> str:
+    """Return the rules cutoff, refusing rules that were not known at the compare's cutoff."""
+    if rules_as_of is None:
+        return as_of
+    if parse_ts(rules_as_of) > parse_ts(as_of):
+        raise ValueError(f"rules_as_of {rules_as_of!r} is later than as_of {as_of!r}")
+    return rules_as_of
+
+
 def _verdicts(
     contract: Mapping[str, object],
+    rule: Mapping[str, object],
     keys: list[str],
     left: str,
     right: str,
@@ -465,13 +482,7 @@ def _verdicts(
     input_digest: str,
     published: Mapping[str, Mapping[str, object]],
 ) -> list[Row]:
-    arbitration = contract.get("arbitration")
-    if not isinstance(arbitration, (list, tuple)) or not arbitration:
-        raise TypeError("dataset contract needs an arbitration rule")
-    rule = arbitration[0]
-    if not isinstance(rule, Mapping):
-        raise TypeError("dataset contract arbitration rule must be a mapping")
-    winner = _winner(rule, (left, right))
+    winner = winning_source(rule, (left, right))
     previous = {pk: str(row["verdict_id"]) for pk, row in published.items()}
     return [
         verdict_row(
@@ -487,13 +498,3 @@ def _verdicts(
         )
         for pk in keys
     ]
-
-
-def _winner(rule: Mapping[str, object], sources: tuple[str, ...]) -> str | None:
-    candidates = rule.get("candidates")
-    if not isinstance(candidates, (list, tuple)):
-        return None
-    for candidate in candidates:
-        if str(candidate) in sources:
-            return str(candidate)
-    return None

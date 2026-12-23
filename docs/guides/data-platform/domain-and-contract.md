@@ -59,7 +59,9 @@ are `id` and `version`; `fact_kind` (`event`, `state`, `attribute`), `temporal_s
 `interval`) and a non-empty `logical_key`; `sources` (each `id`, `kind` in `vendor`, `correction`,
 `derived`, and `licence_version`; unique ids); `read_modes` (each `mode` in `final`,
 `provisional`, `as_of`, `pinned`, `audit` with `authorization` and `audit`); `arbitration` (each
-rule with `rule_version`, `tie_break`, `evidence_level` and ordered `candidates`); `comparison`
+rule with a unique `rule_version`, `tie_break`, `evidence_level` and ordered `candidates`, and an
+optional `known_from`, the time the rule became known, such as `2026-01-05T12:00:00`; two rules
+may not share one, and only one rule may leave it out); `comparison`
 (`fields`, each with `name`, `comparator` `exact` or `decimal`, `null_semantics` `equal` or
 `mismatch`, and for decimal a non-negative `threshold` and integer `precision`); `coverage`;
 `completeness`; `revision` (`allowed_content_types`, two distinct `approval_roles`,
@@ -115,8 +117,8 @@ the earlier verdict and its rule version.
 ## Two-Source Compare and the Gate
 
 `di_effect_data.contract.compare.compare_sources(contract, claims, left=..., right=..., as_of=k,
-pending=(), previous_verdicts=(), falsifications=(), release=None, coverage=None)` compares the
-corrected views of
+pending=(), previous_verdicts=(), falsifications=(), release=None, coverage=None,
+rules_as_of=None)` compares the corrected views of
 two sources at the same knowledge cutoff and returns a `CompareResult`:
 
 - A key missing from one side is a `missing` difference. On both sides, each field of the
@@ -129,7 +131,13 @@ two sources at the same knowledge cutoff and returns a `CompareResult`:
 - The gate is `block` on any difference, unresolved correction conflict or correction issue;
   `unknown` when a source has no rows at the cutoff or a pending correction names a key in the
   partition and nothing blocks; otherwise `pass`. Unknown blocks as block does.
-- On `pass`, one verdict row is written per compared key: the winner is the first arbitration
+- The arbitration rule is the one in force at `rules_as_of`, which defaults to `as_of`: the rule
+  with the latest `known_from` at or before it, or the undated rule when no dated one is known
+  yet. A rerun at an earlier cutoff therefore applies the earlier rule. An earlier `rules_as_of`
+  replays newer data under older rules; a later one raises `ValueError`, because a verdict cannot
+  rest on a rule that was not known at its cutoff. When no rule is known, the gate is `unknown`
+  with reason `no_rule`. The evidence row's detail names `rules_as_of` and `rule_version`.
+- On `pass`, one verdict row is written per compared key: the winner is that rule's first
   candidate present, the input digest covers both corrected views at `k`, the evidence reference
   names the compare evidence row, and `supersedes` names the earlier verdict for the key.
 - A cross-table falsification finding is a mapping that names a `pk`, with optional `table` and

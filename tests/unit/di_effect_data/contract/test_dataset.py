@@ -327,3 +327,33 @@ def test_a_lag_window_duration_validates(lag_window: str) -> None:
     result = validate_dataset_contract(contract)
 
     assert result.ok, [issue.message for issue in result.issues]
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"rule_version": "arb-2"}, "shares its known_from"),
+        ({"known_from": "2026-01-05T12:00:00"}, "rule_version is repeated"),
+        ({"rule_version": "arb-2", "known_from": "yesterday"}, "not a timestamp: 'yesterday'"),
+        ({"rule_version": "arb-2", "known_from": None}, "not a timestamp: None"),
+    ],
+)
+def test_contract_refuses_rules_without_an_order(changes: dict[str, object], message: str) -> None:
+    contract = _contract()
+    (rule,) = contract["arbitration"]  # type: ignore[misc]
+    contract["arbitration"] = [rule, {**rule, **changes}]
+
+    result = validate_dataset_contract(contract)
+
+    (finding,) = result.issues
+    assert finding.path == ("arbitration",)
+    assert message in finding.message
+
+
+def test_contract_accepts_rules_ordered_by_knowledge_time() -> None:
+    contract = _contract()
+    (rule,) = contract["arbitration"]  # type: ignore[misc]
+    later = {**rule, "rule_version": "arb-2", "known_from": "2026-01-05T12:00:00"}
+    contract["arbitration"] = [later, rule]
+
+    assert validate_dataset_contract(contract).ok
