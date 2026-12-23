@@ -828,12 +828,13 @@ resolving to one row MUST conflict; a version-bound correction MUST expire with 
 - WHEN the correction is built
 - THEN it MUST keep the source identity and carry submitter, approver, reason, evidence
   reference, before and after digests and the idempotent key
-- AND a record carrying `known_from`, a publication time before ingestion or an approver equal to
-  the submitter MUST be refused
+- AND a record carrying `known_from`, a publication time before ingestion, an approver equal to
+  the submitter or an after digest that is not its payload's MUST be refused
 - Acceptance:
   tests/unit/di_effect_data/contract/test_claims.py::test_a_correction_keeps_the_source_identity_and_carries_provenance,
   tests/unit/di_effect_data/contract/test_claims.py::test_a_correction_cannot_set_known_from_or_backdate_it,
-  tests/unit/di_effect_data/contract/test_claims.py::test_a_correction_refuses_a_self_approval
+  tests/unit/di_effect_data/contract/test_claims.py::test_a_correction_refuses_a_self_approval,
+  tests/unit/di_effect_data/contract/test_claims.py::test_a_declared_digest_that_is_not_the_payloads_is_refused
 
 #### Scenario: each correction content type follows its rule
 
