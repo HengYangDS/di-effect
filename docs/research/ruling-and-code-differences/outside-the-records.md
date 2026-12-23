@@ -1,7 +1,7 @@
 ---
 subject: di-effect:research:ruling-and-code-differences:outside-the-records
 role: research
-state: experimental
+state: canonical
 relations:
   part_of: README.md
 ---

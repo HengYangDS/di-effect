@@ -1,7 +1,7 @@
 ---
 subject: di-effect:research:ruling-and-code-differences:decisions-14-to-22
 role: research
-state: experimental
+state: canonical
 relations:
   part_of: README.md
 ---

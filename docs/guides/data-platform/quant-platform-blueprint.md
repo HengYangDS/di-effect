@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:data-platform:quant-platform-blueprint
 role: explanation
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---

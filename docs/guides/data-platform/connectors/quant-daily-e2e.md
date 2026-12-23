@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:data-platform:connectors:quant-daily-e2e
 role: how-to
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---

@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:reference:glossary
 role: reference
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---

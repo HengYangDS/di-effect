@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:usage:application-patterns:system-spec-and-pipeline-patterns
 role: how-to
-state: active
+state: canonical
 relations:
   part_of: ../application-patterns.md
 ---

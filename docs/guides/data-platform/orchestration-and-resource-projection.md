@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:data-platform:orchestration-and-resource-projection
 role: explanation
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---

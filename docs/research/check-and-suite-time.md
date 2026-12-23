@@ -1,7 +1,7 @@
 ---
 subject: di-effect:research:check-and-suite-time
 role: research
-state: experimental
+state: canonical
 relations:
   part_of: README.md
 ---

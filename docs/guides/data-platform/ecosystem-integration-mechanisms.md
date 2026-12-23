@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:data-platform:ecosystem-integration-mechanisms
 role: reference
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---

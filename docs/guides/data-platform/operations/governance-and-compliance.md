@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:data-platform:operations:governance-and-compliance
 role: how-to
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---

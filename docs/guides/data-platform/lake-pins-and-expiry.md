@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:data-platform:lake-pins-and-expiry
 role: reference
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---

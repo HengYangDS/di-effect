@@ -1,7 +1,7 @@
 ---
 subject: di-effect:research:platform-governance-patterns
 role: research
-state: experimental
+state: canonical
 relations:
   part_of: README.md
 ---

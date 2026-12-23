@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:data-platform:connectors:index
 role: index
-state: active
+state: canonical
 relations:
   part_of: ../README.md
 ---

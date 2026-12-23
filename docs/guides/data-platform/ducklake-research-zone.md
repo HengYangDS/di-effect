@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:data-platform:ducklake-research-zone
 role: reference
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---

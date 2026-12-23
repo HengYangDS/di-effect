@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:onboarding:getting-started
 role: how-to
-state: active
+state: canonical
 relations:
   part_of: ../README.md
 ---

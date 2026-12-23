@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:data-platform:archive-lake
 role: reference
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---

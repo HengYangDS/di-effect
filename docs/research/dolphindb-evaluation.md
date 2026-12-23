@@ -1,7 +1,7 @@
 ---
 subject: di-effect:research:dolphindb-evaluation
 role: research
-state: experimental
+state: canonical
 relations:
   part_of: README.md
 ---

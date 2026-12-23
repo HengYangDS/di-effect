@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:usage:migration-guide:best-practices-and-troubleshooting
 role: how-to
-state: active
+state: canonical
 relations:
   part_of: ../migration-guide.md
 ---

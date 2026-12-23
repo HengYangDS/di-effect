@@ -1,7 +1,7 @@
 ---
 subject: di-effect:research:role-and-access-model:experiments
 role: research
-state: experimental
+state: canonical
 relations:
   part_of: README.md
 ---

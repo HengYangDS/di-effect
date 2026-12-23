@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:data-platform:connectors:sql-and-dolphindb
 role: explanation
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---

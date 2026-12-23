@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:data-platform:operations:incident-template
 role: template
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---

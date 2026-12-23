@@ -1,7 +1,7 @@
 ---
 subject: di-effect:research:data-platform-companion-services
 role: research
-state: experimental
+state: canonical
 relations:
   part_of: README.md
 ---

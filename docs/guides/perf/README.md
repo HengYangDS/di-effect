@@ -1,7 +1,7 @@
 ---
 subject: di-effect:docs:guides:perf
 role: index
-state: active
+state: canonical
 relations:
   part_of: ../README.md
 ---

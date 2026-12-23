@@ -1,7 +1,7 @@
 ---
 subject: di-effect:guides:usage:enterprise-positioning
 role: explanation
-state: active
+state: canonical
 relations:
   part_of: README.md
 ---
