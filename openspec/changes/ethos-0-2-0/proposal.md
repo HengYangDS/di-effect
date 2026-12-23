@@ -29,5 +29,6 @@ None. The bind moves a pin; no requirement changes.
 
 ## Impact
 
-- `.config/mise/config.toml`, `.config/mise/mise.lock`, `.github/workflows/ci.yml`,
-  `tests/unit/repository/test_interpreter_matrix.py`, `CHANGELOG.md`.
+- `.config/mise/config.toml`, `.config/mise/mise.lock`,
+  `tests/unit/repository/test_interpreter_matrix.py`, `CHANGELOG.md`. `.github/workflows/ci.yml`
+  is checked and stays unchanged.
