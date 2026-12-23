@@ -77,15 +77,16 @@ attribute with point is refused.
 
 ## Claims, Corrections, Verdicts and Evidence
 
-`di_effect_data.contract.claims` keeps vendor, derived and correction rows in one homogeneous
-claims table. `build_claim(record)` builds a vendor or derived row with `content_type` `original`,
+`di_effect_data.contract.claims` keeps vendor, derived and correction rows in one homogeneous claims
+table. `build_claim(record)` builds a vendor or derived row with `content_type` `original`,
 `known_from` defaulting to `ingested_at`, and the payload digest. `build_correction(record,
 published_at=...)` builds a correction of the source it corrects: it refuses a record that carries
 `known_from`, a publication time before ingestion, an approver equal to the submitter, an unknown
-content type or binding, a payload on delete or ignore, and an append without a payload or the
-target `valid_from`. A correction targets one claim (`binding` `claim`, a version-bound correction
-naming a claim id) or one key (`binding` `key`, a key-bound correction naming a `pk`). A
-revocation is an `ignore` correction that carries `revokes`, the claim id it cancels.
+content type or binding, a payload on delete or ignore, an `after_digest` that is not the digest of
+its payload, and an append without a payload or the target `valid_from`. A correction targets one
+claim (`binding` `claim`, a version-bound correction naming a claim id) or one key (`binding` `key`,
+a key-bound correction naming a `pk`). A revocation is an `ignore` correction that carries
+`revokes`, the claim id it cancels.
 
 `corrected_source_view(claims, source=..., as_of=k)` returns a `SourceView` with the corrected
 `rows`, the `conflicts`, the `evidence` and the `issues` at a knowledge cutoff:

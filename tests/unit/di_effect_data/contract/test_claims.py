@@ -554,3 +554,11 @@ def test_a_revocation_cancels_a_correction_from_its_knowledge_time() -> None:
     assert _rows(at_k2)["AAPL|2026-01-02"]["payload"] == payload_text(NEW)
     assert _rows(at_k3)["AAPL|2026-01-02"]["payload"] == payload_text(OLD)
     assert _rows(at_k3)["AAPL|2026-01-02"]["correction"] is None
+
+
+@pytest.mark.parametrize("content_type", ["overwrite", "append"])
+def test_a_declared_digest_that_is_not_the_payloads_is_refused(content_type: str) -> None:
+    record = _correction(content_type=content_type, after_digest=payload_hash(OLD))
+
+    with pytest.raises(ValueError, match="after_digest must be the digest of its payload"):
+        build_correction(record, published_at=K2)

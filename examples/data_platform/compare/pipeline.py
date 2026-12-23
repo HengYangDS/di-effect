@@ -21,8 +21,9 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from datetime import UTC
+from datetime import date
 from datetime import datetime
-from datetime import timedelta
+from decimal import Decimal
 
 from attrs import frozen
 
@@ -36,6 +37,7 @@ from di_effect_data.io.storage.ducklake import connect_ducklake
 from di_effect_data.io.storage.ducklake import list_ducklake_snapshots
 from di_effect_data.io.storage.lakehouse.checked_write import StaleCheckError
 from di_effect_data.io.storage.lakehouse.claims import append_claims
+from di_effect_data.io.storage.lakehouse.claims import claim_keys
 from di_effect_data.io.storage.lakehouse.claims import ensure_claims_table
 from di_effect_data.io.storage.lakehouse.claims import read_claims
 from di_effect_data.io.storage.lakehouse.verdicts import ensure_verdict_log
@@ -64,6 +66,7 @@ COMPARE_SCHEDULE = "0 3 * * *"
 _TEXT = "%Y-%m-%dT%H:%M:%S"
 # How often one day is read and compared again when its claims change before it is published.
 _READS = 3
+_CLOSE = Decimal("0.0001")
 _JUDGED = ("winner", "rule_version", "contract_version", "input_digest")
 
 
@@ -77,7 +80,7 @@ class CompareTarget:
 
     Attributes:
         contract: The dataset contract; its id names the dataset in the verdict log.
-        claims: The ``namespace.table`` of the vendors' claims.
+        claims: The ``raw.table`` of the vendors' claims; a key is ``instrument|trading day``.
         values: The ``namespace.table`` of the published values.
     """
 
@@ -96,10 +99,10 @@ class DayOutcome:
     """What one day's compare came to.
 
     Attributes:
-        day: The start of the day's valid time.
-        gate: The compare's gate.
-        reasons: Why the gate did not pass; empty when it did.
-        published: The values published; zero for a blocked or an unchanged day.
+        day: The trading day, as the claims' keys name it.
+        gate: The compare's gate, or ``error`` when the day could not be judged or published.
+        reasons: Why the day was not admitted; empty when it was.
+        published: The values published; zero for a day that is unchanged or not admitted.
     """
 
     day: str
@@ -143,24 +146,28 @@ def run_daily_compare(
 ) -> tuple[DayOutcome, ...]:
     """Compare every day the claims hold and publish each admitted day that changed.
 
-    Raises:
-        StaleCheckError: A day's claims changed on each of its reads.
+    One day's failure is that day's outcome and does not hold back the others.
     """
     connection = _open(settings, target)
     try:
+        days: dict[str, list[str]] = {}
+        for pk in claim_keys(connection, target.claims):
+            days.setdefault(pk.rpartition("|")[2], []).append(pk)
         # shortcut: every run compares every day, so that a rule change reaches the old ones; select
         # the days with new claims or another rule once the table holds years of them.
         return tuple(
-            _compare_day(connection, day, target, clock) for day in _days(connection, target)
+            _outcome(connection, day, pks, target, clock) for day, pks in sorted(days.items())
         )
     finally:
         connection.close()
 
 
 def require_admitted(outcomes: Sequence[DayOutcome]) -> None:
-    """Fail naming each day whose gate did not pass, for the orchestrator to show."""
+    """Fail naming each day that was not admitted, for the orchestrator to show."""
+    if not outcomes:
+        raise BlockedDaysError("the claims table holds no day to compare")
     blocked = [
-        f"{outcome.day[:10]} {outcome.gate} ({', '.join(outcome.reasons)})"
+        f"{outcome.day} {outcome.gate} ({', '.join(outcome.reasons)})"
         for outcome in outcomes
         if outcome.gate != "pass"
     ]
@@ -176,7 +183,8 @@ def build_daily_compare_spec() -> PipelineSpec:
         land_vendor_claims(ResearchSettings.from_environ(), build_vendor_claims())
 
     @step(name="publish_daily_bars", inputs=(CLAIMS_DATASET_ID,), outputs=(VALUES_DATASET_ID,))
-    def _publish_daily_bars() -> None:
+    def _publish_daily_bars(_landed: object = None) -> None:
+        # Dagster hands each step the outputs of the steps that it depends on.
         require_admitted(run_daily_compare(ResearchSettings.from_environ()))
 
     return (
@@ -208,53 +216,59 @@ def _open(settings: ResearchSettings, target: CompareTarget) -> DynamicValue:
     return connection
 
 
-def _days(lake: DynamicValue, target: CompareTarget) -> list[datetime]:
-    """Return the start of each day the claims hold, oldest first."""
-    rows = lake.execute(
-        f"SELECT DISTINCT epoch(valid_from) FROM lake.{target.claims}"
-        " WHERE valid_from IS NOT NULL ORDER BY 1"
-    ).fetchall()
-    return [datetime.fromtimestamp(seconds, UTC) for (seconds,) in rows]
+def _outcome(
+    lake: DynamicValue, day: str, pks: list[str], target: CompareTarget, clock: Callable[[], str]
+) -> DayOutcome:
+    """Compare and publish one day, turning whatever stops it into its outcome."""
+    try:
+        return _compare_day(lake, day, pks, target, clock)
+    except Exception as exc:  # noqa: BLE001 - one day must not hold back the others
+        return DayOutcome(day, "error", (f"{type(exc).__name__}: {exc}",), 0)
 
 
 def _compare_day(
-    lake: DynamicValue, day: datetime, target: CompareTarget, clock: Callable[[], str]
+    lake: DynamicValue, day: str, pks: list[str], target: CompareTarget, clock: Callable[[], str]
 ) -> DayOutcome:
     """Compare one day and publish it when it is admitted and differs from what is published."""
-    start, end = day.strftime(_TEXT), (day + timedelta(days=1)).strftime(_TEXT)
+    trading_day = date.fromisoformat(day)
     for read in range(1, _READS + 1):
         snapshot = list_ducklake_snapshots(lake)[-1].snapshot_id
-        claims = read_claims(lake, target.claims, valid_from=start, valid_to=end, snapshot=snapshot)
-        result, previous = _judge(lake, claims, target.contract, clock(), snapshot)
-        if result.gate != "pass" or not _changed(result.verdicts, previous):
-            return DayOutcome(start, result.gate, result.reasons, 0)
+        claims = read_claims(lake, target.claims, pks, snapshot=snapshot)
+        result, previous = _judge(lake, claims, pks, target.contract, clock(), snapshot)
+        withdrawn = {row["pk"] for row in previous} - {row["pk"] for row in result.verdicts}
+        if result.gate != "pass":
+            return DayOutcome(day, result.gate, result.reasons, 0)
+        if withdrawn:
+            # Both vendors deleted a published key: it has no verdict that could replace the last.
+            return DayOutcome(day, "block", tuple(f"withdrawn {pk}" for pk in sorted(withdrawn)), 0)
+        if not _changed(result.verdicts, previous):
+            return DayOutcome(day, result.gate, (), 0)
+        values = _values(trading_day, result, claims)
         try:
             commit = publish_verdicts(
                 lake,
                 result,
                 tables=[target.claims],
                 snapshot=snapshot,
-                write=lambda _lake, result=result, claims=claims: _write_values(
-                    lake, target.values, day, result, claims
-                ),
+                write=lambda _lake, values=values: _write_values(lake, target.values, values),
             )
         except StaleCheckError:
             if read == _READS:
                 raise
             continue
-        return DayOutcome(start, result.gate, (), commit.value)
+        return DayOutcome(day, result.gate, (), commit.value)
     raise AssertionError("the last read returns or raises")
 
 
 def _judge(
     lake: DynamicValue,
     claims: list[Row],
+    pks: list[str],
     contract: Mapping[str, object],
     as_of: str,
     snapshot: int,
 ) -> tuple[CompareResult, list[Row]]:
     """Compare a day's claims against its last verdicts, both read at one snapshot."""
-    pks = {str(claim["pk"]) for claim in claims}
     previous = last_verdicts(lake, str(contract["id"]), pks, as_of=as_of, snapshot=snapshot)
     result = compare_sources(
         contract, claims, left=LEFT, right=RIGHT, as_of=as_of, previous_verdicts=previous
@@ -268,27 +282,42 @@ def _changed(verdicts: Sequence[Row], previous: Sequence[Row]) -> bool:
     return any(published.get(row["pk"]) != [row[name] for name in _JUDGED] for row in verdicts)
 
 
-def _write_values(
-    lake: DynamicValue, table: str, day: datetime, result: CompareResult, claims: list[Row]
-) -> None:
-    """Append each verdict's value: the winner's corrected row, under the verdict's id."""
+def _values(day: date, result: CompareResult, claims: list[Row]) -> list[object]:
+    """Return the columns of each verdict's value: the winner's corrected row, stored exactly.
+
+    Raises:
+        ValueError: A close or a volume would be rounded to fit its column.
+    """
     as_of, winner = str(result.verdicts[0]["known_from"]), str(result.verdicts[0]["winner"])
     view = corrected_source_view(claims, source=winner, as_of=as_of)
-    bars = {row["pk"]: json.loads(str(row["payload"])) for row in view.rows if not row["masked"]}
-    pks = [str(row["pk"]) for row in result.verdicts]
+    rows = {row["pk"]: row for row in view.rows}
+    closes: list[Decimal] = []
+    volumes: list[int] = []
+    for verdict in result.verdicts:
+        bar = json.loads(str(rows[verdict["pk"]]["payload"]))
+        close, volume = Decimal(str(bar["close"])), Decimal(str(bar["volume"]))
+        if close != close.quantize(_CLOSE) or volume != volume.to_integral_value():
+            raise ValueError(f"{verdict['pk']}: {bar} would be rounded")
+        closes.append(close)
+        volumes.append(int(volume))
+    return [
+        day,
+        [str(row["pk"]).rpartition("|")[0] for row in result.verdicts],
+        closes,
+        volumes,
+        winner,
+        parse_ts(as_of),
+        [row["verdict_id"] for row in result.verdicts],
+    ]
+
+
+def _write_values(lake: DynamicValue, table: str, values: list[object]) -> None:
+    """Append the values, one list for each column that differs between them."""
     lake.execute(
         f"INSERT INTO lake.{table} SELECT ?::DATE, unnest(?::VARCHAR[]),"
         " unnest(?::DECIMAL(18, 4)[]), unnest(?::BIGINT[]), ?, ?::TIMESTAMP WITH TIME ZONE,"
         " unnest(?::VARCHAR[])",
-        [
-            day.date(),
-            [pk.split("|")[0] for pk in pks],
-            [bars[pk]["close"] for pk in pks],
-            [bars[pk]["volume"] for pk in pks],
-            winner,
-            parse_ts(as_of),
-            [row["verdict_id"] for row in result.verdicts],
-        ],
+        values,
     )
 
 

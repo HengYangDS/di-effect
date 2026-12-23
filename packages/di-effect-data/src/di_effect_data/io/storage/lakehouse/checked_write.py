@@ -24,13 +24,13 @@ from di_effect_data.io.storage.lakehouse._duckdb import execute
 from di_effect_data.io.storage.lakehouse._duckdb import fetch
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
 from di_effect_data.io.storage.lakehouse.dataset import plain_identifier
+from di_effect_data.io.storage.lakehouse.dataset import table_parts
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 _RETRIES = "ducklake_max_retry_count"
-_TABLE_PARTS = 2
 
 
 class StaleCheckError(LakeError):
@@ -79,7 +79,7 @@ def run_checked_write[T](
     alias = plain_identifier(alias, field="alias")
     if isinstance(tables, str) or not tables:
         raise ValueError("tables must name at least one table the check read")
-    checked = tuple(_table(table) for table in tables)
+    checked = tuple(table_parts(table, field="a checked table") for table in tables)
     if isinstance(snapshot, bool) or not isinstance(snapshot, int) or snapshot < 0:
         raise ValueError(f"snapshot must be a non-negative integer, not {snapshot!r}")
 
@@ -98,14 +98,6 @@ def run_checked_write[T](
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _table(value: str) -> tuple[str, str]:
-    """Return the namespace and name of a ``namespace.table``."""
-    parts = value.split(".")
-    if len(parts) != _TABLE_PARTS:
-        raise ValueError(f"a checked table must be namespace.table, not {value!r}")
-    return plain_identifier(parts[0], field="namespace"), plain_identifier(parts[1], field="table")
 
 
 @contextmanager

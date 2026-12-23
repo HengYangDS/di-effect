@@ -31,11 +31,13 @@ at once must not both insert. DuckLake lets two inserts into one table commit, a
 `DELETE` matching no row makes one of them a conflict, so `append_claims` starts with one and
 `run_ducklake_transaction` runs the loser again.
 
-### 3. Reading a day includes corrections without a valid time
+### 3. Claims are read by key
 
-`read_claims` selects the keys that have a claim valid from within a half-open range, and returns
-every claim of those keys. A correction may carry no `valid_from`; a filter on it alone would drop
-the correction without a sign.
+`claim_keys` lists the keys and `read_claims` returns every claim of the given ones. A correction
+may carry no `valid_from`, and two vendors may stamp one day with different times, so a filter on
+valid time would drop a correction or split a day without a sign. A revocation names the claim that
+it cancels and may stand under another key, so it is read with that claim. An idempotency key used
+again under a key that was not read stays unseen; the guide and the README say so.
 
 ### 4. The value commits with its verdict
 
@@ -45,14 +47,21 @@ verdict and its knowledge time, and a revision appends a row, as DR-0060 require
 
 ### 5. The job
 
-For each day the claims hold: take one snapshot, read the claims and the last verdicts at it,
-compare at the current time, and publish. A `StaleCheckError` runs the day again, three times at
-most. When every verdict would repeat the winner, rule, contract and inputs of the last one, the
-day is unchanged and nothing is published. A blocked day does not stop the others; the step fails at
-the end and names each blocked day with its reasons, so that the orchestrator shows it.
+A key is `instrument|trading day`, and the key alone gives the day. For each day: take one snapshot,
+read the claims of its keys and their last verdicts at it, compare at the current time, and publish.
+A `StaleCheckError` runs the day again, three times at most. When every verdict would repeat the
+winner, rule, contract and inputs of the last one, the day is unchanged and nothing is published.
+
+No day stops the others: an exception becomes that day's `error` outcome, and the step fails at the
+end naming each day that was not admitted, so that the orchestrator shows it. When both vendors
+delete a published key, the compare passes without a verdict for it. The job blocks that day and
+names the key, because the published value would otherwise stay current without a sign. A close or a
+volume that its column would round is an error, because the verdict's digest covers the vendor's
+value.
 
 The claims are raw material and live in `raw`; the values are admitted by the compare and live in
-`curated`. Neither is an exported or landed ODS table, and each has the job as its one writer.
+`curated`. Claims are written only by `append_claims` and compared values only with their verdicts,
+and the living requirements on namespaces, writers and the write discipline now say so.
 
 `tool-survey` was run on 2026-12-23 and listed nothing that covers this.
 
@@ -70,6 +79,8 @@ The claims are raw material and live in `raw`; the values are admitted by the co
   ones. A table with years of days needs a filter on what changed.
 - A rule change that changes a winner blocks the day, and the scheduled job has no way to give a
   release; a person runs `publish_verdicts` with one.
+- A key that both vendors deleted blocks its day until they deliver it again, because a verdict
+  cannot say that a key has no value.
 - A claim's `known_from` is given by the caller. One dated back before a published verdict changes
   what a read at that earlier cutoff returns.
 

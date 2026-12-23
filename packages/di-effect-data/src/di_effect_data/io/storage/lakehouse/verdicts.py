@@ -36,6 +36,8 @@ from di_effect_data.io.storage.lakehouse.checked_write import StaleCheckError
 from di_effect_data.io.storage.lakehouse.checked_write import run_checked_write
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
 from di_effect_data.io.storage.lakehouse.dataset import plain_identifier
+from di_effect_data.io.storage.lakehouse.export import DEFAULT_EXPIRY
+from di_effect_data.io.storage.lakehouse.export import apply_write_discipline
 
 # ============================================================================
 # Types and Constants
@@ -70,14 +72,17 @@ _EVIDENCE_COLUMNS: tuple[tuple[str, str], ...] = (
 # ============================================================================
 
 
-def ensure_verdict_log(connection: object, *, alias: str = "lake") -> None:
-    """Create the verdict and evidence tables when absent.
+def ensure_verdict_log(
+    connection: object, *, alias: str = "lake", expiry: str = DEFAULT_EXPIRY
+) -> None:
+    """Set the write discipline and create the verdict and evidence tables when absent.
 
     Call it before a check takes its snapshot: creating a table makes every open check stale.
     """
     alias = plain_identifier(alias, field="alias")
 
     def create(lake: object) -> None:
+        apply_write_discipline(lake, alias=alias, expiry=expiry)
         for table, columns in (
             (VERDICT_TABLE, _VERDICT_COLUMNS),
             (EVIDENCE_TABLE, _EVIDENCE_COLUMNS),

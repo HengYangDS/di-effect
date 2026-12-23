@@ -1,7 +1,7 @@
 """One dataset's claims in an append-only lake table.
 
 Responsibility: Append vendor, derived and correction claims, each once under its id, and read every
-claim of the keys valid in a range.
+claim that bears on the given keys.
 Usage: Create the table once with ``ensure_claims_table`` and land with ``append_claims``; read a
 compare's input with ``read_claims`` at the snapshot that ``publish_verdicts`` is given.
 Boundary: Rows as ``build_claim`` and ``build_correction`` return them; no compare and no approval.
@@ -14,10 +14,10 @@ Boundary: Rows as ``build_claim`` and ``build_correction`` return them; no compa
 from collections.abc import Iterable
 
 from di_effect_data.cdc.events.normalize import Row
-from di_effect_data.cdc.events.normalize import parse_ts
 from di_effect_data.io.storage.ducklake import DuckLakeCommit
 from di_effect_data.io.storage.ducklake import run_ducklake_transaction
 from di_effect_data.io.storage.lakehouse._duckdb import execute
+from di_effect_data.io.storage.lakehouse._duckdb import fetch
 from di_effect_data.io.storage.lakehouse._records import INSTANT
 from di_effect_data.io.storage.lakehouse._records import append_records
 from di_effect_data.io.storage.lakehouse._records import declared
@@ -25,6 +25,9 @@ from di_effect_data.io.storage.lakehouse._records import in_stored_form
 from di_effect_data.io.storage.lakehouse._records import read_records
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
 from di_effect_data.io.storage.lakehouse.dataset import plain_identifier
+from di_effect_data.io.storage.lakehouse.dataset import table_parts
+from di_effect_data.io.storage.lakehouse.export import DEFAULT_EXPIRY
+from di_effect_data.io.storage.lakehouse.export import apply_write_discipline
 
 # ============================================================================
 # Types and Constants
@@ -58,31 +61,40 @@ _CLAIM_COLUMNS: tuple[tuple[str, str], ...] = (
 )
 # When a claim arrives again its content is the same and these are later.
 _ARRIVAL = ("ingested_at", "known_from")
-_TABLE_PARTS = 2
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def ensure_claims_table(connection: object, table: str, *, alias: str = "lake") -> None:
-    """Create a dataset's claims table, a ``namespace.table``, when absent.
+def ensure_claims_table(
+    connection: object, table: str, *, alias: str = "lake", expiry: str = DEFAULT_EXPIRY
+) -> None:
+    """Set the write discipline and create a dataset's claims table, a ``raw.table``, when absent.
 
     Give each dataset its own table: a publication is refused when a table that its compare read
     has changed. Call it before a check takes its snapshot, as creating a table changes the catalog.
+
+    Raises:
+        LakeError: The table is not in the ``raw`` namespace.
     """
     relation = _relation(table, alias)
-    schema = relation.rsplit(".", 1)[0]
 
     def create(lake: object) -> None:
-        execute(lake, f"CREATE SCHEMA IF NOT EXISTS {schema}")
+        apply_write_discipline(lake, alias=alias, expiry=expiry)
+        execute(lake, f"CREATE SCHEMA IF NOT EXISTS {relation.rsplit('.', 1)[0]}")
         execute(lake, f"CREATE TABLE IF NOT EXISTS {relation} ({declared(_CLAIM_COLUMNS)})")
 
     run_ducklake_transaction(connection, create, alias=alias)
 
 
 def append_claims(
-    connection: object, table: str, claims: Iterable[Row], *, alias: str = "lake"
+    connection: object,
+    table: str,
+    claims: Iterable[Row],
+    *,
+    attempts: int = 10,
+    alias: str = "lake",
 ) -> DuckLakeCommit[int]:
     """Append the claims whose ids are not stored yet, all in one commit.
 
@@ -102,42 +114,51 @@ def append_claims(
         row = in_stored_form(claim, _CLAIM_COLUMNS)
         _require_same(row, given.setdefault(row["claim_id"], row))
     return run_ducklake_transaction(
-        connection, lambda lake: _append(lake, relation, given), alias=alias
+        connection, lambda lake: _append(lake, relation, given), attempts=attempts, alias=alias
     )
+
+
+def claim_keys(
+    connection: object, table: str, *, snapshot: int | None = None, alias: str = "lake"
+) -> list[str]:
+    """Return every key that a claim names, in order, at a snapshot or now."""
+    source = _source(table, snapshot, alias)
+    rows = fetch(connection, f"SELECT DISTINCT pk FROM {source} ORDER BY pk")  # noqa: S608
+    return [str(pk) for (pk,) in rows]
 
 
 def read_claims(
     connection: object,
     table: str,
+    pks: Iterable[str],
     *,
-    valid_from: str,
-    valid_to: str,
     snapshot: int | None = None,
     alias: str = "lake",
 ) -> list[Row]:
-    """Return every claim of each key that has a claim valid from within a half-open range.
+    """Return every claim of the given keys, and each revocation of one of those claims.
 
-    A correction may carry no valid time of its own, so the range selects keys and not claims.
+    A revocation names the claim that it cancels and may stand under another key. A compare of some
+    keys does not see that an idempotency key is used again under the others.
 
     Args:
         connection: An open DuckDB connection with the lake catalog attached.
-        table: The dataset's claims table, a ``namespace.table``.
-        valid_from: The start of the range, in UTC text as a claim carries it.
-        valid_to: The end of the range, not included.
+        table: The dataset's claims table, a ``raw.table``.
+        pks: The keys to read.
         snapshot: The catalog snapshot to read at; the current one when omitted.
         alias: The name the lake catalog is attached under.
 
     Returns:
         Claims as ``compare_sources`` accepts them, in the order of their ids.
     """
-    pin = "" if snapshot is None else f" AT (VERSION => {int(snapshot)})"
-    source = f"{_relation(table, alias)}{pin}"
+    source = _source(table, snapshot, alias)
+    keys = list(pks)
+    selected = "pk IN (SELECT unnest(?::VARCHAR[]))"
     return read_records(
         connection,
         _CLAIM_COLUMNS,
-        f"FROM {source} WHERE pk IN (SELECT pk FROM {source}"  # noqa: S608
-        " WHERE valid_from >= ? AND valid_from < ?) ORDER BY claim_id",
-        (parse_ts(valid_from), parse_ts(valid_to)),
+        f"FROM {source} WHERE {selected}"  # noqa: S608
+        f" OR revokes IN (SELECT claim_id FROM {source} WHERE {selected}) ORDER BY claim_id",
+        (keys, keys),
     )
 
 
@@ -147,12 +168,16 @@ def read_claims(
 
 
 def _relation(table: str, alias: str) -> str:
-    """Return the full name of a ``namespace.table`` in the catalog."""
-    parts = table.split(".")
-    if len(parts) != _TABLE_PARTS:
-        raise ValueError(f"a claims table must be namespace.table, not {table!r}")
-    names = [plain_identifier(part, field="claims table") for part in parts]
-    return ".".join([plain_identifier(alias, field="alias"), *names])
+    """Return the full name of a claims table, refusing one outside the ``raw`` namespace."""
+    namespace, name = table_parts(table, field="a claims table")
+    if namespace != "raw":
+        raise LakeError(f"{table}: claims are kept in the raw namespace, not in {namespace!r}")
+    return f"{plain_identifier(alias, field='alias')}.{namespace}.{name}"
+
+
+def _source(table: str, snapshot: int | None, alias: str) -> str:
+    pin = "" if snapshot is None else f" AT (VERSION => {int(snapshot)})"
+    return f"{_relation(table, alias)}{pin}"
 
 
 def _append(connection: object, relation: str, given: dict[object, Row]) -> int:

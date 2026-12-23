@@ -104,6 +104,8 @@ def build_correction(record: Mapping[str, object], *, published_at: str) -> Row:
     if parse_ts(published_at) < parse_ts(ingested_at):
         raise ValueError("correction known_from cannot precede its ingestion")
     payload, digest = _correction_payload(record, content_type)
+    if digest is not None and record.get("after_digest") != digest:
+        raise ValueError("a correction after_digest must be the digest of its payload")
     valid_from = _optional_text(record, "valid_from")
     if content_type == "append" and valid_from is None:
         raise ValueError("an append correction requires the target valid_from")

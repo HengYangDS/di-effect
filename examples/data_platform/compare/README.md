@@ -23,16 +23,25 @@ Dagster code location under [`../stacks/dagster/`](../stacks/dagster) merges it.
 
 1. `land_vendor_claims` appends the vendors' claims to `raw.daily_bar_claims`, known from the time of
    the run. A claim that is stored already is not stored again.
-2. `publish_daily_bars` takes each day the claims hold. At one snapshot it reads the day's claims and
-   its last verdicts, and compares the two vendors at the present time. An admitted day that differs
+2. `publish_daily_bars` takes each trading day that the claims' keys name; a key is
+   `instrument|trading day`. At one snapshot it reads the claims of the day's keys and their last
+   verdicts, and compares the two vendors at the present time. An admitted day that differs
    from what is published is appended to `curated.daily_bars` in the same commit as its verdicts. When
    the claims change before that commit, the day is read and compared again.
 
-A blocked day publishes nothing and does not hold back the others. The step then fails and names each
-blocked day with its reasons. A run in which nothing changed adds no snapshot.
+A day that is not admitted publishes nothing and does not hold back the others. The step then fails
+and names each such day with its reasons:
 
-A value is never overwritten. A revision appends a row with a later `known_from`, and every row names
-its verdict in `verdict_id`:
+| Outcome               | When                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `block (<reasons>)`   | The compare did not pass the day.                                                    |
+| `block (withdrawn …)` | Both vendors deleted a key that is published. Its published value stays.             |
+| `error (<exception>)` | The day could not be judged or written, as when a close has more than four decimals. |
+
+A run in which nothing changed adds no snapshot. A run that finds no claims fails.
+
+A value is never overwritten. A revision appends a row with a later `known_from`, and every row
+names its verdict in `verdict_id`:
 
 ```sql
 SELECT * FROM lake.curated.daily_bars
@@ -43,9 +52,10 @@ QUALIFY row_number() OVER (PARTITION BY trading_day, instrument ORDER BY known_f
 
 ## The Sample Day
 
-The vendors are the two rows each of
-[`quant/daily_two_source.py`](../quant/daily_two_source.py). They differ on one close, so the first run
-fails with `2026-01-02 block (difference)`. Append the correction, and the next run publishes the day:
+The vendors are the two rows each of [`quant/daily_two_source.py`](../quant/daily_two_source.py).
+They differ on one close, so the first run fails with `2026-01-02 block (difference)`. Append the
+correction, with `catalog` and `data_path` as in the settings below, and the next run publishes the
+day:
 
 ```python
 from di_effect_data.io.storage.ducklake import connect_ducklake
@@ -75,4 +85,19 @@ The steps read `DI_EFFECT_DUCKLAKE_CATALOG` and `DI_EFFECT_DUCKLAKE_DATA` when t
   the job passes none.
 - A rule change that changes a winner blocks the day until a person publishes it with a named release;
   the scheduled job has no way to pass one.
+- A key that both vendors deleted keeps blocking its day, because a verdict cannot say that a key has no
+  value.
+- A correction whose idempotency key is used again under another day is not noticed: each day is
+  compared alone.
 - Blocked compares are reported by the failed step and not stored.
+
+## Proof
+
+```bash
+uv run --frozen python -m pytest -c .config/checks/pytest/pytest.toml --rootdir=. \
+  tests/unit/examples/test_daily_compare_pipelines.py
+```
+
+The acceptance in `tests/integration/examples/test_daily_compare_job.py` runs the job, also through
+Dagster, against a real catalog when `DI_EFFECT_DUCKLAKE_CATALOG` and `DI_EFFECT_DUCKLAKE_DATA` are
+set, and needs the `duckdb` and `pyarrow` extras of the test environment.

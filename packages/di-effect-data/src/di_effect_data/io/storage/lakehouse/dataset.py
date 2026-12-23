@@ -210,6 +210,18 @@ def require_namespace(dataset: LakeDataset, namespace: str) -> LakeDataset:
     return dataset
 
 
+def table_parts(value: str, *, field: str) -> tuple[str, str]:
+    """Return the namespace and the name of a ``namespace.table``.
+
+    Raises:
+        ValueError: The value is not two plain identifiers joined by a dot.
+    """
+    namespace, dot, name = value.partition(".")
+    if not dot or "." in name:
+        raise ValueError(f"{field} must be namespace.table, not {value!r}")
+    return plain_identifier(namespace, field=field), plain_identifier(name, field=field)
+
+
 def plain_identifier(value: object, *, field: str) -> str:
     """Return a value that DuckDB and a warehouse accept unquoted as an identifier.
 

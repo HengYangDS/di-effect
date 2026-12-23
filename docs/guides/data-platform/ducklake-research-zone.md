@@ -9,12 +9,11 @@ relations:
 # Data Platform - The DuckLake Lake and Research Zone
 
 A DuckLake catalog records snapshots over Parquet files. The lake holds three policy namespaces:
-`raw` for raw ODS landing, `curated` for exported history in the facts zone, and `research` for
-research-derived data. A namespace is neither an authorization nor a retention boundary; the
-catalog is. `di_effect_data.io.storage.ducklake` gives six operations over the adapter and keeps the
-catalog's connection string out of every message it raises;
-`di_effect_data.io.storage.lakehouse` declares lake tables and holds the one writer of each
-namespace.
+`raw` for raw ODS landing and claims, `curated` for exported history and compared values in the
+facts zone, and `research` for research-derived data. A namespace is neither an authorization nor a
+retention boundary; the catalog is. `di_effect_data.io.storage.ducklake` gives six operations over
+the adapter and keeps the catalog's connection string out of every message it raises;
+`di_effect_data.io.storage.lakehouse` declares lake tables and holds the one writer of each table.
 
 ## Configuration
 
@@ -91,22 +90,27 @@ The namespace must be one of `raw`, `curated` or `research`, and the table's `qu
 `namespace.name`. A naive timestamp from the source is read in the declared exchange-local time
 zone; the lake stores instants as `TIMESTAMP WITH TIME ZONE`.
 
-## One writer per namespace
+## One writer per table
 
 | Namespace  | Writer                                                               | What it does                                                                                                                                                                                                                                                                                                                                                                                             |
 | ---------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `curated`  | `export_lake(connection, dataset, source, *, through, …)`            | Pulls closed days from a warehouse source (`LakeSource`, such as `DolphinDbLakeSource`) into `curated.<name>`, one transaction per day. Each published day appends a revision to `lake_export_manifest` carrying its row count, high-water mark and fingerprint. A day whose source stamp equals its latest revision writes nothing; a day whose exported rows the source changed or removed is refused. |
 | `raw`      | `land_raw_ods(connection, dataset, data, *, day, fingerprint, …)`    | Replaces one day's partition with a source object's rows in one transaction and appends a `lake_raw_manifest` revision carrying the row count and the object's fingerprint. A repeated fingerprint writes nothing; rows outside the day, no rows, or an empty fingerprint are refused.                                                                                                                   |
 | `research` | `replace_research_partitions(connection, dataset, data, *, days, …)` | Replaces the named days (delete, then append), creating the table in the `research` schema when absent; call it inside the transaction that read what it writes.                                                                                                                                                                                                                                         |
+| `raw`      | `append_claims(connection, table, claims, …)`                        | Appends one dataset's vendor, derived and correction claims to its claims table, each once under its id. [Publish a compare's verdicts](#publish-a-compares-verdicts) describes it.                                                                                                                                                                                                                      |
+| `curated`  | the `write` given to `publish_verdicts(connection, result, …)`       | Appends the values that a compare admits, in the commit of their verdicts.                                                                                                                                                                                                                                                                                                                               |
 
-Each writer refuses a declaration in another namespace before it reads or writes the catalog. The
-first write creates the namespace schema and the table, partitioned by the declared day column.
-Both manifest tables stay in the catalog's `main` schema, and their `dataset` column records the
-qualified name.
+The exporter, the raw landing and the partition replacement refuse a declaration in another
+namespace before they read or write the catalog. Their first write creates the namespace schema and
+the table, partitioned by the declared day column. A claims table is created by
+`ensure_claims_table`, which refuses one outside `raw`, and a table of compared values by its
+caller. Both manifest tables stay in the catalog's `main` schema, and their `dataset` column records
+the qualified name.
 
-Before a writer commits, `apply_write_discipline` sets the catalog's options: row inlining is off so
-exported rows are always written as data files, and expiry is a long global interval (3650 days by
-default), because DuckLake has no per-table expiry. An option that already holds its value is not
+Before a writer commits, and when a claims table or the verdict log is created,
+`apply_write_discipline` sets the catalog's options: row inlining is off so exported rows are always
+written as data files, and expiry is a long global interval (3650 days by default), because DuckLake
+has no per-table expiry. An option that already holds its value is not
 set again, so a catalog that carries the discipline is not written to.
 
 Partitions are stamped with lake encoding v1 (`lakehouse.encoding`): the row count, the maximum of
@@ -201,8 +205,9 @@ catalog.
 `di_effect_data.io.storage.lakehouse.verdicts` keeps the verdicts of
 [`compare_sources`](domain-and-contract.md#two-source-compare-and-the-gate) in two append-only
 tables of the catalog's `main` schema: `lake_verdicts`, one row for each key and publication, and
-`lake_compare_evidence`, one row for each published compare. Its input, one dataset's
-claims, is kept in a table of its own by `lakehouse.claims`. Create the tables once, before any check:
+`lake_compare_evidence`, one row for each published compare. `lakehouse.claims` keeps one dataset's
+claims, the compare's input, in a table of its own in `raw`. Create the tables once, before any
+check:
 
 ```python
 from di_effect_data.contract.compare import compare_sources
@@ -212,39 +217,36 @@ claims.ensure_claims_table(connection, "raw.bar_claims")
 verdicts.ensure_verdict_log(connection)
 claims.append_claims(connection, "raw.bar_claims", vendor_claims)
 
-
-
 snapshot = ducklake.list_ducklake_snapshots(connection)[-1].snapshot_id
-day = claims.read_claims(
-    connection, "raw.bar_claims", valid_from=start, valid_to=end, snapshot=snapshot
-)
-previous = verdicts.last_verdicts(
-    connection, contract["id"], {row["pk"] for row in day}, as_of=k, snapshot=snapshot
-)
+pks = claims.claim_keys(connection, "raw.bar_claims", snapshot=snapshot)
+given = claims.read_claims(connection, "raw.bar_claims", pks, snapshot=snapshot)
+previous = verdicts.last_verdicts(connection, contract["id"], pks, as_of=k, snapshot=snapshot)
 result = compare_sources(
-    contract, day, left="vendor_a", right="vendor_b", as_of=k, previous_verdicts=previous
+    contract, given, left="vendor_a", right="vendor_b", as_of=k, previous_verdicts=previous
 )
 if result.gate == "pass":
     verdicts.publish_verdicts(
         connection, result, tables=["raw.bar_claims"], snapshot=snapshot, write=write_bars
     )
-
 ```
 
-`vendor_claims` are rows as `build_claim` and `build_correction` return them, and `write_bars` is the
-caller's own function that writes the admitted values through the connection it is given.
+`vendor_claims` are rows as `build_claim` and `build_correction` return them, and `write_bars` is
+the caller's own function that writes the admitted values through the connection it is given.
 
 Give each dataset its own claims table, because a publication is refused when a table that its
-compare read has changed. `append_claims` stores a claim once under its id: one that arrives again is
-skipped and keeps its first times, and a stored id with other content raises `LakeError`. A
+compare read has changed. `append_claims` stores a claim once under its id: one that arrives again
+is skipped and keeps its first times, and a stored id with other content raises `LakeError`. A
 claim's `known_from` is when the platform publishes it, so give new claims the present time.
-`read_claims` selects the keys with a claim valid from within the range and returns every claim of
-those keys, so a correction without a valid time of its own is included.
 
-Read every input at the same snapshot, and name every table one was read from: pending corrections, falsifications and coverage
-count as the claims do. The cutoff `k` is UTC. The publication appends the verdicts and their
-evidence row in one commit that rests on those tables, as the section above describes, and checks
-each key against the log:
+A compare may take some of the keys, such as one day's. `read_claims` returns every claim of the
+keys it is given, corrections included, and the revocations of those claims, which may stand under
+another key. A correction whose idempotency key is used again under a key that was not read is not
+noticed.
+
+Read every input at the same snapshot, and name every table one was read from: pending corrections,
+falsifications and coverage count as the claims do. The cutoff `k` is UTC. The publication appends
+the verdicts and their evidence row in one commit that rests on those tables, as the section above
+describes, and checks each key against the log:
 
 - The verdict must be later than the key's last published one and supersede exactly it. A compare
   that was not given the last verdict, or that a publication for an earlier cutoff overtook, raises

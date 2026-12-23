@@ -23,9 +23,9 @@ from examples.data_platform.research.pipeline import ResearchSettings
 # ============================================================================
 
 ENVIRON = {"DI_EFFECT_DUCKLAKE_CATALOG": "ducklake:sqlite:lake", "DI_EFFECT_DUCKLAKE_DATA": "/data"}
-ADMITTED = DayOutcome("2026-01-05T00:00:00", "pass", (), 2)
-BLOCKED = DayOutcome("2026-01-02T00:00:00", "block", ("difference", "falsified"), 0)
-UNKNOWN = DayOutcome("2026-01-06T00:00:00", "unknown", ("source_missing",), 0)
+ADMITTED = DayOutcome("2026-01-05", "pass", (), 2)
+BLOCKED = DayOutcome("2026-01-02", "block", ("difference", "falsified"), 0)
+FAILED = DayOutcome("2026-01-06", "error", ("KeyError: 'close'",), 0)
 
 # ============================================================================
 # Tests
@@ -67,8 +67,13 @@ def test_every_blocked_day_is_named_with_its_reasons() -> None:
     require_admitted([ADMITTED])
 
     with pytest.raises(BlockedDaysError) as failure:
-        require_admitted([BLOCKED, ADMITTED, UNKNOWN])
+        require_admitted([BLOCKED, ADMITTED, FAILED])
 
     assert str(failure.value) == (
-        "2026-01-02 block (difference, falsified); 2026-01-06 unknown (source_missing)"
+        "2026-01-02 block (difference, falsified); 2026-01-06 error (KeyError: 'close')"
     )
+
+
+def test_a_run_with_nothing_to_compare_fails() -> None:
+    with pytest.raises(BlockedDaysError, match="holds no day to compare"):
+        require_admitted([])

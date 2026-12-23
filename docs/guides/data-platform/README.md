@@ -25,7 +25,7 @@ pipelines for orchestrators, and describing data for catalogs and lineage. Start
 - [IR Execution Architecture](ir-execution-architecture.md): the pipeline IR, its hashes and the
   audit envelope.
 - [DuckLake Research Zone](ducklake-research-zone.md): the lake's `raw`, `curated` and `research`
-  namespaces and their one writer each, the export and raw manifests, pinned reads and refused
+  namespaces, the one writer of each table, the export and raw manifests, pinned reads and refused
   write conflicts, and the research factors derived from curated bars.
 - [Archive Lake](archive-lake.md): the frozen read-only archive of a warehouse dataset in Parquet,
   its manifest, and the reconciliation that reports a disagreeing partition without changing it.

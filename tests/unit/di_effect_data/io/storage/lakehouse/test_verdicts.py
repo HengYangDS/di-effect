@@ -20,9 +20,11 @@ from di_effect_data.io.storage.ducklake import run_ducklake_transaction
 from di_effect_data.io.storage.lakehouse import verdicts as verdicts_module
 from di_effect_data.io.storage.lakehouse.checked_write import StaleCheckError
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
+from di_effect_data.io.storage.lakehouse.export import DEFAULT_EXPIRY
 from di_effect_data.io.storage.lakehouse.verdicts import ensure_verdict_log
 from di_effect_data.io.storage.lakehouse.verdicts import last_verdicts
 from di_effect_data.io.storage.lakehouse.verdicts import publish_verdicts
+from tests._lakehouse import LakeConnection
 from tests.unit.di_effect_data.contract.test_compare import DATASET
 from tests.unit.di_effect_data.contract.test_compare import K1
 from tests.unit.di_effect_data.contract.test_compare import K2
@@ -60,8 +62,7 @@ def lake(monkeypatch: pytest.MonkeyPatch) -> object:
         return run_ducklake_transaction(connection, work)
 
     monkeypatch.setattr(verdicts_module, "run_checked_write", checked)
-    connection = duckdb.connect()
-    connection.execute("ATTACH ':memory:' AS lake")
+    connection = LakeConnection()
     connection.execute("SET TimeZone = 'Asia/Shanghai'")
     ensure_verdict_log(connection)
     return connection
@@ -268,6 +269,17 @@ def test_a_stored_id_with_other_content_is_refused(lake: object) -> None:
         _publish(lake, result)
 
     assert _stored(lake) == (2, 1)
+
+
+def test_creating_the_log_sets_the_write_discipline() -> None:
+    connection = LakeConnection()
+
+    ensure_verdict_log(connection)
+
+    assert connection.options == [
+        ("data_inlining_row_limit", "0"),
+        ("expire_older_than", f"'{DEFAULT_EXPIRY}'"),
+    ]
 
 
 def test_a_log_that_was_never_created_is_named() -> None:

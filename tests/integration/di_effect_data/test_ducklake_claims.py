@@ -23,13 +23,13 @@ except ImportError:  # pragma: no cover - the extra is optional
     duckdb = None
 
 from di_effect_data.io.storage.ducklake import connect_ducklake
+from di_effect_data.io.storage.ducklake import list_ducklake_snapshots
 from di_effect_data.io.storage.lakehouse import claims as claims_module
 from di_effect_data.io.storage.lakehouse.claims import append_claims
+from di_effect_data.io.storage.lakehouse.claims import claim_keys
 from di_effect_data.io.storage.lakehouse.claims import ensure_claims_table
 from di_effect_data.io.storage.lakehouse.claims import read_claims
 from tests.integration.di_effect_data.test_ducklake_checked_write import _await
-from tests.unit.di_effect_data.contract.test_compare import DAY_END
-from tests.unit.di_effect_data.contract.test_compare import DAY_START
 from tests.unit.di_effect_data.contract.test_compare import _pair
 
 # ============================================================================
@@ -110,6 +110,20 @@ def test_two_landings_at_once_store_each_claim_once(
         process.communicate()
 
     assert (commit.value, commit.attempts) == (0, 2)
-    stored = read_claims(connection, table, valid_from=DAY_START, valid_to=DAY_END)
-    assert len(stored) == len(_pair())
+    assert len(read_claims(connection, table, claim_keys(connection, table))) == len(_pair())
+    connection.close()  # type: ignore[attr-defined]
+
+
+def test_a_pinned_read_does_not_see_a_later_claim() -> None:
+    connection, table = _connect(), f"raw.claims_{uuid4().hex[:10]}"
+    ensure_claims_table(connection, table)
+    first, *rest = _pair()
+    append_claims(connection, table, [first])
+    before = list_ducklake_snapshots(connection)[-1].snapshot_id
+    append_claims(connection, table, rest)
+
+    keys = claim_keys(connection, table)
+
+    assert len(keys) > len(claim_keys(connection, table, snapshot=before)) == 1
+    assert read_claims(connection, table, keys, snapshot=before) == [first]
     connection.close()  # type: ignore[attr-defined]

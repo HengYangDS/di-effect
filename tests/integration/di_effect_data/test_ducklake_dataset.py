@@ -197,13 +197,21 @@ def test_schema_evolution_preserves_an_earlier_snapshot(lake: tuple[object, str,
 
 def test_a_small_dataset_is_held_inside_the_catalog(lake: tuple[object, str, Path]) -> None:
     connection, dataset, data = lake
-    before = set(data.rglob("*.parquet"))
     ducklake_module.write_ducklake_dataset(
         connection, dataset, pa.Table.from_pylist(_FIRST), mode="replace"
     )
+    # The lakehouse writers turn inlining off for the whole catalog, which other tests share.
+    _run(
+        connection,
+        f"CALL lake.set_option('data_inlining_row_limit', 10, table_name => '{dataset}')",
+    )
+    before = set(data.rglob("*.parquet"))
+    ducklake_module.write_ducklake_dataset(
+        connection, dataset, pa.Table.from_pylist(_SECOND), mode="append"
+    )
 
     assert set(data.rglob("*.parquet")) - before == set()
-    assert ducklake_module.read_ducklake_dataset(connection, dataset).num_rows == len(_FIRST)
+    assert ducklake_module.read_ducklake_dataset(connection, dataset).num_rows == 4
 
 
 def test_a_data_file_is_readable_without_the_catalog(lake: tuple[object, str, Path]) -> None:

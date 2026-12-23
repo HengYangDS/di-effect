@@ -255,7 +255,9 @@ def _manifest(
 def _options(connection: object) -> dict[str, str]:
     return {
         str(row[0]): str(row[2])
-        for row in connection.execute("SELECT * FROM lake.options()").fetchall()
+        for row in connection.execute(
+            "SELECT * FROM lake.options() WHERE scope = 'GLOBAL'"
+        ).fetchall()
     }
 
 
