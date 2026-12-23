@@ -46,9 +46,9 @@ class MicroBatch:
         watermark: The next watermark, or the previous one when the batch did not advance.
     """
 
-    accepted: tuple[Row, ...]
-    dropped: tuple[Row, ...]
-    quarantined: tuple[Row, ...]
+    accepted: tuple[Mapping[str, object], ...]
+    dropped: tuple[Mapping[str, object], ...]
+    quarantined: tuple[Mapping[str, object], ...]
     checkpoint: Row | None
     watermark: Row | None
 
@@ -91,7 +91,7 @@ def _route(
     ordered: list[Row],
     watermark: Mapping[str, object] | None,
     policy: str,
-) -> dict[str, list[Row]]:
+) -> dict[str, list[Mapping[str, object]]]:
     cutoff = _event_time(watermark)
     if cutoff is None:
         return {"accepted": list(ordered), "dropped": [], "quarantined": []}
@@ -115,6 +115,12 @@ def _position(checkpoint: Mapping[str, object] | None) -> tuple[datetime, int] |
     )
 
 
+def _copy(state: Mapping[str, object] | None) -> Row | None:
+    if state is None:
+        return None
+    return {key: state[key] for key in state}
+
+
 def _choose(caller: str | None, previous: object) -> str | None:
     if caller is not None:
         return caller
@@ -127,11 +133,11 @@ def _next_checkpoint(
     table: str | None,
 ) -> Row | None:
     if not ordered:
-        return dict(checkpoint) if checkpoint is not None else None
+        return _copy(checkpoint)
     last = ordered[-1]
     prior = _position(checkpoint)
     if prior is not None and checkpoint_sort_key(last) <= prior:
-        return dict(checkpoint)
+        return _copy(checkpoint)
     previous_table = checkpoint.get("table") if checkpoint is not None else None
     return build_checkpoint([last], table=_choose(table, previous_table) or "orders")
 
@@ -143,11 +149,11 @@ def _next_watermark(
     table: str | None,
 ) -> Row | None:
     if not ordered:
-        return dict(watermark) if watermark is not None else None
+        return _copy(watermark)
     last = ordered[-1]
     prior = _event_time(watermark)
     if prior is not None and parse_ts(str(last["source_ts"])) <= parse_ts(prior):
-        return dict(watermark)
+        return _copy(watermark)
     previous_job = watermark.get("job") if watermark is not None else None
     previous_table = watermark.get("table_name") if watermark is not None else None
     return build_watermark(
