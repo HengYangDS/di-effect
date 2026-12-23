@@ -26,9 +26,9 @@ the authority for the whole history the projection serves.
 
 ## Decisions
 
-- **The manifest's latest day is the rebuild boundary.** `rebuild_projection` reads
-  `max(partition_day)` of the table's manifest rows at the same snapshot pin and calls
-  `warm_back` with that day as `through`. The caller passes no boundary.
+- **The rebuild has no caller boundary.** `rebuild_projection` calls `warm_back` with
+  `through=date.max`, so one manifest read selects every listed day; a separate
+  `max(partition_day)` read would race an export that lands between the two reads.
 - **Nothing listed, nothing rebuilt.** A catalog without the export manifest, or a manifest with
   no row for the table, returns an empty `WarmBack` without calling the target.
 - **The result is the warm-back result.** `loaded` and `unchanged` keep the warm-back meaning;

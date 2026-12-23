@@ -2,7 +2,7 @@
 
 ### Requirement: A Warehouse Projection Is Rebuilt By A Full Scan Of The Lake
 
-A warehouse projection MUST be rebuilt by warming back every day the lake export manifest lists for the table, up to the manifest's latest day, at the current state or a pinned snapshot. Each day whose recorded mark differs MUST be loaded and its read-back verified before the mark is recorded, a day whose mark matches MUST be skipped, and a rebuild MUST NOT write to the lake.
+A warehouse projection MUST be rebuilt by warming back every day the lake export manifest lists for the table, at the current state or a pinned snapshot. Each day whose recorded mark differs MUST be loaded and its read-back verified before the mark is recorded, a day whose mark matches MUST be skipped, and a rebuild MUST NOT write to the lake.
 
 #### Scenario: a rebuild loads every exported day and records its mark
 

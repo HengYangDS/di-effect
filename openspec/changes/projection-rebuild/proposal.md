@@ -11,9 +11,8 @@ left out.
 ## What Changes
 
 - **A full rebuild step.** `rebuild_projection` in `di_effect_data.io.storage.lakehouse.warmback`
-  warms back every day the lake export manifest lists for the table, up to the manifest's latest
-  day, at the current state or a pinned snapshot, with the same verification and mark ledger as
-  `warm_back`.
+  warms back every day the lake export manifest lists for the table, at the current state or a
+  pinned snapshot, with the same verification and mark ledger as `warm_back`.
 - **Nothing when there is nothing to rebuild.** A catalog without the manifest, or without a
   manifest row for the table, rebuilds nothing.
 
