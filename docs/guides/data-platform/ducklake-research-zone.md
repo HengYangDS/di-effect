@@ -215,6 +215,17 @@ the day and the job's version, so raising the version recomputes the history whi
 stays readable at an earlier snapshot. An advanced snapshot alone, from the job's own commit or
 another table's, recomputes nothing; the whole batch commits in one transaction.
 
+## Retiring exported warehouse partitions
+
+`retirable_partitions(connection, dataset, through=..., held=..., alias=...)` in
+`di_effect_data.io.storage.lakehouse.retirement` decides which partitions a warehouse may drop
+after their export. `through` is the last day past the service window; `held` maps every
+partition the warehouse still holds to its current `PartitionStamp`. A day is retirable only when
+it is on or before `through`, the export manifest holds a revision for it, its warehouse stamp
+equals the latest revision's stamp, and the lake rows still stamp as that revision. Every other
+day is held with one of `in_window`, `not_exported`, `source_changed` or `lake_mismatch`. The
+function deletes nothing and reads no warehouse; issuing the delete belongs to the caller.
+
 ## The archive lake
 
 The archive lake is frozen read-only and is not registered in this catalog; its files are reconciled
