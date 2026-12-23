@@ -160,6 +160,13 @@ which decides which events a backfill reads.
   point of the last event: `last_source_ts`, `last_source_seq`, `last_ingest_ts`, `last_hash` and,
   when the event has them, the binlog file, position, server and GTID.
 - `build_watermark(events, job=..., table_name=...)` returns the event time of the last event.
+- `run_micro_batch(events, checkpoint=..., watermark=..., policy=..., table=..., job=...)` in
+  `di_effect_data.cdc.micro_batch` runs one micro-batch from the previous checkpoint and watermark:
+  the late policy routes the batch's events against the previous watermark (`event_time`), the
+  watermark advances to the batch's latest source time and the checkpoint to its latest
+  `(source_ts, source_seq)` position, and neither moves backwards. It returns the accepted,
+  dropped and quarantined events and the next checkpoint and watermark; an empty batch leaves both
+  unchanged, an unknown policy is refused, and the caller builds claims from `accepted`.
 - `compute_cdc_metrics(events)` in `di_effect_data.cdc.state.metrics` counts events by operation and
   table and reports the lag between `source_ts` and `ingest_ts`.
 - `merge_latest_rows(*sources, key_field=..., ts_field=...)` in `di_effect_data.cdc.multi_source`
