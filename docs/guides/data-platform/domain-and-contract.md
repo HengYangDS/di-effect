@@ -136,7 +136,9 @@ two sources at the same knowledge cutoff and returns a `CompareResult`:
   yet. A rerun at an earlier cutoff therefore applies the earlier rule. An earlier `rules_as_of`
   replays newer data under older rules; a later one raises `ValueError`, because a verdict cannot
   rest on a rule that was not known at its cutoff. When no rule is known, the gate is `unknown`
-  with reason `no_rule`. The evidence row's detail names `rules_as_of` and `rule_version`.
+  with reason `no_rule`. The evidence row's detail names `rules_as_of` and `rule_version`. A
+  replay under older rules is for reproducing a run: do not add its verdicts to the published log.
+  Rules that share a `known_from` or a `rule_version` raise `ValueError`.
 - On `pass`, one verdict row is written per compared key: the winner is that rule's first
   candidate present, the input digest covers both corrected views at `k`, the evidence reference
   names the compare evidence row, and `supersedes` names the earlier verdict for the key.
@@ -149,7 +151,8 @@ two sources at the same knowledge cutoff and returns a `CompareResult`:
   row of `previous_verdicts` for the key at or before `as_of` whose `gate` is `pass` or absent. A
   changed winner blocks the gate with reason `flip`, publishes no verdict and is reported on
   `flips` as `pk`, `previous_winner`, `winner` and `previous_verdict`. A vendor claim whose
-  `known_from` is later than the published verdict's that wins by priority is not a flip. The
+  `known_from` is later than the published verdict's that wins by priority under the same rule
+  version is not a flip; a winner changed by a new rule always is. The
   contract's `gate.flip_threshold` (default 0) allows that many flips to publish; a change set —
   keys whose candidate winner differs from the last published verdict, a key with no published
   verdict included — larger than `gate.large_batch_threshold` blocks with reason

@@ -29,6 +29,7 @@ SECOND: dict[str, object] = {
     "candidates": [RIGHT, LEFT],
     "known_from": NOON,
 }
+THIRD: dict[str, object] = {**FIRST, "rule_version": "arb-3", "known_from": "2026-01-05T14:00:00"}
 RELEASE = {"id": "rel-1", "approver": "reviewer", "released_at": K2}
 
 # ============================================================================
@@ -71,6 +72,19 @@ def test_an_earlier_cutoff_replays_the_earlier_rule(rules: list[dict[str, object
     assert _ruling(_compare(rules, as_of=K1)) == (LEFT, "arb-1")
     assert _ruling(_compare(rules, as_of=NOON)) == (RIGHT, "arb-2")
     assert _ruling(_compare(rules, as_of=K2)) == (RIGHT, "arb-2")
+
+
+@pytest.mark.parametrize("rules", [[FIRST, SECOND, THIRD], [THIRD, SECOND, FIRST]])
+def test_the_latest_known_rule_is_in_force(rules: list[dict[str, object]]) -> None:
+    assert _ruling(_compare(rules, as_of=NOON)) == (RIGHT, "arb-2")
+    assert _ruling(_compare(rules, as_of=K2)) == (LEFT, "arb-3")
+
+
+def test_naming_the_default_rules_cutoff_changes_nothing() -> None:
+    default = _compare([FIRST, SECOND], as_of=K2)
+
+    assert _compare([FIRST, SECOND], as_of=K2, rules_as_of=K2) == default
+    assert default.evidence[0]["reference"] == f"quant.daily_bars:{LEFT}:{RIGHT}:{K2}"
 
 
 def test_a_later_cutoff_replays_under_older_rules() -> None:
@@ -124,14 +138,34 @@ def test_a_rule_change_that_flips_a_winner_needs_a_release() -> None:
     assert released.verdicts[0]["supersedes"] == first.verdicts[0]["verdict_id"]
 
 
+def test_a_rule_change_flips_even_when_the_vendors_deliver_again() -> None:
+    rules = [FIRST, SECOND]
+    first = _compare(rules, as_of=K1)
+    delivered = [
+        _claim("left-again", LEFT, AAPL, LEFT_AAPL, known_from="2026-01-05T14:00:00"),
+        _claim("right-again", RIGHT, AAPL, LEFT_AAPL, known_from="2026-01-05T14:00:00"),
+    ]
+
+    result = _compare(rules, claims=delivered, as_of=K2, previous_verdicts=first.verdicts)
+
+    assert result.gate == "block"
+    assert result.reasons == ("flip",)
+
+
 @pytest.mark.parametrize(
-    "rules",
+    ("rules", "error", "message"),
     [
-        [SECOND, {**FIRST, "known_from": NOON}],
-        [FIRST, {**FIRST, "rule_version": "arb-3"}],
-        [{**FIRST, "known_from": "yesterday"}],
+        ([SECOND, {**FIRST, "known_from": NOON}], ValueError, "shares its known_from"),
+        ([FIRST, {**FIRST, "rule_version": "arb-3"}], ValueError, "shares its known_from"),
+        ([FIRST, {**SECOND, "rule_version": "arb-1"}], ValueError, "rule_version is repeated"),
+        ([{**FIRST, "known_from": "yesterday"}], ValueError, "not a timestamp"),
+        ([{"candidates": [LEFT]}], ValueError, "rule_version must be non-empty"),
+        ([FIRST, "arb-2"], TypeError, "must be a mapping"),
+        ([], TypeError, "needs an arbitration rule"),
     ],
 )
-def test_a_compare_over_rules_without_an_order_is_refused(rules: list[dict[str, object]]) -> None:
-    with pytest.raises(ValueError, match="known_from"):
+def test_a_compare_over_rules_without_an_order_is_refused(
+    rules: list[dict[str, object]], error: type[Exception], message: str
+) -> None:
+    with pytest.raises(error, match=message):
         _compare(rules, as_of=K2)

@@ -309,7 +309,10 @@ def _flips(
         before = published.get(pk)
         if before is None or before.get("winner") in (None, verdict["winner"]):
             continue
-        if _later_observation(str(verdict["winner"]), before, pk, left_rows, right_rows):
+        same_rule = before.get("rule_version") in (None, verdict["rule_version"])
+        if same_rule and _later_observation(
+            str(verdict["winner"]), before, pk, left_rows, right_rows
+        ):
             continue
         flips.append(
             {

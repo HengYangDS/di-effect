@@ -336,6 +336,10 @@ def test_a_lag_window_duration_validates(lag_window: str) -> None:
         ({"known_from": "2026-01-05T12:00:00"}, "rule_version is repeated"),
         ({"rule_version": "arb-2", "known_from": "yesterday"}, "not a timestamp: 'yesterday'"),
         ({"rule_version": "arb-2", "known_from": None}, "not a timestamp: None"),
+        (
+            {"rule_version": None, "known_from": "2026-01-05T12:00:00"},
+            "rule_version must be non-empty text",
+        ),
     ],
 )
 def test_contract_refuses_rules_without_an_order(changes: dict[str, object], message: str) -> None:
@@ -346,7 +350,7 @@ def test_contract_refuses_rules_without_an_order(changes: dict[str, object], mes
     result = validate_dataset_contract(contract)
 
     (finding,) = result.issues
-    assert finding.path == ("arbitration",)
+    assert finding.path == ("arbitration", "1")
     assert message in finding.message
 
 

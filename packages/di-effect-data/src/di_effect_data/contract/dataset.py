@@ -21,7 +21,7 @@ from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.diagnostics.validation import report
 from di_effect_data.cdc.late_policy import LATE_POLICIES
-from di_effect_data.contract.arbitration import rule_known_from
+from di_effect_data.contract.arbitration import rule_order_errors
 from di_effect_data.domain.source import SOURCE_KINDS
 
 # ============================================================================
@@ -294,7 +294,7 @@ def _arbitration_issues(contract: Mapping[str, object]) -> list[ValidationIssue]
             continue
         issues.extend(
             issue(f"arbitration {key} must be non-empty text", code="invalid_value", path=path)
-            for key in ("rule_version", "tie_break", "evidence_level")
+            for key in ("tie_break", "evidence_level")
             if not _text(rule.get(key))
         )
         candidates = rule.get("candidates")
@@ -306,29 +306,11 @@ def _arbitration_issues(contract: Mapping[str, object]) -> list[ValidationIssue]
                     path=path,
                 )
             )
-    issues.extend(_rule_order_issues([rule for rule in rules if isinstance(rule, Mapping)]))
+    issues.extend(
+        issue(message, code="invalid_value", path=("arbitration", str(index)))
+        for index, message in rule_order_errors(rules)
+    )
     return issues
-
-
-def _rule_order_issues(rules: list[Mapping[str, object]]) -> list[ValidationIssue]:
-    """Report rules whose known_from is unreadable or that share a known_from or version."""
-    messages: list[str] = []
-    stamps: set[object] = set()
-    versions: set[str] = set()
-    for rule in rules:
-        version = str(rule.get("rule_version"))
-        if version in versions:
-            messages.append(f"arbitration rule_version is repeated: {version!r}")
-        versions.add(version)
-        try:
-            stamp = rule_known_from(rule)
-        except ValueError as exc:
-            messages.append(str(exc))
-            continue
-        if stamp in stamps:
-            messages.append(f"arbitration rule {version!r} shares its known_from with another")
-        stamps.add(stamp)
-    return [issue(message, code="invalid_value", path=("arbitration",)) for message in messages]
 
 
 def _comparison_issues(contract: Mapping[str, object]) -> list[ValidationIssue]:
