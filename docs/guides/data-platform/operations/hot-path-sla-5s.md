@@ -69,8 +69,9 @@ Target budget inside the 5 s, at the 99th percentile:
 `di_effect_data.quality.hot_path_budget` judges ordered windows of stage latencies (each a
 mapping of `ingest`, `normalize`, `aggregate` and `publish` to a p99 in seconds) against these
 four budgets. It reports the stages above budget in the latest window, the stages above budget
-for three consecutive windows, the latest total, and `drop_heavy_metrics`, the first action of
-the target degradation order below, when a stage is breached. A latency equal to its budget is
+for three consecutive windows ending at the latest window, the latest total, and
+`drop_heavy_metrics`, the first action of the target degradation order below, when a stage is
+breached. A latency equal to its budget is
 within it, and a stage within budget in a later window resets its streak. The kit still measures
 nothing; the caller passes the latencies it read.
 

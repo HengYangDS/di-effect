@@ -2,7 +2,7 @@
 
 ### Requirement: Hot-Path Windows Are Judged Against The Stage Budget
 
-A hot-path window MUST be judged against the target stage budget at the 99th percentile: ingest 1.5 s, normalize 0.7 s, aggregate 2.0 s and publish 0.8 s. A latency above its stage's budget counts as over; a latency equal to it does not. A stage over budget for three consecutive windows MUST name the first action of the target degradation order, and a stage within budget in a later window MUST reset its streak.
+A hot-path window MUST be judged against the target stage budget at the 99th percentile: ingest 1.5 s, normalize 0.7 s, aggregate 2.0 s and publish 0.8 s. A latency above its stage's budget counts as over; a latency equal to it does not. A stage over budget for three consecutive windows ending at the latest window MUST name the first action of the target degradation order, and a stage within budget in a later window MUST reset its streak.
 
 #### Scenario: a stage over its budget is reported
 
@@ -22,7 +22,7 @@ A hot-path window MUST be judged against the target stage budget at the 99th per
 
 #### Scenario: three consecutive over-budget windows name the first degradation action
 
-- GIVEN three consecutive windows in which the same stage is over its budget
+- GIVEN three consecutive windows ending at the latest in which the same stage is over its budget
 - WHEN the windows are judged
 - THEN that stage MUST be breached and the first action of the target degradation order MUST be named
 - Acceptance:

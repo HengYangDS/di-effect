@@ -29,6 +29,7 @@ STAGE_BUDGETS_S: tuple[tuple[str, float], ...] = (
     ("aggregate", 2.0),
     ("publish", 0.8),
 )
+# The guide's degradation order; a breach names only its first action.
 DEGRADATION_ORDER: tuple[str, ...] = (
     "drop_heavy_metrics",
     "raise_watermark",
@@ -122,10 +123,16 @@ def _latencies(window: Mapping[str, object], index: int) -> dict[str, float]:
     for stage, _ in STAGE_BUDGETS_S:
         value = window[stage]
         number = isinstance(value, (int, float)) and not isinstance(value, bool)
-        if not number or not isfinite(float(value)) or float(value) < 0:
+        latency: float | None = None
+        if number:
+            try:
+                latency = float(value)
+            except OverflowError:
+                latency = None
+        if latency is None or not isfinite(latency) or latency < 0:
             raise ValueError(
                 f"window {index} {stage} latency must be a non-negative finite number,"
                 f" not {value!r}"
             )
-        values[stage] = float(value)
+        values[stage] = latency
     return values
