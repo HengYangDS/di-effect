@@ -38,7 +38,9 @@ Inside the write's transaction, at its snapshot `now`:
 The change feed takes the namespace, so `raw.bars` and `curated.bars` stay apart, and merging or
 flushing files is not a change. The change record of a snapshot names only a table id, which no
 public function maps to a namespace, so it is not used. The definition test covers the whole
-catalog: creating an unrelated table also asks for a new check, which is rare and safe.
+catalog, so a new schema, table, view or comment anywhere also asks for a new check. A
+`mode="replace"` write counts too, because it is a `CREATE OR REPLACE TABLE`; the lakehouse writers
+replace partitions instead and do not. This errs on the safe side: the check runs again.
 
 ### 3. The commit takes the next snapshot or none
 
@@ -47,16 +49,21 @@ retried, by default up to ten times, after a test for logical conflicts that doe
 transaction read. With `ducklake_max_retry_count` at 0 the commit is refused instead. The write
 therefore commits as the very next snapshot after the one it compared at, and no change can lie in
 between. A refused commit starts a new transaction that compares again, so another table's commit
-costs an attempt and a checked table's commit raises `StaleCheckError`.
+costs an attempt and a checked table's commit raises `StaleCheckError`. Between attempts the write
+waits as DuckLake would have, 100 ms growing by half each time, because a SQLite catalog also
+refuses while another process holds its lock.
 
-Two processes competed for 50 seconds on one Postgres catalog, one changing the claims, the other
-checking and publishing. Without the lock 126 of 1,476 published verdicts were stale. With it none
-of 1,056 was, and 135 stale writes were refused; the median write took 10.6 ms instead of 5.5 ms.
+Two processes competed for 45 seconds on one Postgres catalog, one changing the claims, the other
+checking and publishing. Without the lock 116 of 1,344 published verdicts were stale. With it none
+of 780 was, and 119 stale writes were refused; the median write took 12.3 ms instead of 4.8 ms.
 This is one run on one host. It does not settle candidate C2 of the fusion record, whose
 experiment asks for 1,000 barrier repeats and a 100,000-row difference.
 
-The setting belongs to the DuckDB instance. It is restored after the write; another cursor of the
-same instance that commits meanwhile sees it.
+The setting is made for the connection's session. DuckLake reads a session value before the
+instance's, so setting the instance's would leave the lock open on a connection that has its own,
+and two checked writes on one instance would restore over each other. Afterwards the session value
+is put back, or reset when there was none. The write first opens and closes a transaction, so a
+connection that already holds one is refused before the setting changes.
 
 ### 4. A stale check is the caller's to answer
 
@@ -85,7 +92,10 @@ declare a read.
   attempts equals DuckLake's own retry count.
 - The single writer with a lease stays the rule for mutable tables. This lock does not replace it;
   it refuses the stale write that a lost lease would let through.
-- It proves the tables of one catalog. Inputs in a second catalog need a lock of their own.
+- Expiry while a write is open frees a snapshot number. A change to a checked table that was
+  followed by another commit and then expired did not let the write through on SQLite or Postgres
+  in one trial each. Expiry is off, and its keep window must stay longer than any write.
+- It proves the tables of one catalog. A snapshot number of another catalog cannot be told apart. Inputs in a second catalog need a lock of their own.
 
 ## Migration Plan
 

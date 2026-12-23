@@ -188,13 +188,15 @@ the very next snapshot, or not at all:
 - A named table with an inserted, deleted or updated row, or any table definition in the catalog
   that changed, raises `StaleCheckError`. Nothing is written and nothing is retried: read at a new
   snapshot and decide again. A snapshot that has expired since the check is answered the same way.
-- A commit to any other table costs an attempt. The write compares and runs again, ten times by
-  default, and then raises `DuckLakeError`. Prepare the rows before the call, so that the write is
-  short.
+  A `mode="replace"` write of any table changes a definition; replacing partitions does not.
+- A commit of rows to any other table costs an attempt. The write waits a little longer each time,
+  compares and runs again, up to ten attempts by default, and then raises `DuckLakeError`. Prepare
+  the rows before the call, so that the write is short.
 - Merging or flushing files is not a change.
 
-The lock sets DuckLake's `ducklake_max_retry_count` to 0 for the DuckDB instance and restores it, so
-do not commit through another cursor of the same instance meanwhile. It covers one catalog.
+The connection must hold no open transaction. During the write its own `ducklake_max_retry_count`
+is 0, and it is put back afterwards; other connections are not affected. The lock covers one
+catalog.
 
 ## A derived dataset: the daily bar factors
 

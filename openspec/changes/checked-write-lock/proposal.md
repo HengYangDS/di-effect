@@ -40,5 +40,6 @@ None.
   `tests/integration/di_effect_data/test_ducklake_checked_write.py`; `noxfile.py` lists the latter.
 - `docs/guides/data-platform/ducklake-research-zone.md`.
 
-Existing writers are unchanged. Out of scope: a table of published verdicts, the controlled
+No existing writer uses the lock. `run_ducklake_transaction` now also runs again when a caller has
+set DuckLake's retry count to 0 and a commit is overtaken; before, it raised. Out of scope: a table of published verdicts, the controlled
 writer's lease, tables in a second catalog, and moving the existing writers onto the lock.

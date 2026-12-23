@@ -11,6 +11,7 @@ Boundary: One catalog. No check, verdict table or lease; a stale check is the ca
 # Imports
 # ============================================================================
 
+import time
 from collections.abc import Callable
 from collections.abc import Generator
 from collections.abc import Sequence
@@ -54,12 +55,10 @@ def run_checked_write[T](
 
     The tables are compared inside the write's transaction, before ``work`` runs. DuckLake's own
     commit retry is off meanwhile, so the commit takes the very next snapshot or is refused, and no
-    change can lie between the comparison and the commit. A refused commit compares and writes
-    again in a new transaction.
+    change can lie between the comparison and the commit. A refused commit waits as long as
+    DuckLake would have, then compares and writes again in a new transaction.
 
-    The retry setting belongs to the DuckDB instance: do not commit through another cursor of it
-    meanwhile. The connection must hold no open transaction, and ``work`` must neither commit nor
-    roll back.
+    The connection must hold no open transaction, and ``work`` must neither commit nor roll back.
 
     Args:
         connection: An open DuckDB connection with the lake catalog attached.
@@ -74,7 +73,8 @@ def run_checked_write[T](
 
     Raises:
         StaleCheckError: A table changed since the snapshot, or the two cannot be compared.
-        DuckLakeError: Other commits came first on every attempt, or the commit failed.
+        LakeError: A named table does not exist, or the connection holds an open transaction.
+        DuckLakeError: Every attempt was refused, or a commit failed for another reason.
     """
     alias = plain_identifier(alias, field="alias")
     if isinstance(tables, str) or not tables:
@@ -83,7 +83,11 @@ def run_checked_write[T](
     if isinstance(snapshot, bool) or not isinstance(snapshot, int) or snapshot < 0:
         raise ValueError(f"snapshot must be a non-negative integer, not {snapshot!r}")
 
+    waits = _waits(connection)
+
     def guarded(lake: object) -> T:
+        # The transaction takes its snapshot at its first lake statement, so after this wait.
+        time.sleep(next(waits))
         _require_unchanged(lake, checked, snapshot, alias=alias)
         return work(lake)
 
@@ -106,13 +110,37 @@ def _table(value: str) -> tuple[str, str]:
 
 @contextmanager
 def _no_commit_retry(connection: object) -> Generator[None]:
-    """Let DuckLake refuse a commit that another one overtook, and restore its setting after."""
-    allowed = count(connection, f"SELECT current_setting('{_RETRIES}')")
-    execute(connection, f"SET {_RETRIES} = 0")
+    """Let DuckLake refuse this connection's overtaken commit, and restore its setting after."""
+    # A connection with an open transaction fails here, while there is no setting to restore yet.
+    execute(connection, "BEGIN TRANSACTION")
+    execute(connection, "ROLLBACK")
+    [(value, scope)] = fetch(
+        connection, "SELECT value, scope FROM duckdb_settings() WHERE name = ?", (_RETRIES,)
+    )
+    # DuckLake reads a connection's own value before the instance's, so only this one is certain.
+    execute(connection, f"SET SESSION {_RETRIES} = 0")
     try:
         yield
     finally:
-        execute(connection, f"SET {_RETRIES} = {allowed}")
+        own = scope == "LOCAL"
+        execute(
+            connection,
+            f"SET SESSION {_RETRIES} = {value}" if own else f"RESET SESSION {_RETRIES}",
+        )
+
+
+def _waits(connection: object) -> Generator[float]:
+    """Yield the seconds to wait before each attempt: none, then DuckLake's own growing waits."""
+    [(milliseconds, growth)] = fetch(
+        connection,
+        "SELECT current_setting('ducklake_retry_wait_ms'),"
+        " current_setting('ducklake_retry_backoff')",
+    )
+    wait = float(str(milliseconds)) / 1000
+    yield 0.0
+    while True:
+        yield wait
+        wait *= float(str(growth))
 
 
 def _require_unchanged(

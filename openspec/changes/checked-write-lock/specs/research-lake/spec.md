@@ -5,7 +5,8 @@
 A write that rests on a check SHALL name the tables the check read and the snapshot it read them
 at, and SHALL commit only when those tables are the same from that snapshot to the commit. When
 one changed, the write MUST fail with an error of its own, leave no row and MUST NOT be tried
-again. A commit that changed no named table MUST cost at most an attempt.
+again. A commit that changed neither a named table nor a definition in the catalog MUST cost at
+most an attempt.
 
 #### Scenario: A change between the check and the write refuses it
 
@@ -24,6 +25,7 @@ again. A commit that changed no named table MUST cost at most an attempt.
   lock commits
 - Acceptance:
   tests/integration/di_effect_data/test_ducklake_checked_write.py::test_a_change_while_the_write_is_open_refuses_it,
+  tests/integration/di_effect_data/test_ducklake_checked_write.py::test_a_connections_own_retry_value_does_not_open_the_lock,
   tests/integration/di_effect_data/test_ducklake_checked_write.py::test_without_the_lock_the_same_race_commits_a_stale_write
 
 #### Scenario: Another table's commit costs an attempt
@@ -40,7 +42,16 @@ again. A commit that changed no named table MUST cost at most an attempt.
 - **THEN** the write fails with the stale check and its work never ran
 - Acceptance:
   tests/integration/di_effect_data/test_ducklake_checked_write.py::test_a_changed_definition_refuses_the_write,
+  tests/integration/di_effect_data/test_ducklake_checked_write.py::test_an_expired_snapshot_refuses_the_write,
   tests/unit/di_effect_data/io/storage/lakehouse/test_checked_write.py::test_an_incomparable_history_refuses_the_write
+
+#### Scenario: The connection is left as it was
+
+- **WHEN** a checked write ends, or is refused because the connection holds an open transaction
+- **THEN** the connection's DuckLake retry setting has its earlier value and scope
+- Acceptance:
+  tests/integration/di_effect_data/test_ducklake_checked_write.py::test_a_write_on_unchanged_tables_commits,
+  tests/integration/di_effect_data/test_ducklake_checked_write.py::test_an_open_transaction_is_refused_and_the_setting_kept
 
 #### Scenario: File maintenance is not a change
 

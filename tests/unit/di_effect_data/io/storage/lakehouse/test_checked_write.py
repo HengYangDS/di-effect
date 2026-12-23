@@ -8,6 +8,7 @@ import pytest
 
 from di_effect_data.io.storage import ducklake as ducklake_module
 from di_effect_data.io.storage.lakehouse import _duckdb as lake_duckdb
+from di_effect_data.io.storage.lakehouse import checked_write as checked_write_module
 from di_effect_data.io.storage.lakehouse.checked_write import StaleCheckError
 from di_effect_data.io.storage.lakehouse.checked_write import run_checked_write
 from tests.unit.di_effect_data.io.storage.test_ducklake_storage import OVERTAKEN
@@ -21,8 +22,8 @@ from tests.unit.di_effect_data.io.storage.test_ducklake_storage import Transacti
 # ============================================================================
 
 CLAIMS = "curated.claims"
-OFF = "SET ducklake_max_retry_count = 0"
-RESTORED = "SET ducklake_max_retry_count = 7"
+OFF = "SET SESSION ducklake_max_retry_count = 0"
+RESTORED = "RESET SESSION ducklake_max_retry_count"
 
 
 class LakeStub(TransactionStub):
@@ -35,11 +36,13 @@ class LakeStub(TransactionStub):
         listed: int = 3,
         definitions: int = 1,
         changed: tuple[str, ...] = (),
+        scope: str = "GLOBAL",
     ) -> None:
         super().__init__(*refusals)
         self._answers: dict[str, list[tuple[object, ...]]] = {
-            "SELECT current_setting": [(7,)],
-            "SELECT id FROM lake.current_snapshot()": [(now,)],
+            "SELECT value, scope FROM duckdb_settings()": [("7", scope)],
+            "SELECT current_setting('ducklake_retry_wait_ms')": [(100, 1.5)],
+            "SELECT id FROM": [(now,)],
             "SELECT count(*), count(DISTINCT schema_version)": [(listed, definitions)],
         }
         self._changed = changed
@@ -53,9 +56,13 @@ class LakeStub(TransactionStub):
 
 
 @pytest.fixture(autouse=True)
-def duckdb_stub(monkeypatch: pytest.MonkeyPatch) -> None:
+def waited(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """Stand in for duckdb and the clock, and return the waits asked for."""
     for module in (ducklake_module, lake_duckdb):
         monkeypatch.setattr(module, "_DUCKDB", FakeOptional(True, FakeDuckDB))
+    asked: list[float] = []
+    monkeypatch.setattr(checked_write_module.time, "sleep", asked.append)
+    return asked
 
 
 # ============================================================================
@@ -74,8 +81,9 @@ def test_unchanged_tables_let_the_write_commit() -> None:
     )
 
     assert commit.attempts == 1
-    begin = connection.statements.index("BEGIN TRANSACTION")
-    assert connection.statements[begin - 1] == OFF
+    # The first transaction only shows that none was open; the setting changes after it.
+    assert connection.statements[:2] == ["BEGIN TRANSACTION", "ROLLBACK"]
+    assert connection.statements[3:5] == [OFF, "BEGIN TRANSACTION"]
     assert connection.statements[-3:] == ["INSERT", "COMMIT", RESTORED]
     feeds = [text for text in connection.statements if "ducklake_table_changes" in text]
     assert [text.split("ducklake_table_changes")[1] for text in feeds] == [
@@ -100,7 +108,15 @@ def test_a_changed_table_refuses_the_write_and_restores_the_setting() -> None:
         run_checked_write(connection, _never, tables=[CLAIMS], snapshot=3)
 
     assert connection.statements[-2:] == ["ROLLBACK", RESTORED]
-    assert connection.statements.count("BEGIN TRANSACTION") == 1
+    assert connection.statements.count("BEGIN TRANSACTION") == 2
+
+
+def test_a_connections_own_setting_is_put_back() -> None:
+    connection = LakeStub(scope="LOCAL")
+
+    run_checked_write(connection, lambda _lake: None, tables=[CLAIMS], snapshot=3)
+
+    assert connection.statements[-1] == "SET SESSION ducklake_max_retry_count = 7"
 
 
 @pytest.mark.parametrize(
@@ -120,23 +136,31 @@ def test_an_incomparable_history_refuses_the_write(
         run_checked_write(connection, _never, tables=[CLAIMS], snapshot=3)
 
 
-def test_an_overtaken_commit_compares_and_writes_again() -> None:
-    connection = LakeStub(OVERTAKEN)
+def test_an_overtaken_commit_compares_and_writes_again(waited: list[float]) -> None:
+    connection = LakeStub(OVERTAKEN, OVERTAKEN)
     calls: list[int] = []
 
     commit = run_checked_write(
         connection, lambda _lake: calls.append(1), tables=[CLAIMS], snapshot=3
     )
 
-    assert (len(calls), commit.attempts) == (2, 2)
-    assert sum("current_snapshot" in text for text in connection.statements) == 2
+    assert (len(calls), commit.attempts) == (3, 3)
+    assert sum("current_snapshot" in text for text in connection.statements) == 3
+    assert waited == pytest.approx([0.0, 0.1, 0.15])
 
 
-def test_a_write_overtaken_every_time_fails_naming_the_attempts() -> None:
+def test_a_write_overtaken_every_time_fails_naming_the_catalog_and_attempts() -> None:
     connection = LakeStub(OVERTAKEN, OVERTAKEN)
 
-    with pytest.raises(ducklake_module.DuckLakeError, match="all 2 attempts"):
-        run_checked_write(connection, lambda _lake: None, tables=[CLAIMS], snapshot=3, attempts=2)
+    with pytest.raises(ducklake_module.DuckLakeError, match="'warehouse' .* all 2 attempts"):
+        run_checked_write(
+            connection,
+            lambda _lake: None,
+            tables=[CLAIMS],
+            snapshot=3,
+            attempts=2,
+            alias="warehouse",
+        )
 
     assert connection.statements[-1] == RESTORED
 

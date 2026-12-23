@@ -83,7 +83,7 @@ CHANGES = {
 
 
 class Lake:
-    """One connection with a claims table, a verdict table and a table no check reads."""
+    """One connection with claims, verdicts, and a table of the claims' name no check reads."""
 
     def __init__(self) -> None:
         self.connection = connect_ducklake(
@@ -91,10 +91,10 @@ class Lake:
             data_path=os.environ["DI_EFFECT_DUCKLAKE_DATA"],
         )
         mark = uuid4().hex[:10]
-        self.claims, self.verdicts, self.other = (
-            f"curated.{name}_{mark}" for name in ("claims", "verdicts", "other")
-        )
-        self.run("CREATE SCHEMA IF NOT EXISTS lake.curated")
+        self.claims, self.verdicts = f"research.claims_{mark}", f"curated.verdicts_{mark}"
+        self.other = f"curated.claims_{mark}"
+        for namespace in ("research", "curated"):
+            self.run(f"CREATE SCHEMA IF NOT EXISTS lake.{namespace}")
         for table in (self.claims, self.verdicts, self.other):
             self.run(f"CREATE TABLE lake.{table} (k INTEGER, v INTEGER)")
         for value in (1, 2):
@@ -108,6 +108,12 @@ class Lake:
 
     def publish(self, _lake: object) -> None:
         self.run(f"INSERT INTO lake.{self.verdicts} VALUES (1, 1)")
+
+    def retries(self) -> tuple[object, object]:
+        [(value, scope)] = self.run(
+            "SELECT value, scope FROM duckdb_settings() WHERE name = 'ducklake_max_retry_count'"
+        )
+        return value, scope
 
     def published(self) -> int:
         [(rows,)] = self.run(f"SELECT count(*) FROM lake.{self.verdicts}")
@@ -183,8 +189,17 @@ def _overtaken(
 def test_a_write_on_unchanged_tables_commits(lake: Lake) -> None:
     assert lake.checked(lake.publish, lake.snapshot()) == 1
     assert lake.published() == 1
-    [(retries,)] = lake.run("SELECT current_setting('ducklake_max_retry_count')")
-    assert retries == 10
+    assert lake.retries() == ("10", "GLOBAL")
+
+
+def test_an_open_transaction_is_refused_and_the_setting_kept(lake: Lake) -> None:
+    lake.run("BEGIN TRANSACTION")
+
+    with pytest.raises(LakeError, match="transaction within a transaction"):
+        lake.checked(lake.publish, 0)
+
+    lake.run("ROLLBACK")
+    assert lake.retries() == ("10", "GLOBAL")
 
 
 @pytest.mark.parametrize("change", CHANGES)
@@ -212,6 +227,18 @@ def test_a_change_while_the_write_is_open_refuses_it(
     assert isinstance(error, StaleCheckError)
     assert calls == 1
     assert lake.published() == 0
+
+
+def test_a_connections_own_retry_value_does_not_open_the_lock(lake: Lake, tmp_path: Path) -> None:
+    lake.run("SET SESSION ducklake_max_retry_count = 20")
+    snapshot = lake.snapshot()
+    statement = CHANGES["insert"].format(claims=f"lake.{lake.claims}")
+
+    _calls, error = _overtaken(lake, statement, tmp_path, lambda work: lake.checked(work, snapshot))
+
+    assert isinstance(error, StaleCheckError)
+    assert lake.published() == 0
+    assert lake.retries() == ("20", "LOCAL")
 
 
 def test_without_the_lock_the_same_race_commits_a_stale_write(lake: Lake, tmp_path: Path) -> None:
@@ -261,11 +288,23 @@ def test_a_changed_definition_refuses_the_write(lake: Lake, statements: tuple[st
     assert lake.published() == 0
 
 
+def test_an_expired_snapshot_refuses_the_write(lake: Lake) -> None:
+    snapshot = lake.snapshot()
+    for value in (1, 2):
+        lake.run(f"INSERT INTO lake.{lake.other} VALUES ({value}, 1)")
+    lake.run(f"CALL ducklake_expire_snapshots('lake', versions => [{snapshot + 1}])")
+
+    with pytest.raises(StaleCheckError, match="does not list every snapshot"):
+        lake.checked(lake.publish, snapshot)
+
+    assert lake.published() == 0
+
+
 def test_merging_files_is_not_a_change(lake: Lake) -> None:
     lake.run(f"INSERT INTO lake.{lake.claims} SELECT i, 3 FROM range(50) t(i)")
     snapshot = lake.snapshot()
     name = lake.claims.split(".")[1]
-    lake.run(f"CALL ducklake_merge_adjacent_files('lake', '{name}', schema => 'curated')")
+    lake.run(f"CALL ducklake_merge_adjacent_files('lake', '{name}', schema => 'research')")
     assert lake.snapshot() > snapshot, "the merge must have made a snapshot to be passed over"
 
     assert lake.checked(lake.publish, snapshot) == 1
