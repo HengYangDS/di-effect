@@ -186,7 +186,7 @@ def _unexpected(dataset: ArchiveDataset, home: Path, manifest: ArchiveManifest) 
         if child.name not in listed:
             unexpected.append(child.name)
             continue
-        if not child.is_dir():
+        if child.is_symlink() or not child.is_dir():
             unexpected.append(child.name)
             continue
         files = listed[child.name]
@@ -194,7 +194,7 @@ def _unexpected(dataset: ArchiveDataset, home: Path, manifest: ArchiveManifest) 
         unexpected.extend(
             f"{child.name}/{inner.relative_to(child).as_posix()}"
             for inner in sorted(child.rglob("*"))
-            if inner.relative_to(child).as_posix() not in files | accounted
+            if inner.is_symlink() or inner.relative_to(child).as_posix() not in files | accounted
         )
     return tuple(unexpected)
 

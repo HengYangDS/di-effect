@@ -233,6 +233,29 @@ def test_a_listed_file_in_a_subdirectory_is_accounted_for(archive: Path) -> None
         (SECOND, PART_FILE),
     }
 
+    (directory / "sub" / "extra.parquet").write_bytes(b"")
+    blocked = verify_handover(BARS, archive, migrated_days=(FIRST, SECOND))
+    assert blocked.unexpected == (f"dt={FIRST.isoformat()}/sub/extra.parquet",)
+    assert not blocked.retirable
+
+
+def test_a_symlinked_entry_keeps_the_archive_from_retiring(archive: Path) -> None:
+    home = archive / "bars"
+    outside = archive / "outside"
+    outside.mkdir()
+    (outside / "data.bin").write_bytes(b"")
+    (home / "dt=2026-01-09").symlink_to(outside)
+    (home / "dt=2026-01-02" / "linked").symlink_to(outside)
+
+    report = verify_handover(BARS, archive, migrated_days=(FIRST, SECOND))
+
+    assert report.reconciliation.clean
+    assert report.unexpected == (
+        "dt=2026-01-02/linked",
+        "dt=2026-01-09",
+    )
+    assert not report.retirable
+
 
 def test_a_missing_manifest_is_refused(tmp_path: Path) -> None:
     with pytest.raises(ArchiveError):

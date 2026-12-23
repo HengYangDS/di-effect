@@ -102,10 +102,10 @@ assert report.retirable, (
 `verify_handover` runs reconciliation and reports the dataset retirable only when reconciliation is
 clean, every listed file and the manifest kept their inode and SHA-256 across the check, the
 caller names every listed day as migrated to the lake and reconciled, and the dataset directory
-holds only the manifest and the listed partitions and files. It writes nothing and works on a
-read-only root. A finding, a missing file, a file or manifest changed during the check, an
+holds only the manifest, the listed partitions and files, and the directories leading to a listed
+file. It writes nothing and works on a read-only root. A finding, a missing file, a file or manifest changed during the check, an
 unexpected entry (old export residue such as `_writer.lock` or `_staging`, an unlisted partition
-directory, or a file a listing does not name) or an unmigrated listed day keeps the dataset from
+directory, a symlink, or a file a listing does not name) or an unmigrated listed day keeps the dataset from
 retiring, and the report names each one. It raises `ArchiveError` for an archive with no manifest
 or one written for another declaration.
 
