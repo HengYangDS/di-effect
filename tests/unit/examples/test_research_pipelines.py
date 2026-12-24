@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from datetime import date
 from typing import TYPE_CHECKING
 from typing import cast
 
@@ -17,6 +18,7 @@ from examples.data_platform.research.pipeline import FACTORS_LAKE
 from examples.data_platform.research.pipeline import ResearchSettings
 from examples.data_platform.research.pipeline import build_bar_factors_spec
 from examples.data_platform.research.pipeline import derive_bar_factors
+from examples.data_platform.research.pipeline import run_bar_factors
 from tests._lakehouse import LakeConnection
 
 if TYPE_CHECKING:
@@ -94,3 +96,24 @@ def test_a_catalog_without_the_export_manifest_is_refused() -> None:
 def test_a_dataset_that_is_not_an_identifier_is_refused() -> None:
     with pytest.raises(ValueError, match="dataset name must be a plain identifier"):
         derive_bar_factors(LakeConnection(), dataset="factors; DROP TABLE x")
+
+
+def test_the_chosen_days_are_grouped_into_batches_by_bars() -> None:
+    days = [date(2027, 1, 4), date(2027, 1, 5), date(2027, 1, 6), date(2027, 1, 7)]
+    chosen = dict(zip(days, (120, 120, 120, 120), strict=True))
+
+    assert pipeline_module._batch_days(chosen, 240) == [(days[0], days[1]), (days[2], days[3])]
+    assert pipeline_module._batch_days(chosen, 480) == [tuple(days)]
+    assert pipeline_module._batch_days({days[0]: 300, days[1]: 120, days[2]: 300}, 240) == [
+        (days[0],),
+        (days[1],),
+        (days[2],),
+    ]
+    assert pipeline_module._batch_days({}, 240) == []
+
+
+def test_a_batch_budget_must_be_a_positive_integer() -> None:
+    settings = ResearchSettings.from_environ(ENVIRON)
+    for budget in (0, -1, True):
+        with pytest.raises(ValueError, match="batch_bars must be a positive integer"):
+            run_bar_factors(settings, batch_bars=budget)

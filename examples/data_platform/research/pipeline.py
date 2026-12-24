@@ -18,6 +18,7 @@ Boundary:
 
 import os
 from collections.abc import Mapping
+from collections.abc import Sequence
 from datetime import date
 
 from attrs import evolve
@@ -83,6 +84,9 @@ ENV_CATALOG = "DI_EFFECT_DUCKLAKE_CATALOG"
 ENV_DATA = "DI_EFFECT_DUCKLAKE_DATA"
 
 _ALIAS = "lake"
+# Curated bars one transaction derives at once. A run's peak memory grows about 0.1 GB per million
+# bars (measured 2026-12-24: 60 million bars, 8.3 GB), so one batch stays near 2 GB.
+BATCH_BARS = 20_000_000
 # One day's factors over the curated bars of that day: one row per instrument. Its parameters are
 # the day, the catalog and snapshot the run read, the day's manifest fingerprint, the factor
 # version, and the day again.
@@ -153,21 +157,37 @@ def run_bar_factors(
     *,
     dataset: str = FACTORS_DATASET,
     version: str = FACTOR_VERSION,
+    batch_bars: int = BATCH_BARS,
 ) -> DuckLakeCommit[FactorWrite]:
-    """Derive each listed day whose source digest or version changed, in one retried transaction.
+    """Derive each listed day whose source digest or version changed, in batches of days.
+
+    Each batch is derived and written in its own retried transaction, so the memory of one
+    transaction is bounded by one batch. A batch that fails leaves the batches before it committed.
 
     Returns:
-        What the committed transaction wrote, and how many attempts it took.
+        Every day written, oldest first, the rows written, and how many transactions it took.
     """
+    if isinstance(batch_bars, bool) or not isinstance(batch_bars, int) or batch_bars < 1:
+        raise ValueError("batch_bars must be a positive integer")
     connection: DynamicValue = connect_ducklake(
         catalog=settings.catalog, data_path=settings.data_path, alias=_ALIAS
     )
     try:
-        return run_ducklake_transaction(
-            connection,
-            lambda lake: derive_bar_factors(lake, dataset=dataset, version=version),
-            alias=_ALIAS,
-        )
+        days: list[date] = []
+        rows = 0
+        attempts = 0
+        for batch in _batches(connection, dataset=dataset, version=version, batch_bars=batch_bars):
+            commit = run_ducklake_transaction(
+                connection,
+                lambda lake, batch=batch: derive_bar_factors(
+                    lake, dataset=dataset, version=version, days=batch
+                ),
+                alias=_ALIAS,
+            )
+            days.extend(commit.value.days)
+            rows += commit.value.rows
+            attempts += commit.attempts
+        return DuckLakeCommit(value=FactorWrite(days=tuple(days), rows=rows), attempts=attempts)
     finally:
         connection.close()
 
@@ -177,8 +197,9 @@ def derive_bar_factors(
     *,
     dataset: str = FACTORS_DATASET,
     version: str = FACTOR_VERSION,
+    days: Sequence[date] | None = None,
 ) -> FactorWrite:
-    """Write the factors of every listed day whose source digest or factor version differs.
+    """Write the factors of the chosen listed days, or only of the given days among them.
 
     It runs inside the transaction its caller holds, as ``run_ducklake_transaction`` provides: it
     reads the export manifest, the catalog snapshot it reads at and what the factor dataset
@@ -187,7 +208,9 @@ def derive_bar_factors(
     records the input pin vector (the catalog alias and the snapshot read), the day's source
     digest and the factor version. A snapshot that advanced without changing a listed day's
     digest recomputes nothing. Replacing deletes before it inserts, so of two overlapping runs
-    DuckLake refuses one commit, and that run derives again from what the other wrote.
+    DuckLake refuses one commit, and that run derives again from what the other wrote. Given
+    ``days``, it takes only those of them that still differ, so a batch another run wrote is
+    skipped.
 
     Raises:
         LakeError: The catalog has no export manifest, or a chosen day's lake rows do not stamp as
@@ -197,6 +220,8 @@ def derive_bar_factors(
     factors = evolve(FACTORS_LAKE, name=dataset)
     lake: DynamicValue = connection
     revisions = _latest_revisions(lake)
+    if days is not None:
+        revisions = {day: revisions[day] for day in days if day in revisions}
     if not revisions:
         return FactorWrite(days=(), rows=0)
     held = _held(lake, factors) if _exists(lake, factors) else {}
@@ -237,6 +262,39 @@ def build_bar_factors_spec() -> PipelineSpec:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _batches(
+    lake: DynamicValue, *, dataset: str, version: str, batch_bars: int
+) -> list[tuple[date, ...]]:
+    """Return the listed days a run writes, in day order, grouped into batches by their bars."""
+    factors = evolve(FACTORS_LAKE, name=dataset)
+    revisions = _latest_revisions(lake)
+    if not revisions:
+        return []
+    held = _held(lake, factors) if _exists(lake, factors) else {}
+    chosen = {
+        day: revision.rows
+        for day, revision in revisions.items()
+        if held.get(day) != {(revision.fingerprint, version)}
+    }
+    return _batch_days(chosen, batch_bars)
+
+
+def _batch_days(chosen: Mapping[date, int], batch_bars: int) -> list[tuple[date, ...]]:
+    """Group chosen days, in the order given, into batches whose bars fit the budget.
+
+    A day whose bars exceed the budget is a batch of its own.
+    """
+    batches: list[list[date]] = []
+    bars = 0
+    for day, rows in chosen.items():
+        if not batches or bars + rows > batch_bars:
+            batches.append([])
+            bars = 0
+        batches[-1].append(day)
+        bars += rows
+    return [tuple(batch) for batch in batches]
 
 
 def _latest_revisions(lake: DynamicValue) -> dict[date, ManifestRevision]:

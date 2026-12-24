@@ -36,6 +36,11 @@ recomputes nothing, and a run with nothing to write adds no snapshot. A table of
 (`source_revision`, `source_fingerprint`) is not read by the job; drop it or write the dataset under
 a new name before running.
 
+A run writes its days in batches whose manifest bars fit `BATCH_BARS` (20 million bars; a day
+larger than that runs alone), one transaction per batch, so a full recompute holds one batch in
+memory at a time. A batch that fails leaves the batches before it written, and the next run writes
+only the days that remain. Each row carries the snapshot of the transaction that wrote it.
+
 Two runs that overlap, from Dagster or from a notebook, cannot both commit: replacing a day deletes
 before it inserts, and DuckLake refuses one of two transactions that delete from and insert into one
 table at once. The refused run starts again from what the other wrote.

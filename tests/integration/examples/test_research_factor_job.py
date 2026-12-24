@@ -79,6 +79,14 @@ UNLISTED_DAYS = (date(2027, 3, 1), date(2027, 3, 2))
 RACE_DAYS = (date(2027, 4, 1), date(2027, 4, 2))
 PIN_DAYS = (date(2027, 5, 3), date(2027, 5, 4))
 PIN_NEW_DAYS = (date(2027, 5, 5),)
+BATCH_DAYS = (
+    date(2027, 6, 1),
+    date(2027, 6, 2),
+    date(2027, 6, 3),
+    date(2027, 6, 4),
+    date(2027, 6, 7),
+)
+BATCH_FAIL_DAYS = (date(2027, 7, 1), date(2027, 7, 2), date(2027, 7, 5))
 CATALOG = "lake"
 # Each contender runs the job's work, then waits until both have written before it commits. The
 # catalog and the data directory reach it through the environment, never its command line.
@@ -419,3 +427,73 @@ def test_two_processes_deriving_the_same_new_day_leave_it_once(
     assert sorted(outcome["days"] for outcome in outcomes) == [[], [RACE_DAYS[1].isoformat()]]
     day = [row["instrument"] for row in _rows(connection, dataset) if row["dt"] == RACE_DAYS[1]]
     assert sorted(day) == sorted(INSTRUMENTS)
+
+
+def test_a_backfill_over_more_bars_than_the_budget_commits_in_batches(
+    lake: tuple[ResearchSettings, str, object],
+) -> None:
+    settings, dataset, connection = lake
+    _export(connection, BATCH_DAYS)
+    listed = tuple(sorted(_manifest(connection)))
+    day_bars = len(INSTRUMENTS) * MINUTES
+    before = _snapshots(connection)
+
+    written = run_bar_factors(settings, dataset=dataset, batch_bars=2 * day_bars)
+
+    after = _snapshots(connection)
+    new = after[len(before) :]
+    batches = [listed[index : index + 2] for index in range(0, len(listed), 2)]
+    assert written.value == FactorWrite(days=listed, rows=len(listed) * len(INSTRUMENTS))
+    assert (len(new), written.attempts) == (len(batches), len(batches))
+    rows = _rows(connection, dataset)
+    reads = [before[-1], *new[:-1]]
+    for batch, read in zip(batches, reads, strict=True):
+        assert {row["source_snapshot"] for row in rows if row["dt"] in batch} == {read}
+
+
+def test_a_day_larger_than_the_budget_runs_alone(
+    lake: tuple[ResearchSettings, str, object],
+) -> None:
+    settings, dataset, connection = lake
+    _export(connection, BATCH_DAYS)
+    listed = tuple(sorted(_manifest(connection)))
+    before = _snapshots(connection)
+
+    written = run_bar_factors(settings, dataset=dataset, batch_bars=len(INSTRUMENTS) * MINUTES - 1)
+
+    after = _snapshots(connection)
+    new = after[len(before) :]
+    assert (written.value.days, len(new)) == (listed, len(listed))
+    rows = _rows(connection, dataset)
+    reads = [before[-1], *new[:-1]]
+    for day, read in zip(listed, reads, strict=True):
+        assert {row["source_snapshot"] for row in rows if row["dt"] == day} == {read}
+
+
+def test_a_failing_batch_keeps_the_batches_before_it(
+    lake: tuple[ResearchSettings, str, object],
+) -> None:
+    settings, dataset, connection = lake
+    _export(connection, BATCH_FAIL_DAYS)
+    listed = tuple(sorted(_manifest(connection)))
+    damaged = BATCH_FAIL_DAYS[-1]
+    day_bars = len(INSTRUMENTS) * MINUTES
+    connection.execute(  # type: ignore[attr-defined]
+        "UPDATE lake.curated.bars SET close = close + 1 WHERE dt = CAST(? AS DATE)", [damaged]
+    )
+    try:
+        with pytest.raises(LakeError, match=f"curated.bars {damaged.isoformat()}:"):
+            run_bar_factors(settings, dataset=dataset, batch_bars=day_bars)
+        partial = _rows(connection, dataset)
+    finally:
+        connection.execute(  # type: ignore[attr-defined]
+            "UPDATE lake.curated.bars SET close = close - 1 WHERE dt = CAST(? AS DATE)", [damaged]
+        )
+
+    earlier = tuple(day for day in listed if day < damaged)
+    assert tuple(sorted({row["dt"] for row in partial})) == earlier
+
+    rest = run_bar_factors(settings, dataset=dataset, batch_bars=day_bars)
+
+    assert rest.value == FactorWrite(days=(damaged,), rows=len(INSTRUMENTS))
+    assert [row for row in _rows(connection, dataset) if row["dt"] < damaged] == partial
