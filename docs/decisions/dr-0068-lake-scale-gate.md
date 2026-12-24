@@ -29,7 +29,7 @@ snapshots: its median stays at 2.8 to 4.5 ms across table counts and 3.7 to 5.1 
 snapshot counts, the catalog size grows roughly linearly, and the full scan grows with the
 rows and data files.**
 
-- **Commit latency against table count.** One `CREATE TABLE` per commit took 12.3 s for 1,000
+- **Commit latency against table count.** One table creation per commit took 12.3 s for 1,000
   tables, 88.6 s for 5,000 and 282.8 s for 10,000. A 15-commit `INSERT` window at each point
   had a median of 2.8 ms at 1,000 tables, 3.4 ms at 5,000 and 4.5 ms at 10,000 (p90 2.9, 3.9
   and 5.5 ms; the catalog was 12.6, 28.8 and 49.3 MB).
