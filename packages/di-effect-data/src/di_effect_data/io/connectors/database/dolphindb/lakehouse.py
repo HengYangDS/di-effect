@@ -61,6 +61,21 @@ class DolphinDbLakeSource(DolphinDbTableSource[LakeDataset]):
         self._check(dataset)
         return self._select_day(dataset, day)
 
+    def drop_day(self, dataset: LakeDataset, day: date) -> None:
+        """Delete one day's rows and refuse a day that still holds rows after the delete."""
+        self._check(dataset)
+        partition = dataset.partition_column
+        script = (
+            f"{TABLE_SCRIPT}"
+            f"d = {DAY_SCRIPT}\n"
+            f"delete from t where {partition} = d\n"
+            f"exec count(*) from t where {partition} = d"
+        )
+        remaining = int(_text(self._run(script, day=day.isoformat())))
+        if remaining:
+            label = f"{dataset.name} {day.isoformat()}"
+            raise LakeError(f"{label}: {remaining} rows remain after the day's delete")
+
     def _type_problems(self, dataset: LakeDataset, found: Mapping[str, str]) -> list[str]:
         """Refuse columns outside their accepted types and decimals wider than declared."""
         problems: list[str] = []

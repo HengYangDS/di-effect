@@ -127,6 +127,14 @@ class LakeSource(Protocol):
         ...
 
 
+class DaySource(Protocol):
+    """A warehouse that returns one day's rows for stamping."""
+
+    def fetch(self, dataset: LakeDataset, day: date) -> object:
+        """Return one day's rows in the source's own types, registerable on DuckDB."""
+        ...
+
+
 @frozen
 class LakeExport:
     """What one export did.
@@ -204,6 +212,22 @@ def exported_day_stamp(
     """Return the stamp of one exported day's rows in the lake table."""
     alias = plain_identifier(alias, field="alias")
     return duckdb_stamp(connection, dataset, f"({_partition(dataset, day, alias=alias)})")
+
+
+def source_day_stamp(
+    connection: object,
+    dataset: LakeDataset,
+    source: DaySource,
+    day: date,
+) -> PartitionStamp:
+    """Return the stamp of one warehouse day's rows as the lake encodes them.
+
+    Raises:
+        LakeError: The source returned rows outside the day or a row the lake cannot encode.
+    """
+    label = f"{dataset.name} {day.isoformat()}"
+    with _source_rows(connection, dataset, source, day, label=label) as day_rows:
+        return duckdb_stamp(connection, dataset, day_rows)
 
 
 def export_lake(
@@ -367,7 +391,7 @@ def _export_day(
 def _source_rows(
     connection: object,
     dataset: LakeDataset,
-    source: LakeSource,
+    source: DaySource,
     day: date,
     *,
     label: str,

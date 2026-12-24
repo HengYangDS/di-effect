@@ -298,8 +298,15 @@ equals the latest revision's stamp, and the lake rows still stamp as that revisi
 day is held with one of `in_window`, `not_exported`, `source_changed` or `lake_mismatch`; a day
 after `through` is held as `in_window` whatever the manifest says, and the manifest is read only
 once a held partition is past the window, so a catalog without the manifest raises `LakeError`
-only then. The function deletes nothing and reads no warehouse; issuing the delete belongs to
-the caller.
+only then. The decision deletes nothing and reads no warehouse.
+
+`retire_exported_partitions(connection, dataset, warehouse, through=..., alias=...)` takes the
+decision and drops the days it marks retirable. It lists the days the warehouse holds, stamps
+each day's rows with `source_day_stamp` (the export's lake encoding), and passes the stamps to
+`retirable_partitions`. Each deletable day is stamped again just before its drop; a day whose
+rows changed in between is held as `source_changed` and kept. `DolphinDbLakeSource.drop_day`
+deletes the day's rows and reads the table back, and refuses a day that still holds rows. The
+returned `deletable` days are the days dropped.
 
 ## The archive lake
 

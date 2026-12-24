@@ -1,10 +1,12 @@
 """Retirement of exported warehouse partitions.
 
 Responsibility: Decide which held warehouse partitions past the service window may be deleted
-after their export to the lake and the reconciliation of their stamps with the export manifest.
+after their export to the lake and the reconciliation of their stamps with the export manifest,
+and drop the retirable days in the warehouse.
 Usage: Call ``retirable_partitions`` with each held partition's stamp and the last day past the
-service window; the caller deletes the days it returns.
-Boundary: Does not delete in the warehouse, read the warehouse or write the lake.
+service window to take the decision, or ``retire_exported_partitions`` with the warehouse to stamp
+its held days, take the decision and drop the retirable days.
+Boundary: Does not write the lake; the warehouse drop is the warehouse connector's.
 """
 
 # ============================================================================
@@ -15,6 +17,7 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from datetime import date
 from typing import Literal
+from typing import Protocol
 
 from attrs import frozen
 
@@ -25,12 +28,30 @@ from di_effect_data.io.storage.lakehouse.dataset import require_namespace
 from di_effect_data.io.storage.lakehouse.export import ManifestRevision
 from di_effect_data.io.storage.lakehouse.export import exported_day_stamp
 from di_effect_data.io.storage.lakehouse.export import lake_export_manifest
+from di_effect_data.io.storage.lakehouse.export import source_day_stamp
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 HoldReason = Literal["in_window", "not_exported", "source_changed", "lake_mismatch"]
+
+
+class RetirableWarehouse(Protocol):
+    """A warehouse whose exported partitions past the service window may be dropped."""
+
+    def partitions(self, dataset: LakeDataset, through: date) -> Sequence[date]:
+        """Return the days the warehouse holds rows for, up to and including ``through``."""
+        ...
+
+    def fetch(self, dataset: LakeDataset, day: date) -> object:
+        """Return one day's rows in the warehouse's own types."""
+        ...
+
+    def drop_day(self, dataset: LakeDataset, day: date) -> None:
+        """Delete one day's rows from the warehouse."""
+        ...
+
 
 # ============================================================================
 # Public API
@@ -88,6 +109,44 @@ def retirable_partitions(
         else:
             kept.append((day, reason))
     return PartitionRetirement(deletable=tuple(deletable), held=tuple(kept))
+
+
+def retire_exported_partitions(
+    connection: object,
+    dataset: LakeDataset,
+    warehouse: RetirableWarehouse,
+    *,
+    through: date,
+    alias: str = "lake",
+) -> PartitionRetirement:
+    """Drop the warehouse partitions past the service window that ``retirable_partitions`` marks.
+
+    Every day the warehouse holds is stamped from its rows and passed to the decision. Each
+    deletable day is stamped again just before its drop; a day whose rows changed since the
+    decision read their stamp is held as ``source_changed`` and kept. The returned ``deletable``
+    days are the days dropped, and ``held`` lists every other day with its reason.
+
+    Raises:
+        LakeError: The declaration is not in the ``curated`` namespace; a held partition is past
+            the window and the catalog holds no export manifest; a drop leaves rows behind.
+        ValueError: The alias is not a plain identifier.
+    """
+    require_namespace(dataset, "curated")
+    alias = plain_identifier(alias, field="alias")
+    held = {
+        day: source_day_stamp(connection, dataset, warehouse, day)
+        for day in sorted(set(warehouse.partitions(dataset, date.max)))
+    }
+    decision = retirable_partitions(connection, dataset, through=through, held=held, alias=alias)
+    dropped: list[date] = []
+    kept = list(decision.held)
+    for day in decision.deletable:
+        if source_day_stamp(connection, dataset, warehouse, day) != held[day]:
+            kept.append((day, "source_changed"))
+            continue
+        warehouse.drop_day(dataset, day)
+        dropped.append(day)
+    return PartitionRetirement(deletable=tuple(dropped), held=tuple(sorted(kept)))
 
 
 # ============================================================================
