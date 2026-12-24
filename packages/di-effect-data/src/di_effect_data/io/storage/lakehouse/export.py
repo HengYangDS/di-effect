@@ -4,7 +4,8 @@ Responsibility: Pull closed trading-day partitions from a warehouse source into 
 DuckLake table, one transaction per day, appending the manifest row with the partition's stamp and
 enforcing the DuckLake write discipline.
 Usage: Call ``export_lake`` with a DuckDB connection that already has the lake catalog attached, a
-``curated`` declaration and a ``LakeSource``.
+``curated`` declaration and a ``LakeSource``; call ``source_day_stamp`` with any ``DaySource`` to
+stamp one of its days as the lake encodes it.
 Boundary: No catalog or DuckLake extension management; no warehouse dialect (that is the source's);
 no delete, update or replacement of lake rows; no writer for the ``raw`` or ``research`` namespace.
 """
@@ -111,7 +112,15 @@ class ManifestRevision:
         )
 
 
-class LakeSource(Protocol):
+class DaySource(Protocol):
+    """A warehouse that returns one day's rows for stamping."""
+
+    def fetch(self, dataset: LakeDataset, day: date) -> object:
+        """Return one day's rows in the source's own types, registerable on DuckDB."""
+        ...
+
+
+class LakeSource(DaySource, Protocol):
     """A warehouse the lakehouse export pulls closed partitions from."""
 
     def describe(self) -> Mapping[str, str]:
@@ -120,18 +129,6 @@ class LakeSource(Protocol):
 
     def partitions(self, dataset: LakeDataset, through: date) -> Sequence[date]:
         """Return the closed days the warehouse holds, up to and including ``through``."""
-        ...
-
-    def fetch(self, dataset: LakeDataset, day: date) -> object:
-        """Return one day's rows in the source's own types, registerable on DuckDB."""
-        ...
-
-
-class DaySource(Protocol):
-    """A warehouse that returns one day's rows for stamping."""
-
-    def fetch(self, dataset: LakeDataset, day: date) -> object:
-        """Return one day's rows in the source's own types, registerable on DuckDB."""
         ...
 
 

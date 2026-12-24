@@ -25,6 +25,7 @@ from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
 from di_effect_data.io.storage.lakehouse.dataset import PartitionStamp
 from di_effect_data.io.storage.lakehouse.dataset import plain_identifier
 from di_effect_data.io.storage.lakehouse.dataset import require_namespace
+from di_effect_data.io.storage.lakehouse.export import DaySource
 from di_effect_data.io.storage.lakehouse.export import ManifestRevision
 from di_effect_data.io.storage.lakehouse.export import exported_day_stamp
 from di_effect_data.io.storage.lakehouse.export import lake_export_manifest
@@ -37,19 +38,15 @@ from di_effect_data.io.storage.lakehouse.export import source_day_stamp
 HoldReason = Literal["in_window", "not_exported", "source_changed", "lake_mismatch"]
 
 
-class RetirableWarehouse(Protocol):
+class RetirableWarehouse(DaySource, Protocol):
     """A warehouse whose exported partitions past the service window may be dropped."""
 
     def partitions(self, dataset: LakeDataset, through: date) -> Sequence[date]:
         """Return the days the warehouse holds rows for, up to and including ``through``."""
         ...
 
-    def fetch(self, dataset: LakeDataset, day: date) -> object:
-        """Return one day's rows in the warehouse's own types."""
-        ...
-
     def drop_day(self, dataset: LakeDataset, day: date) -> None:
-        """Delete one day's rows from the warehouse."""
+        """Delete one day's rows and raise if any rows remain for the day."""
         ...
 
 
@@ -128,7 +125,9 @@ def retire_exported_partitions(
 
     Raises:
         LakeError: The declaration is not in the ``curated`` namespace; a held partition is past
-            the window and the catalog holds no export manifest; a drop leaves rows behind.
+            the window and the catalog holds no export manifest; a warehouse day returned rows
+            outside the day or rows the lake cannot encode; a drop leaves rows behind. A drop that
+            raises leaves the earlier dropped days dropped.
         ValueError: The alias is not a plain identifier.
     """
     require_namespace(dataset, "curated")

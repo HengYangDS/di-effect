@@ -33,9 +33,12 @@ days and issue the delete itself, with no code for either.
 - **A deletable day is stamped again just before its drop.** When the second stamp differs from
   the one the decision read, the day is held as `source_changed` and kept; a delete never runs on
   a stamp the decision did not see.
-- **The drop verifies the read-back.** `drop_day` deletes the day's rows and reads the table back;
-  rows remaining for the day raise `LakeError`, so a failed delete is not reported as a retired
-  day. The result's `deletable` days are the days actually dropped.
+- **The drop verifies the count.** `drop_day` deletes the day's rows and counts the day's rows
+  again; rows remaining for the day raise `LakeError`, so a failed delete is not reported as a
+  retired day. The result's `deletable` days are the days actually dropped.
+- **The drop deletes the day's rows with `delete from`.** The statement is the one the warm-back's
+  load already replaces a day with, and it does not depend on how the table is partitioned. The
+  kit does not declare the DolphinDB table's partition scheme, so `dropPartition` is not used.
 
 ### Alternatives
 
@@ -51,3 +54,10 @@ days and issue the delete itself, with no code for either.
   before the drop; the second read is the price of not deleting rows the decision did not see.
 - **A change that lands between the second stamp and the delete is not caught.** DolphinDB
   offers no compare-and-delete across the two scripts; the window is one script round trip.
+- **Whether DolphinDB reclaims an emptied partition's files is unverified.** The drop empties the
+  day's rows; whether the server removes the partition and frees its storage is not measured
+  against a running server, and the unit suite proves the statement sent, not the server's effect.
+- **Every held day is stamped, including days inside the window.** The decision discards the
+  stamps of days after `through`; with a long window that is a full-day read per held day that
+  the decision does not use. Passing only past-window days would need the decision to take the
+  window separately from the stamps.

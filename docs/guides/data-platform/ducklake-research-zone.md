@@ -305,7 +305,7 @@ decision and drops the days it marks retirable. It lists the days the warehouse 
 each day's rows with `source_day_stamp` (the export's lake encoding), and passes the stamps to
 `retirable_partitions`. Each deletable day is stamped again just before its drop; a day whose
 rows changed in between is held as `source_changed` and kept. `DolphinDbLakeSource.drop_day`
-deletes the day's rows and reads the table back, and refuses a day that still holds rows. The
+deletes the day's rows, counts the day's rows again, and refuses a day that still holds rows. The
 returned `deletable` days are the days dropped.
 
 ## The archive lake

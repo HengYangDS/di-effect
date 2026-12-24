@@ -1,12 +1,12 @@
 """DolphinDB source and warm-back holder of the lakehouse export.
 
 Responsibility: List a DolphinDB table's closed days, fetch them in the source's types after
-checking the table's column types against the declaration, and warm a day back into a DolphinDB
-table through the exchange-local naive timestamp and decimal-string conversions, keeping a ledger
-of each partition's verified mark.
+checking the table's column types against the declaration, drop one day's rows and count them
+again, and warm a day back into a DolphinDB table through the exchange-local naive timestamp and
+decimal-string conversions, keeping a ledger of each partition's verified mark.
 Usage: Pass ``DolphinDbLakeSource(session, database=…, table=…)`` to ``export_lake`` and
-``DolphinDbWarmBackTarget(session, database=…, table=…)`` to ``warm_back``; the adapters'
-``DolphinDbSession`` is a suitable session.
+``retire_exported_partitions``, and ``DolphinDbWarmBackTarget(session, database=…, table=…)`` to
+``warm_back``; the adapters' ``DolphinDbSession`` is a suitable session.
 Boundary: No session lifecycle; no database provisioning beyond the target's own ledger table.
 """
 

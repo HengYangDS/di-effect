@@ -310,6 +310,26 @@ def test_the_source_refuses_an_empty_location(field: str) -> None:
         DolphinDbLakeSource(ScriptedClient(), **arguments)
 
 
+def test_drop_day_deletes_the_day_and_reads_it_back() -> None:
+    client = ScriptedClient(frame=0)
+
+    _source(client).drop_day(BARS, date(2026, 1, 2))
+
+    script, params, data = client.calls[-1]
+    assert script == (
+        f"{TABLE}d = {DAY}\ndelete from t where dt = d\nexec count(*) from t where dt = d"
+    )
+    assert params == {**PARAMS, "day": "2026-01-02"}
+    assert data is None
+
+
+def test_drop_day_refuses_a_day_that_still_holds_rows() -> None:
+    client = ScriptedClient(frame=3)
+
+    with pytest.raises(LakeError, match="3 rows remain after the day's delete"):
+        _source(client).drop_day(BARS, date(2026, 1, 2))
+
+
 # ============================================================================
 # Tests: Warm-back Holder
 # ============================================================================
@@ -488,23 +508,3 @@ def test_the_holder_refuses_an_empty_location(field: str) -> None:
 
     with pytest.raises(ValueError, match=f"{field} must be a non-empty string"):
         DolphinDbWarmBackTarget(ScriptedClient(), **arguments)
-
-
-def test_drop_day_deletes_the_day_and_reads_it_back() -> None:
-    client = ScriptedClient(frame=0)
-
-    _source(client).drop_day(BARS, date(2026, 1, 2))
-
-    script, params, data = client.calls[-1]
-    assert script == (
-        f"{TABLE}d = {DAY}\ndelete from t where dt = d\nexec count(*) from t where dt = d"
-    )
-    assert params == {**PARAMS, "day": "2026-01-02"}
-    assert data is None
-
-
-def test_drop_day_refuses_a_day_that_still_holds_rows() -> None:
-    client = ScriptedClient(frame=3)
-
-    with pytest.raises(LakeError, match="3 rows remain after the day's delete"):
-        _source(client).drop_day(BARS, date(2026, 1, 2))
