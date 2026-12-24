@@ -104,5 +104,5 @@ Target recovery of a window:
 Record an incident with the [Incident Template](incident-template.md).
 
 [example-hot-path]: ../../../../examples/data_platform/hot_path/pipeline.py
-[orca-graph]: ../../../packages/di-effect-data/src/di_effect_data/io/streaming/orca.py
+[orca-graph]: ../../../../packages/di-effect-data/src/di_effect_data/io/streaming/orca.py
 [example-hot-path-health]: ../../../../examples/data_platform/observability/hot_path_health.py
