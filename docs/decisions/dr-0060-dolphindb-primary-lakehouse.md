@@ -12,7 +12,7 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
   updates: DR-0059
-  updated_by: [DR-0061, DR-0065, DR-0067]
+  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068]
 ---
 
 # DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
@@ -199,6 +199,13 @@ nothing, the catalog exposes column statistics and inlined rows, `skip_stats_col
 bounds per table for named columns and files written after it is set with no wildcard, and
 prefix isolation is not a catalog property. (Added to by
 [DR-0067](dr-0067-lake-catalog-authorization-gate.md).)
+
+The catalog scale was measured on a PostgreSQL 17.12 catalog from DuckDB 2.0.1 to 10,000
+tables and 50,000 snapshots: the commit median stays at 2.8 to 4.5 ms across table counts and
+3.7 to 5.1 ms across snapshot counts, the catalog grows about linearly (about 0.88 KB per
+snapshot), and a full scan grows with rows and data files. The million-snapshot point is
+extrapolated, not measured. (Added to by
+[DR-0068](dr-0068-lake-scale-gate.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
