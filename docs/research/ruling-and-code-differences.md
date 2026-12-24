@@ -9,16 +9,17 @@ relations:
 # Differences Between Rulings in Force and the Code
 
 - **Last Updated**: 2026-12-24; the inventory and the lane head it rests on are of 2026-11-15
-- **Status**: Promoted; the carrier Changes of the Promotion Map landed between 2026-11-29 and
-  2026-12-03: `governance-access-model-removal` (U30),
-  `data-platform-companion-services` (U25 to U29), `dolphindb-adapter-repairs` (O4),
-  `decision-record-amendments` (U32 to U55, U17, U19), `ruling-and-code-repairs` with its group
-  Changes (U1 to U24, O1 to O12 and items 1 to 28), `connector-client-placement` (the part of U18
-  that waited) and `tooling-core-runtime-convergence` (the settled rows of U31 and row
-  DR-0032:126; its design cites the decisions page, its proposal does not cite this study). U56
-  and O8 need no work. The questions that the study left open were decided on 2026-11-17, three
-  excepted; the parts [Decisions][decisions] and [Decisions 14 To 22][decisions-14-to-22] hold
-  each decision and its check, and the first also the judgment of 2026-11-28
+- **Status**: Promoted; the carrier Changes named in the Promotion Map landed between 2026-11-28
+  and 2026-12-03: `governance-access-model-removal`, `data-platform-companion-services`,
+  `dolphindb-adapter-repairs`, `decision-record-amendments`, `ruling-and-code-repairs` with its
+  group Changes, `connector-client-placement` and `tooling-core-runtime-convergence`. U56 and O8
+  need no work. Two carriers do not cite this study in their own proposals:
+  `connector-client-placement` cites the Change `ruling-and-code-repairs`, and
+  `tooling-core-runtime-convergence` cites the decisions page in its design. Check 1 of this
+  study has not been repeated since `tooling-core-runtime-convergence` landed. The questions that
+  the study left open were decided on 2026-11-17, three excepted; the parts [Decisions][decisions]
+  and [Decisions 14 To 22][decisions-14-to-22] hold each decision and its check, and the first
+  also the judgment of 2026-11-28
 - **Research class**: other: an audit of the decision records against the code
 - **Source corpus**: an inventory of 159 rows made on 2026-11-15 from the 42 decision records and
   the code of the lane, between heads `228d9c787` and `3cd28ee8e`; the delta specifications of the
@@ -230,7 +231,7 @@ names what decides it.
 
 The rows are grouped into 56 units of work, U1 to U56; the name of a unit is the value of the column
 "Unit" in the parts. Rows are cited as record and line. The carrier Changes landed between
-2026-11-29 and 2026-12-03.
+2026-11-28 and 2026-12-03.
 
 ### Repairs: the code changes (15 units, 41 rows)
 
@@ -393,7 +394,7 @@ of `sql.mode` for reading passes both validation and the runner.
 
 ## Promotion Map
 
-Every unit with a carrier is promoted: the Changes named below landed between 2026-11-29 and
+Every unit with a carrier is promoted: the Changes named below landed between 2026-11-28 and
 2026-12-03, and U56 and O8 need no work. The table names the Change that took up each unit.
 
 | Finding to promote                                    | Target surface                                                                                                                                                                                                                                                        | Required proof                                                                                                                             |

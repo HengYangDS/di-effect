@@ -37,13 +37,15 @@ what was true on a day stay dated; a current fact that differs is added with its
 ### D2. Lifecycle state and study Status are separate axes
 
 The README gains one paragraph after the Status table: `state: canonical` marks the page that is
-the current carrier of its subject, so every study carries it whatever its Status. The template's
-instruction changes from the departed `state: experimental` to `state: canonical`, and its Status
-list names all five values.
+the current carrier of its subject, and `archived` a page kept for history that states nothing
+current; a study that is the directory's current carrier carries `state: canonical` whatever its
+Status. The template's instruction changes from the departed `state: experimental` to
+`state: canonical`, and its Status list names all five values.
 
 ## Risks / Trade-offs
 
 - A reader of the Status line may take the list of carrier Changes as a claim that every row
   landed unchanged; each line names only what the archived Changes and their proposals record.
-- Evidence of one check is outside this tree (`tooling-core-runtime-convergence` check 1 was not
-  repeated); the study keeps its dated statement that it was not.
+- Check 1 of the ruling-and-code-differences study was not repeated after
+  `tooling-core-runtime-convergence` landed; the study keeps that dated statement and its Status
+  line names it.

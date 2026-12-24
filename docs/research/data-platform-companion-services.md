@@ -408,15 +408,20 @@ The two streams share one identifier: `run_id`. Spans carry `di.run_id`; the Ope
 
 1. How does a test obtain an OpenMetadata bot token without a human? The documented path is the UI;
    the API lists token endpoints. Prove the admin-login-then-token sequence, or create a bot with a
-   token during bootstrap. This blocks R1's proof.
+   token during bootstrap. This blocks R1's proof. Answered by the service proof of the Change
+   `data-platform-companion-services`, which uses the token sequence that the role and access
+   study records as its finding F6.
 2. Does the owner accept that the product's role model (viewer, owner, auditor with field prefixes)
    is not represented in OpenMetadata, and that `data_map.py` stays as the projection? This decides
    R2. Answered on 2026-11-15 by DR-0051: the role model leaves the kit and `data_map.py` is removed
    by the Change `governance-access-model-removal`.
 3. Is DataHub parity (native owners, tags, domains) worth an emitter, or is OpenLineage to DataHub's
-   endpoint enough? This decides R6.
+   endpoint enough? This decides R6. Answered on 2026-11-15 by DR-0050 item 4: the emitter leaves
+   and DataHub's own OpenLineage endpoint serves a DataHub user.
 4. Which receiver should the standard proof use on hosted runners: OpenMetadata (arm64 capable,
-   several GiB) or Marquez (amd64 only)? Runner memory and emulation decide R5.
+   several GiB) or Marquez (amd64 only)? Runner memory and emulation decide R5. Answered on
+   2026-11-15 by DR-0050 item 3: OpenMetadata's OpenLineage endpoint is the receiver of record,
+   and the Marquez stack leaves once that proof passes; it left on 2026-11-30.
 5. Should the product export OTLP itself (an `otel-otlp` extra and a plugin option) or leave
    exporters to the application, as DR-0015 says? This decides R7's extra.
 
