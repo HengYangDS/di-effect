@@ -74,28 +74,28 @@ each package integrates and the extras that install them.
 "Exists" means code in a package with tests. "Example only" means the repository shows it in an
 example and the packages hold no runtime for it. "Target" means design that is not built.
 
-| Capability                        | Status               | What it is today                                                                                                      |
-| --------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Pipeline declaration, validation  | Exists               | DSL, `PipelineSpec`, policy registry                                                                                  |
-| Compilation, local run            | Exists               | `PipelinePlan`, `PipelineRunner`; a local run does not pass data between steps                                        |
-| Batch IO                          | Exists               | thirteen connector kinds through an `IOManager`                                                                       |
-| SQL execution                     | Exists               | executors for SQLAlchemy and ADBC; the `rdbms` and `duckdb` kinds                                                     |
-| DolphinDB                         | Exists, with defects | session factory proved against a server; script runner defects ([SQL and DolphinDB](connectors/sql-and-dolphindb.md)) |
-| Orchestrator projections          | Exists               | Airflow, Dagster, Prefect, DolphinScheduler; unit tests only, no run in an orchestrator                               |
-| CDC and point-in-time history     | Exists               | event normalization, zipper merge, checkpoints as functions over rows ([PIT and CDC](pit-cdc/foundations.md))         |
-| Quality checks                    | Exists               | four built-in checks and a Great Expectations runner; a step calls them itself                                        |
-| Data map snapshot, catalog tables | Exists               | snapshot from specs; OpenMetadata tables over REST, proved against OpenMetadata 2.1.1                                 |
-| Lineage events                    | Exists               | OpenLineage events with physical namespaces and facets, proved as edges in OpenMetadata                               |
-| Telemetry                         | Exists               | Prometheus and OpenTelemetry hook plugins; spans proved through an OpenTelemetry Collector                            |
-| Pipeline IR                       | Exists               | canonical JSON, hashes, audit envelope; a first DuckDB path from IR that no runner uses                               |
-| Kafka input                       | Exists               | the `kafka` source reads a bounded batch of messages; stream context helpers                                          |
-| Distributed compute               | Exists               | helpers that create a Dask client or start Ray; no pipeline runner uses them                                          |
-| Streaming runtime, hot path       | Example only         | placeholder specs ([Hot Path SLA](operations/hot-path-sla-5s.md))                                                     |
-| Feature store                     | Example only         | `examples/data_platform/feature_store/`                                                                               |
-| BI and data API                   | Exists as documents  | `bi_contract` and `data_api_contract` build contract documents from metadata; no service                              |
-| Source failover                   | Target               | no code                                                                                                               |
-| Access control                    | Not in scope         | the kit describes data and does not enforce access                                                                    |
-| Platform for quant workloads      | Target               | [Quant Blueprint](quant-platform-blueprint.md)                                                                        |
+| Capability                        | Status               | What it is today                                                                                                                                                     |
+| --------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pipeline declaration, validation  | Exists               | DSL, `PipelineSpec`, policy registry                                                                                                                                 |
+| Compilation, local run            | Exists               | `PipelinePlan`, `PipelineRunner`; a local run does not pass data between steps                                                                                       |
+| Batch IO                          | Exists               | thirteen connector kinds through an `IOManager`                                                                                                                      |
+| SQL execution                     | Exists               | executors for SQLAlchemy and ADBC; the `rdbms` and `duckdb` kinds                                                                                                    |
+| DolphinDB                         | Exists, with defects | session factory proved against a server; script runner defects ([SQL and DolphinDB](connectors/sql-and-dolphindb.md))                                                |
+| Orchestrator projections          | Exists               | Airflow, Dagster, Prefect, DolphinScheduler; unit tests only, no run in an orchestrator                                                                              |
+| CDC and point-in-time history     | Exists               | event normalization, zipper merge, checkpoints as functions over rows ([PIT and CDC](pit-cdc/foundations.md))                                                        |
+| Quality checks                    | Exists               | four built-in checks and a Great Expectations runner; a step calls them itself                                                                                       |
+| Data map snapshot, catalog tables | Exists               | snapshot from specs; OpenMetadata tables over REST, proved against OpenMetadata 2.1.1                                                                                |
+| Lineage events                    | Exists               | OpenLineage events with physical namespaces and facets, proved as edges in OpenMetadata                                                                              |
+| Telemetry                         | Exists               | Prometheus and OpenTelemetry hook plugins; spans proved through an OpenTelemetry Collector                                                                           |
+| Pipeline IR                       | Exists               | canonical JSON, hashes, audit envelope; a first DuckDB path from IR that no runner uses                                                                              |
+| Kafka input                       | Exists               | the `kafka` source reads a bounded batch of messages; stream context helpers                                                                                         |
+| Distributed compute               | Exists               | helpers that create a Dask client or start Ray; no pipeline runner uses them                                                                                         |
+| Streaming runtime, hot path       | Exists in part       | an Orca stream graph declaration, its script text and HA stream table key deduplication; hot-path specs are examples ([Hot Path SLA](operations/hot-path-sla-5s.md)) |
+| Feature store                     | Example only         | `examples/data_platform/feature_store/`                                                                                                                              |
+| BI and data API                   | Exists as documents  | `bi_contract` and `data_api_contract` build contract documents from metadata; no service                                                                             |
+| Source failover                   | Target               | no code                                                                                                                                                              |
+| Access control                    | Not in scope         | the kit describes data and does not enforce access                                                                                                                   |
+| Platform for quant workloads      | Target               | [Quant Blueprint](quant-platform-blueprint.md)                                                                                                                       |
 
 ---
 
