@@ -1,12 +1,12 @@
 """DolphinDB source and warm-back holder of the lakehouse export.
 
 Responsibility: List a DolphinDB table's closed days, fetch them in the source's types after
-checking the table's column types against the declaration, and warm a day back into a DolphinDB
-table through the exchange-local naive timestamp and decimal-string conversions, keeping a ledger
-of each partition's verified mark.
+checking the table's column types against the declaration, drop one day's rows and count them
+again, and warm a day back into a DolphinDB table through the exchange-local naive timestamp and
+decimal-string conversions, keeping a ledger of each partition's verified mark.
 Usage: Pass ``DolphinDbLakeSource(session, database=…, table=…)`` to ``export_lake`` and
-``DolphinDbWarmBackTarget(session, database=…, table=…)`` to ``warm_back``; the adapters'
-``DolphinDbSession`` is a suitable session.
+``retire_exported_partitions``, and ``DolphinDbWarmBackTarget(session, database=…, table=…)`` to
+``warm_back``; the adapters' ``DolphinDbSession`` is a suitable session.
 Boundary: No session lifecycle; no database provisioning beyond the target's own ledger table.
 """
 
@@ -60,6 +60,21 @@ class DolphinDbLakeSource(DolphinDbTableSource[LakeDataset]):
         """Return one day's rows as the session does: naive timestamps and exact decimals."""
         self._check(dataset)
         return self._select_day(dataset, day)
+
+    def drop_day(self, dataset: LakeDataset, day: date) -> None:
+        """Delete one day's rows and refuse a day that still holds rows after the delete."""
+        self._check(dataset)
+        partition = dataset.partition_column
+        script = (
+            f"{TABLE_SCRIPT}"
+            f"d = {DAY_SCRIPT}\n"
+            f"delete from t where {partition} = d\n"
+            f"exec count(*) from t where {partition} = d"
+        )
+        remaining = int(_text(self._run(script, day=day.isoformat())))
+        if remaining:
+            label = f"{dataset.name} {day.isoformat()}"
+            raise LakeError(f"{label}: {remaining} rows remain after the day's delete")
 
     def _type_problems(self, dataset: LakeDataset, found: Mapping[str, str]) -> list[str]:
         """Refuse columns outside their accepted types and decimals wider than declared."""

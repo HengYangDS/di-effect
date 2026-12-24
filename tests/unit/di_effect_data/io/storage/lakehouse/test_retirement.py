@@ -10,11 +10,14 @@ from datetime import datetime
 import pytest
 from attrs import evolve
 
+from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
 from di_effect_data.io.storage.lakehouse.dataset import PartitionStamp
 from di_effect_data.io.storage.lakehouse.export import export_lake
+from di_effect_data.io.storage.lakehouse.export import source_day_stamp
 from di_effect_data.io.storage.lakehouse.retirement import PartitionRetirement
 from di_effect_data.io.storage.lakehouse.retirement import retirable_partitions
+from di_effect_data.io.storage.lakehouse.retirement import retire_exported_partitions
 from tests._lakehouse import BARS
 from tests._lakehouse import FIRST
 from tests._lakehouse import SECOND
@@ -39,6 +42,24 @@ def _exported(*days: date) -> LakeConnection:
 
 def _warehouse(*days: date) -> dict[date, PartitionStamp]:
     return {day: reference_stamp(BARS, hard_rows(day)) for day in days}
+
+
+class DroppingWarehouse(MemorySource):
+    """A memory warehouse that records dropped days and can gain rows before a drop."""
+
+    def __init__(self, *days: date, grows_on: date | None = None) -> None:
+        super().__init__(days)
+        self.dropped: list[date] = []
+        self._grows_on = grows_on
+
+    def fetch(self, dataset: LakeDataset, day: date) -> object:
+        if day == self._grows_on and self.dropped:
+            self.rows[day] = [*self.rows[day], self.rows[day][0]]
+        return super().fetch(dataset, day)
+
+    def drop_day(self, dataset: LakeDataset, day: date) -> None:
+        self.dropped.append(day)
+        del self.rows[day]
 
 
 # ============================================================================
@@ -141,3 +162,70 @@ def test_the_declaration_and_the_manifest_are_required() -> None:
         retirable_partitions(connection, BARS, through=FIRST, held=held, alias="bad-alias")
     with pytest.raises(LakeError):
         retirable_partitions(LakeConnection(), BARS, through=FIRST, held=held)
+
+
+def test_retire_drops_exported_days_past_the_window() -> None:
+    connection = _exported(FIRST, SECOND)
+    warehouse = DroppingWarehouse(FIRST, TODAY)
+
+    result = retire_exported_partitions(connection, BARS, warehouse, through=SECOND)
+
+    assert result == PartitionRetirement(deletable=(FIRST,), held=((TODAY, "in_window"),))
+    assert warehouse.dropped == [FIRST]
+    assert set(warehouse.rows) == {TODAY}
+
+
+def test_retire_keeps_days_inside_the_window() -> None:
+    connection = _exported(FIRST, SECOND)
+    warehouse = DroppingWarehouse(FIRST, SECOND, TODAY)
+
+    result = retire_exported_partitions(connection, BARS, warehouse, through=FIRST)
+
+    assert result == PartitionRetirement(
+        deletable=(FIRST,),
+        held=((SECOND, "in_window"), (TODAY, "in_window")),
+    )
+    assert warehouse.dropped == [FIRST]
+
+
+def test_retire_keeps_a_day_that_changed_before_its_drop() -> None:
+    connection = _exported(FIRST, SECOND)
+    warehouse = DroppingWarehouse(FIRST, SECOND, grows_on=SECOND)
+
+    result = retire_exported_partitions(connection, BARS, warehouse, through=SECOND)
+
+    assert result == PartitionRetirement(deletable=(FIRST,), held=((SECOND, "source_changed"),))
+    assert warehouse.dropped == [FIRST]
+    assert SECOND in warehouse.rows
+
+
+def test_retire_keeps_a_day_the_manifest_lacks() -> None:
+    connection = _exported(FIRST)
+    warehouse = DroppingWarehouse(FIRST, SECOND)
+
+    result = retire_exported_partitions(connection, BARS, warehouse, through=SECOND)
+
+    assert result == PartitionRetirement(deletable=(FIRST,), held=((SECOND, "not_exported"),))
+    assert warehouse.dropped == [FIRST]
+    assert SECOND in warehouse.rows
+
+
+def test_a_second_retirement_drops_nothing() -> None:
+    connection = _exported(FIRST, SECOND)
+    warehouse = DroppingWarehouse(FIRST, SECOND)
+
+    first = retire_exported_partitions(connection, BARS, warehouse, through=SECOND)
+    again = retire_exported_partitions(connection, BARS, warehouse, through=SECOND)
+
+    assert first == PartitionRetirement(deletable=(FIRST, SECOND), held=())
+    assert again == PartitionRetirement(deletable=(), held=())
+    assert warehouse.dropped == [FIRST, SECOND]
+
+
+def test_source_day_stamp_is_the_reference_stamp_of_the_day() -> None:
+    connection = LakeConnection()
+    source = MemorySource((FIRST,))
+
+    stamp = source_day_stamp(connection, BARS, source, FIRST)
+
+    assert stamp == reference_stamp(BARS, hard_rows(FIRST))
