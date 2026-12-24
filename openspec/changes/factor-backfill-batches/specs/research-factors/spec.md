@@ -3,7 +3,7 @@
 ### Requirement: A long backfill is derived in batches of bounded size
 
 The job SHALL group the days a run writes into batches whose curated bars fit a budget, and derive
-and write each batch in its own transaction, so that one transaction holds no more than one batch.
+and write each batch in its own transaction.
 A day whose bars exceed the budget MUST run alone. A batch that fails MUST leave the batches
 before it committed, and the next run MUST write only the days that remain. Each row MUST record
 the snapshot of the transaction that wrote it.
@@ -45,7 +45,7 @@ the snapshot of the transaction that wrote it.
 
 A run SHALL write exactly the listed days whose recorded source digest or factor version
 differs from the manifest's latest revision fingerprint for the day and the job's version,
-replacing each such day whole in one transaction of its batch. An advanced catalog snapshot that leaves a
+replacing each such day whole in the transaction of its batch. An advanced catalog snapshot that leaves a
 listed day's source digest as it was, including the job's own earlier commit, MUST NOT
 recompute that day, and a run with nothing to write MUST add no snapshot.
 

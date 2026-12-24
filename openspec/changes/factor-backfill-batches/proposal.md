@@ -6,8 +6,8 @@ A full recompute of the daily bar factors derives every listed day in one transa
 statement with a branch per day and one Arrow table for all of them. Measured on 2026-12-24 on
 generated minute bars with a local catalog: 60 million bars in one run took 8.3 GB of memory
 (250 days x 1,000 instruments) and 72 million bars took 6.8 GB (60 days x 5,000 instruments), about
-0.1 GB per million bars; a full year at 5,000 instruments (300 million bars) extrapolates to about
-30 GB. A new factor version recomputes every listed day, so a full recompute meets that limit.
+0.14 GB per million bars; a full year at 5,000 instruments (300 million bars) extrapolates to about
+41 GB. A new factor version recomputes every listed day, so a full recompute meets that limit.
 
 ## What Changes
 

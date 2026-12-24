@@ -32,7 +32,7 @@ is one `run_ducklake_transaction` around `derive_bar_factors(days=batch)`.
 
 ### 2. The budget is a count of bars
 
-`BATCH_BARS` is 20 million bars: at the measured 0.1 GB per million bars a batch stays near 2 GB.
+`BATCH_BARS` is 20 million bars: at the measured 0.14 GB per million bars a batch stays near 3 GB.
 It is an argument of `run_bar_factors` so that a caller, or a test, can choose another budget.
 
 ### 3. Planning is outside the transactions; each batch reads again
@@ -41,6 +41,9 @@ Before the first transaction `run_bar_factors` reads the manifest and the held d
 the days and group them. Each batch's transaction reads both again, restricted to its days: a day
 another process wrote meanwhile is skipped, and a retry after a conflict re-reads what the other
 writer committed, as before. Each row records the snapshot of the transaction that wrote it.
+The budget is applied when the run plans its batches, from the bar counts the manifest holds then:
+a day re-exported larger before its batch runs can push that batch over the budget, and a day
+listed meanwhile waits for the next run.
 
 ### 4. A batch commits on its own
 

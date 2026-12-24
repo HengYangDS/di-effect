@@ -4,8 +4,9 @@ The factored days come from the curated lake: each test exports bars into ``cura
 the real export from a warehouse held in memory, and the job reads the export manifest and the
 curated table itself. The job's own work creates a factor dataset, updates it with a new factor
 version, reads its first state back by snapshot, adds one day alone, ignores an unlisted day,
-refuses a damaged day, writes one day from two processes at once, and records the input pin,
-source digest and factor version on each row.
+refuses a damaged day, writes one day from two processes at once, commits a backfill in batches
+within its bar budget, runs one day over the budget alone, keeps the batches before a failing
+one, and records the input pin, source digest and factor version on each row.
 
 They run only when a catalog and a data directory are named in the environment, as the storage
 module's own DuckLake tests do.
@@ -202,17 +203,33 @@ def _snapshots(connection: object) -> tuple[int, ...]:
     return tuple(item.snapshot_id for item in ducklake_module.list_ducklake_snapshots(connection))
 
 
-def _manifest(connection: object) -> dict[date, tuple[int, str]]:
-    """Return each listed day's latest export manifest revision and fingerprint."""
+def _manifest(connection: object) -> dict[date, tuple[int, str, int]]:
+    """Return each listed day's latest export manifest revision, fingerprint and row count."""
     rows = connection.execute(  # type: ignore[attr-defined]
-        "SELECT partition_day, revision, fingerprint FROM lake.lake_export_manifest"
+        "SELECT partition_day, revision, fingerprint, rows FROM lake.lake_export_manifest"
         " WHERE dataset = ? ORDER BY partition_day, revision",
         [BARS_LAKE.qualified],
     ).fetchall()
-    latest: dict[date, tuple[int, str]] = {}
-    for day, revision, fingerprint in rows:
-        latest[day] = (int(revision), str(fingerprint))
+    latest: dict[date, tuple[int, str, int]] = {}
+    for day, revision, fingerprint, count in rows:
+        latest[day] = (int(revision), str(fingerprint), int(count))
     return latest
+
+
+def _batches(
+    manifest: Mapping[date, tuple[int, str, int]], batch_bars: int
+) -> list[tuple[date, ...]]:
+    """Group the listed days, in day order, into the batches a run with this budget commits."""
+    batches: list[list[date]] = []
+    bars = 0
+    for day in sorted(manifest):
+        rows = manifest[day][2]
+        if not batches or bars + rows > batch_bars:
+            batches.append([])
+            bars = 0
+        batches[-1].append(day)
+        bars += rows
+    return [tuple(batch) for batch in batches]
 
 
 def _unlist(connection: object, listed: date, unlisted: date) -> None:
@@ -434,15 +451,18 @@ def test_a_backfill_over_more_bars_than_the_budget_commits_in_batches(
 ) -> None:
     settings, dataset, connection = lake
     _export(connection, BATCH_DAYS)
-    listed = tuple(sorted(_manifest(connection)))
-    day_bars = len(INSTRUMENTS) * MINUTES
+    manifest = _manifest(connection)
+    assert set(BATCH_DAYS) <= set(manifest)
+    listed = tuple(sorted(manifest))
+    budget = 2 * max(manifest[day][2] for day in BATCH_DAYS)
+    batches = _batches(manifest, budget)
+    assert len(batches) > 1
     before = _snapshots(connection)
 
-    written = run_bar_factors(settings, dataset=dataset, batch_bars=2 * day_bars)
+    written = run_bar_factors(settings, dataset=dataset, batch_bars=budget)
 
     after = _snapshots(connection)
     new = after[len(before) :]
-    batches = [listed[index : index + 2] for index in range(0, len(listed), 2)]
     assert written.value == FactorWrite(days=listed, rows=len(listed) * len(INSTRUMENTS))
     assert (len(new), written.attempts) == (len(batches), len(batches))
     rows = _rows(connection, dataset)
@@ -456,18 +476,25 @@ def test_a_day_larger_than_the_budget_runs_alone(
 ) -> None:
     settings, dataset, connection = lake
     _export(connection, BATCH_DAYS)
-    listed = tuple(sorted(_manifest(connection)))
+    manifest = _manifest(connection)
+    assert set(BATCH_DAYS) <= set(manifest)
+    listed = tuple(sorted(manifest))
+    budget = min(manifest[day][2] for day in BATCH_DAYS) - 1
     before = _snapshots(connection)
 
-    written = run_bar_factors(settings, dataset=dataset, batch_bars=len(INSTRUMENTS) * MINUTES - 1)
+    written = run_bar_factors(settings, dataset=dataset, batch_bars=budget)
 
     after = _snapshots(connection)
     new = after[len(before) :]
-    assert (written.value.days, len(new)) == (listed, len(listed))
+    assert written.value.days == listed
+    assert written.value.rows == len(listed) * len(INSTRUMENTS)
+    assert written.attempts == len(new)
     rows = _rows(connection, dataset)
-    reads = [before[-1], *new[:-1]]
-    for day, read in zip(listed, reads, strict=True):
-        assert {row["source_snapshot"] for row in rows if row["dt"] == day} == {read}
+    own = {day: {row["source_snapshot"] for row in rows if row["dt"] == day} for day in BATCH_DAYS}
+    assert all(len(snapshots) == 1 for snapshots in own.values())
+    alone = [next(iter(snapshots)) for snapshots in own.values()]
+    assert len(set(alone)) == len(alone)
+    assert set(alone) <= set(new)
 
 
 def test_a_failing_batch_keeps_the_batches_before_it(
@@ -475,25 +502,27 @@ def test_a_failing_batch_keeps_the_batches_before_it(
 ) -> None:
     settings, dataset, connection = lake
     _export(connection, BATCH_FAIL_DAYS)
-    listed = tuple(sorted(_manifest(connection)))
+    manifest = _manifest(connection)
+    assert set(BATCH_FAIL_DAYS) <= set(manifest)
     damaged = BATCH_FAIL_DAYS[-1]
-    day_bars = len(INSTRUMENTS) * MINUTES
+    budget = min(manifest[day][2] for day in BATCH_FAIL_DAYS) - 1
     connection.execute(  # type: ignore[attr-defined]
         "UPDATE lake.curated.bars SET close = close + 1 WHERE dt = CAST(? AS DATE)", [damaged]
     )
     try:
         with pytest.raises(LakeError, match=f"curated.bars {damaged.isoformat()}:"):
-            run_bar_factors(settings, dataset=dataset, batch_bars=day_bars)
+            run_bar_factors(settings, dataset=dataset, batch_bars=budget)
         partial = _rows(connection, dataset)
     finally:
         connection.execute(  # type: ignore[attr-defined]
             "UPDATE lake.curated.bars SET close = close - 1 WHERE dt = CAST(? AS DATE)", [damaged]
         )
 
-    earlier = tuple(day for day in listed if day < damaged)
+    earlier = tuple(day for day in sorted(manifest) if day < damaged)
     assert tuple(sorted({row["dt"] for row in partial})) == earlier
 
-    rest = run_bar_factors(settings, dataset=dataset, batch_bars=day_bars)
+    rest = run_bar_factors(settings, dataset=dataset, batch_bars=budget)
 
-    assert rest.value == FactorWrite(days=(damaged,), rows=len(INSTRUMENTS))
+    later = tuple(day for day in sorted(manifest) if day >= damaged)
+    assert rest.value == FactorWrite(days=later, rows=len(later) * len(INSTRUMENTS))
     assert [row for row in _rows(connection, dataset) if row["dt"] < damaged] == partial

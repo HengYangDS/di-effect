@@ -84,8 +84,9 @@ ENV_CATALOG = "DI_EFFECT_DUCKLAKE_CATALOG"
 ENV_DATA = "DI_EFFECT_DUCKLAKE_DATA"
 
 _ALIAS = "lake"
-# Curated bars one transaction derives at once. A run's peak memory grows about 0.1 GB per million
-# bars (measured 2026-12-24: 60 million bars, 8.3 GB), so one batch stays near 2 GB.
+# Curated bars one transaction derives at once. A run's peak memory grows about 0.14 GB per million
+# bars (measured 2026-12-24: 60 million bars, 8.3 GB), so one batch stays near 3 GB. The budget
+# is set when a run plans its batches; a day re-exported larger meanwhile may exceed it.
 BATCH_BARS = 20_000_000
 # One day's factors over the curated bars of that day: one row per instrument. Its parameters are
 # the day, the catalog and snapshot the run read, the day's manifest fingerprint, the factor
@@ -136,7 +137,7 @@ class ResearchSettings:
 
 @frozen
 class FactorWrite:
-    """What one transaction of the job wrote.
+    """What the job, or one transaction of it, wrote.
 
     Attributes:
         days: The days it wrote, oldest first; empty when every listed day was current.
@@ -165,7 +166,8 @@ def run_bar_factors(
     transaction is bounded by one batch. A batch that fails leaves the batches before it committed.
 
     Returns:
-        Every day written, oldest first, the rows written, and how many transactions it took.
+        Every day written, oldest first, the rows written, and the attempts summed over the
+        batches: one per batch when none conflicted, zero when every listed day was current.
     """
     if isinstance(batch_bars, bool) or not isinstance(batch_bars, int) or batch_bars < 1:
         raise ValueError("batch_bars must be a positive integer")
@@ -225,17 +227,13 @@ def derive_bar_factors(
     if not revisions:
         return FactorWrite(days=(), rows=0)
     held = _held(lake, factors) if _exists(lake, factors) else {}
-    chosen = {
-        day: revision
-        for day, revision in revisions.items()
-        if held.get(day) != {(revision.fingerprint, version)}
-    }
+    chosen = _chosen(revisions, held, version)
     if not chosen:
         return FactorWrite(days=(), rows=0)
     for day, revision in chosen.items():
         _check_day(lake, day, revision)
     rows = _factors(lake, chosen, _input_snapshot(lake), version)
-    days = tuple(chosen)
+    days = tuple(sorted(chosen))
     written = replace_research_partitions(lake, factors, rows, days=days, alias=_ALIAS)
     return FactorWrite(days=days, rows=written)
 
@@ -273,12 +271,21 @@ def _batches(
     if not revisions:
         return []
     held = _held(lake, factors) if _exists(lake, factors) else {}
-    chosen = {
-        day: revision.rows
+    chosen = {day: revision.rows for day, revision in _chosen(revisions, held, version).items()}
+    return _batch_days(chosen, batch_bars)
+
+
+def _chosen(
+    revisions: Mapping[date, ManifestRevision],
+    held: Mapping[date, set[tuple[str, str]]],
+    version: str,
+) -> dict[date, ManifestRevision]:
+    """Return the listed days whose held digest and version differ from the latest revision."""
+    return {
+        day: revision
         for day, revision in revisions.items()
         if held.get(day) != {(revision.fingerprint, version)}
     }
-    return _batch_days(chosen, batch_bars)
 
 
 def _batch_days(chosen: Mapping[date, int], batch_bars: int) -> list[tuple[date, ...]]:

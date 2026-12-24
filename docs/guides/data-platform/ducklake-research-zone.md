@@ -283,7 +283,9 @@ the catalog snapshot it read at), the day's `source_digest` and `factor_version`
 only the days whose recorded digest or version differs from the manifest's latest fingerprint for
 the day and the job's version, so raising the version recomputes the history while the old version
 stays readable at an earlier snapshot. An advanced snapshot alone, from the job's own commit or
-another table's, recomputes nothing; the whole batch commits in one transaction.
+another table's, recomputes nothing. The job groups the days it writes into batches whose manifest
+bars fit `BATCH_BARS` (20 million bars; a day larger than that runs alone) and commits each batch
+in its own transaction, so the memory of one transaction is bounded by one batch.
 
 ## Retiring exported warehouse partitions
 

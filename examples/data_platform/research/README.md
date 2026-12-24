@@ -30,8 +30,8 @@ computes one row per instrument with DuckDB over `curated.bars` itself: return, 
 volatility, volume, amount, VWAP and the cross-sectional z-score of the return, with the day's
 source digest and the factor version, and the input pin of the run: `source_catalog` and
 `source_snapshot`, the catalog alias and the catalog snapshot it read at. It replaces those days
-in `research.bar_factors_daily` in one transaction, creating the table in the `research` namespace
-when absent. A day the manifest does not list is never read. An advanced catalog snapshot alone
+in `research.bar_factors_daily`, one batch at a time, each in its own transaction, creating the
+table in the `research` namespace when absent. A day the manifest does not list is never read. An advanced catalog snapshot alone
 recomputes nothing, and a run with nothing to write adds no snapshot. A table of the earlier shape
 (`source_revision`, `source_fingerprint`) is not read by the job; drop it or write the dataset under
 a new name before running.
