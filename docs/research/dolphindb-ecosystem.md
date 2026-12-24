@@ -8,11 +8,12 @@ relations:
 
 # DolphinDB Ecosystem on 3.00 and Later
 
-- **Last Updated**: 2026-11-30
+- **Last Updated**: 2026-12-24
 - **Status**: Promoted in part: task 7.1 of the Change `tooling-core-runtime-convergence` took up
   the image recommendation (R2) on 2026-11-16; the Change `dolphindb-adapter-repairs` took up the
   adapter recommendations (R3) on 2026-11-30, with a script's inputs uploaded as session variables
-  in place of the two forms that R3 names; R4 and R5 are not taken up
+  in place of the two forms that R3 names; R4 and R5 are not taken up. R1 holds in the lock (client
+  `3.0.6.2`) without a record or Change that cites this study
 - **Research class**: vendor evaluation
 - **Source corpus**: vendor documentation and release notes read 2026-11-15, PyPI and Docker Hub
   package pages, three local container trials (server 3.00.6, client 3.0.6.0/3.0.6.2), one run of
@@ -283,14 +284,17 @@ does not own; the kit should name them as production concerns in the adapter REA
 ## Open Questions
 
 1. Should the runner accept `None` (void scripts), or keep the "must return a value" contract and
-   document a sentinel wrapper for script authors?
+   document a sentinel wrapper for script authors? Answered on 2026-11-28: the Change
+   `dolphindb-adapter-repairs` takes a script without a result as a successful run.
 2. Is the `params` path dead code that can be removed, or a contract something depends on? It is not
    dead: the DolphinDB source and the client-backed sink of `di-effect-data` call the client's
    `run_script` with a mapping that always holds the target table, which the source spec requires,
    so through the adapter's client they always take the path that failed in run E4 (read from the
    code on 2026-11-15; the connectors themselves were not run against a server). The quant daily
    example calls the runner directly with an empty mapping, which is why it works. No consumer
-   outside this repository was read.
+   outside this repository was read. Answered on 2026-11-30: the Change `dolphindb-adapter-repairs`
+   uploads the parameters as the session variable `params` and the sink's data as `data`; a mapping
+   is never passed to the client as a positional argument.
 3. May the integration image move from `v3.00.5` to `v3.00.6`, and is the amd64-only `v3.00.6.4`
    ever needed? The first half is answered: the owner allowed image upgrades on 2026-11-14, and the
    image moved on 2026-11-16. The second half stays open.

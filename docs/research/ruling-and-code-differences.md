@@ -8,12 +8,17 @@ relations:
 
 # Differences Between Rulings in Force and the Code
 
-- **Last Updated**: 2026-11-28; the inventory and the lane head it rests on are of 2026-11-15
-- **Status**: Candidate; no record has taken up a recommendation yet. On 2026-11-28 the owner
-  admitted the five draft Changes of the Promotion Map, and the rows of the amendments were judged
-  again that day. The questions that the study left open were decided on 2026-11-17, three excepted;
-  the parts [Decisions][decisions] and [Decisions 14 To 22][decisions-14-to-22] hold each decision
-  and its check, and the first also that judgment
+- **Last Updated**: 2026-12-24; the inventory and the lane head it rests on are of 2026-11-15
+- **Status**: Promoted; the carrier Changes of the Promotion Map landed between 2026-11-29 and
+  2026-12-03: `governance-access-model-removal` (U30),
+  `data-platform-companion-services` (U25 to U29), `dolphindb-adapter-repairs` (O4),
+  `decision-record-amendments` (U32 to U55, U17, U19), `ruling-and-code-repairs` with its group
+  Changes (U1 to U24, O1 to O12 and items 1 to 28), `connector-client-placement` (the part of U18
+  that waited) and `tooling-core-runtime-convergence` (the settled rows of U31 and row
+  DR-0032:126; its design cites the decisions page, its proposal does not cite this study). U56
+  and O8 need no work. The questions that the study left open were decided on 2026-11-17, three
+  excepted; the parts [Decisions][decisions] and [Decisions 14 To 22][decisions-14-to-22] hold
+  each decision and its check, and the first also the judgment of 2026-11-28
 - **Research class**: other: an audit of the decision records against the code
 - **Source corpus**: an inventory of 159 rows made on 2026-11-15 from the 42 decision records and
   the code of the lane, between heads `228d9c787` and `3cd28ee8e`; the delta specifications of the
@@ -224,7 +229,8 @@ why the other option lost. Where the evidence cannot choose, the row is "to judg
 names what decides it.
 
 The rows are grouped into 56 units of work, U1 to U56; the name of a unit is the value of the column
-"Unit" in the parts. Rows are cited as record and line. None of this is accepted.
+"Unit" in the parts. Rows are cited as record and line. The carrier Changes landed between
+2026-11-29 and 2026-12-03.
 
 ### Repairs: the code changes (15 units, 41 rows)
 
@@ -267,7 +273,7 @@ the check found instead.
 | U23 | HTTP source retry loop                    | DR-0036:371                                                     | Express the status rule through the core retry; or exempt protocol-specific retry from the invariant                                                                                                    | A trial, not the owner: the rewrite must not make tenacity a hard dependency of `di-effect-data`                                                                                                                            | Nothing                                                                                                                                                               |
 | U24 | Result and Effect acceptance conditions   | DR-0022:205; DR-0023:283                                        | Add the benchmarks and the property tests; or drop the conditions                                                                                                                                       | The records set no budget, and the benchmark guide lists no benchmark for `Result`                                                                                                                                          | Nothing                                                                                                                                                               |
 
-### Held by a draft Change: not to be repeated (6 units, 13 rows)
+### Held by a Change: not to be repeated (6 units, 13 rows)
 
 | #   | Unit                         | Rows                                             | Held by                            | Gap                                                                                    |
 | --- | ---------------------------- | ------------------------------------------------ | ---------------------------------- | -------------------------------------------------------------------------------------- |
@@ -278,7 +284,7 @@ the check found instead.
 | U29 | lineage namespaces           | DR-0050:125                                      | `data-platform-companion-services` | None                                                                                   |
 | U30 | access model removal         | DR-0051:51, :53, :70, :100; DR-0051:72 is closed | `governance-access-model-removal`  | None left: the draft did not name the guide's sections, and they are withdrawn already |
 
-The third draft, `dolphindb-adapter-repairs`, holds no row of the 159. It holds finding O4.
+The Change `dolphindb-adapter-repairs`, the third carrier, holds no row of the 159. It holds finding O4.
 
 ### Amendments: words change (25 units, 85 rows) and no work (1 unit, 5 rows)
 
@@ -387,19 +393,20 @@ of `sql.mode` for reading passes both validation and the runner.
 
 ## Promotion Map
 
-Nothing here is promoted. The map names the carrier that would take each unit up.
+Every unit with a carrier is promoted: the Changes named below landed between 2026-11-29 and
+2026-12-03, and U56 and O8 need no work. The table names the Change that took up each unit.
 
 | Finding to promote                                    | Target surface                                                                                                                                                                                                                                                        | Required proof                                                                                                                             |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| U25 to U29                                            | The Change `openspec/changes/data-platform-companion-services`                                                                                                                                                                                                        | The draft's own service proofs. It, or the access draft, also has to own the tier and domain mapping of DR-0051:59                         |
-| U30                                                   | The Change `openspec/changes/governance-access-model-removal`                                                                                                                                                                                                         | The modules and the three metadata keys are gone and the product tests pass                                                                |
-| O4                                                    | The Change `openspec/changes/dolphindb-adapter-repairs`                                                                                                                                                                                                               | The draft's service test of the source and the sink                                                                                        |
+| U25 to U29                                            | The Change `data-platform-companion-services`                                                                                                                                                                                                                         | The draft's own service proofs. It, or the access draft, also has to own the tier and domain mapping of DR-0051:59                         |
+| U30                                                   | The Change `governance-access-model-removal`                                                                                                                                                                                                                          | The modules and the three metadata keys are gone and the product tests pass                                                                |
+| O4                                                    | The Change `dolphindb-adapter-repairs`                                                                                                                                                                                                                                | The draft's service test of the source and the sink                                                                                        |
 | The seven settled rows of U31; row DR-0032:126 of U13 | The Change `tooling-core-runtime-convergence`: its delta specifications and its task 5.5                                                                                                                                                                              | The Change lands with those deltas; the retired script leaves                                                                              |
 | The open row of U31; the scenario behind U47          | The Change `tooling-core-runtime-convergence`, by two deltas written on 2026-11-17 (decision 2)                                                                                                                                                                       | Specification validation; no accepted requirement names a Temporal worker namespace, nor `to_thread` until item 10 lands                   |
-| U1 to U15; O1, O2, O3, O9, O10, O12                   | The Change `openspec/changes/ruling-and-code-repairs`, admitted on 2026-11-28                                                                                                                                                                                         | For each unit a test that fails on today's code and passes after it                                                                        |
-| Items 1 to 28 of the judgment of 2026-11-28           | The Change `openspec/changes/ruling-and-code-repairs`, by the groups of decision 21 ([decisions 14 to 22][decisions-14-to-22])                                                                                                                                        | For each item a test that fails on today's code and passes after it, or, for a removal, its consumers passing on the form that replaces it |
+| U1 to U15; O1, O2, O3, O9, O10, O12                   | The Change `ruling-and-code-repairs`, admitted on 2026-11-28                                                                                                                                                                                                          | For each unit a test that fails on today's code and passes after it                                                                        |
+| Items 1 to 28 of the judgment of 2026-11-28           | The Change `ruling-and-code-repairs`, by the groups of decision 21 ([decisions 14 to 22][decisions-14-to-22])                                                                                                                                                         | For each item a test that fails on today's code and passes after it, or, for a removal, its consumers passing on the form that replaces it |
 | U16 to U24; O5, O6, O7, O11                           | Decided on 2026-11-17, except U18 and O5 ([decisions][decisions], [decisions 14 to 22][decisions-14-to-22]): the repairs go to the Change `ruling-and-code-repairs`, which U23 left on 2026-11-28 with item 1, the wording to the Change `decision-record-amendments` | The decision is written into the record that the unit names                                                                                |
-| U32 to U55, and the record sentences of U31           | The Change `openspec/changes/decision-record-amendments`, admitted on 2026-11-28                                                                                                                                                                                      | The amended record passes the document checks; a row that the judgment of 2026-11-28 gave code work is amended after its item lands        |
+| U32 to U55, and the record sentences of U31           | The Change `decision-record-amendments`, admitted on 2026-11-28                                                                                                                                                                                                       | The amended record passes the document checks; a row that the judgment of 2026-11-28 gave code work is amended after its item lands        |
 | U56; O8                                               | None needed                                                                                                                                                                                                                                                           | None                                                                                                                                       |
 
 ## Open Questions

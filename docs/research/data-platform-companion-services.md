@@ -8,19 +8,25 @@ relations:
 
 # Data Platform Companion Services: Data Map, Lineage, Observability
 
-- **Last Updated**: 2026-11-30
+- **Last Updated**: 2026-12-24
 - **Status**: Promoted in part 2026-11-15;
   [DR-0050](../decisions/dr-0050-data-platform-companion-services.md) promoted its selections except
-  R2 (the role model), which waits for a study of the role and access model. The Change
-  `data-platform-companion-services` carried them out on 2026-11-30: OpenMetadata over REST on
-  release 2.1.1, OpenLineage events with physical namespaces, the OpenTelemetry plugin's repairs and
-  a Collector; DataHub and Marquez left
+  R2 (the role model), and left open whether the product gains an exporter of its own beside the
+  application's (the optional `otel-otlp` extra of R7); the Change `data-platform-companion-services`
+  carried the selections out on 2026-11-30: OpenMetadata over REST on release 2.1.1, OpenLineage
+  events with physical namespaces, the OpenTelemetry plugin's repairs and a Collector; DataHub and
+  Marquez left. R2 was decided against on 2026-11-15 by
+  [DR-0051](../decisions/dr-0051-the-kit-describes-data-and-does-not-enforce-access.md): the kit
+  does not enforce access and the role projection of the data map leaves; the Change
+  `governance-access-model-removal` removed `data_map.py` on 2026-11-29, and DR-0066 updates
+  DR-0051 without restoring it
 - **Research class**: vendor evaluation
 - **Source corpus**: dated vendor documentation and package indexes read on 2026-11-15; six probes
   and a client run of 2026-11-15, listed under Runs, three of them in local containers; the
   repository read on 2026-11-15 between commits `f5eb2f4a6` and `76f1286a3`, while `docs/decisions`
   was being rewritten
-- **Normative status**: none for its findings; DR-0050 holds the selections promoted on 2026-11-15
+- **Normative status**: none for its findings; DR-0050 holds the selections promoted on
+  2026-11-15, and DR-0051 with DR-0066 holds the ruling that rejected R2
 - **Confidence**: medium (versions and licenses high; authenticated round trips unproved)
 
 ## Question
@@ -382,21 +388,21 @@ The two streams share one identifier: `run_id`. Spans carry `di.run_id`; the Ope
 | Marquez is effectively unmaintained (no release since 2025-03-27, amd64 only)                                                                    | medium                                                                | Keep it optional or remove (R5); never make it the only lineage proof on arm64                                                           |
 | Airflow, Dagster, Prefect stacks pin older images than current releases and no session starts them                                               | medium                                                                | Re-pin when a session starts them; otherwise remove (R9)                                                                                 |
 | `httpx 0.28.1` has not been released since 2024-12-06 and its classifiers stop at 3.12                                                           | low                                                                   | It works on 3.12 to 3.14 in the keep-set resolve; revisit when 0.29 or a successor ships                                                 |
-| `build_data_map_view` and OpenMetadata both model access; keeping both risks two authorities                                                     | medium                                                                | R2 keeps one authority per surface: OpenMetadata stores, the product projects                                                            |
+| `build_data_map_view` and OpenMetadata both model access; keeping both risks two authorities                                                     | medium                                                                | Closed: DR-0051 rejected R2 and the Change `governance-access-model-removal` removed `data_map.py`                                       |
 
 ## Promotion Map
 
-| Finding to promote                                                           | Target surface                                                                                                              | Required proof                                                                           |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| R1: OpenMetadata stack without the ingestion container is the data map proof | OpenSpec change for the data-platform companion services; `tools/openmetadata`                                              | The authenticated round trip in the `services` session                                   |
-| R2: `data_map.py` stays the role-scoped projection fed by OpenMetadata       | ADR or the OpenSpec design for the data map                                                                                 | One test that builds the view from an OpenMetadata export                                |
-| R3: the OpenMetadata client is REST; drop the `openmetadata` extra           | `packages/di-effect-governance/pyproject.toml`, `catalog/openmetadata.py`, dependency decision                              | The same round-trip proof plus a payload unit test against the documented request schema |
-| R4: facet and namespace rules for our events                                 | `docs/guides/data-platform/governance-observability.md` and a test in `tests/unit/di_effect_governance/test_openlineage.py` | Assertions on `schemaURL`, namespaces, `jobType`, `columnLineage`                        |
-| R5: OpenMetadata becomes the lineage receiver of record                      | `tests/services/lineage`, `tools/lineage`                                                                                   | Service test against OpenMetadata                                                        |
-| R6: the DataHub extra and emitter leave                                      | `pyproject.toml`, lock regeneration, guide note on DataHub's OpenLineage endpoint                                           | Lock shows no `json-logic 0.7.0a0`                                                       |
-| R7: the OTel plugin fixes                                                    | `plugins/opentelemetry.py`, a real-SDK test                                                                                 | The new test fails on today's code and passes after                                      |
-| R8: Collector with file exporter is the telemetry proof                      | New `tools/observability` stack and `tests/services/observability`                                                          | Probe P3 repeated inside the `services` session                                          |
-| R9: stack disposition                                                        | `tools/` directories, `tool_stack_registry`, the runbook registry                                                           | Each remaining stack started by a session with a talking test                            |
+| Finding to promote                                                                                                                         | Target surface                                                                                                              | Required proof                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| R1: OpenMetadata stack without the ingestion container is the data map proof                                                               | OpenSpec change for the data-platform companion services; `tools/openmetadata`                                              | The authenticated round trip in the `services` session                                   |
+| R2: `data_map.py` stays the role-scoped projection fed by OpenMetadata (rejected by DR-0051; removed by `governance-access-model-removal`) | ADR or the OpenSpec design for the data map                                                                                 | One test that builds the view from an OpenMetadata export                                |
+| R3: the OpenMetadata client is REST; drop the `openmetadata` extra                                                                         | `packages/di-effect-governance/pyproject.toml`, `catalog/openmetadata.py`, dependency decision                              | The same round-trip proof plus a payload unit test against the documented request schema |
+| R4: facet and namespace rules for our events                                                                                               | `docs/guides/data-platform/governance-observability.md` and a test in `tests/unit/di_effect_governance/test_openlineage.py` | Assertions on `schemaURL`, namespaces, `jobType`, `columnLineage`                        |
+| R5: OpenMetadata becomes the lineage receiver of record                                                                                    | `tests/services/lineage`, `tools/lineage`                                                                                   | Service test against OpenMetadata                                                        |
+| R6: the DataHub extra and emitter leave                                                                                                    | `pyproject.toml`, lock regeneration, guide note on DataHub's OpenLineage endpoint                                           | Lock shows no `json-logic 0.7.0a0`                                                       |
+| R7: the OTel plugin fixes                                                                                                                  | `plugins/opentelemetry.py`, a real-SDK test                                                                                 | The new test fails on today's code and passes after                                      |
+| R8: Collector with file exporter is the telemetry proof                                                                                    | New `tools/observability` stack and `tests/services/observability`                                                          | Probe P3 repeated inside the `services` session                                          |
+| R9: stack disposition                                                                                                                      | `tools/` directories, `tool_stack_registry`, the runbook registry                                                           | Each remaining stack started by a session with a talking test                            |
 
 ## Open Questions
 
@@ -405,7 +411,8 @@ The two streams share one identifier: `run_id`. Spans carry `di.run_id`; the Ope
    token during bootstrap. This blocks R1's proof.
 2. Does the owner accept that the product's role model (viewer, owner, auditor with field prefixes)
    is not represented in OpenMetadata, and that `data_map.py` stays as the projection? This decides
-   R2.
+   R2. Answered on 2026-11-15 by DR-0051: the role model leaves the kit and `data_map.py` is removed
+   by the Change `governance-access-model-removal`.
 3. Is DataHub parity (native owners, tags, domains) worth an emitter, or is OpenLineage to DataHub's
    endpoint enough? This decides R6.
 4. Which receiver should the standard proof use on hosted runners: OpenMetadata (arm64 capable,

@@ -9,11 +9,11 @@ relations:
 # Study Template
 
 Copy this file to `docs/research/<slug>.md`, set its front matter to
-`subject: di-effect:research:<slug>`, `role: research` and `state: experimental`, replace this
+`subject: di-effect:research:<slug>`, `role: research` and `state: canonical`, replace this
 paragraph and every placeholder, and add a row to the [index](README.md).
 
 - **Last Updated**: YYYY-MM-DD
-- **Status**: Candidate | Promoted | Superseded, with what promoted or superseded the study
+- **Status**: Candidate | Promoted | Promoted in part | Superseded | Retired, with what promoted or superseded the study
 - **Research class**: vendor evaluation | architecture exploration | other
 - **Source corpus**: the kinds of source read, the runs made and the code read, with dates
 - **Normative status**: none; name the record or the Change that holds a promoted recommendation
