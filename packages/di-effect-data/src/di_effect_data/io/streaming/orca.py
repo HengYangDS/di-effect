@@ -26,6 +26,8 @@ from attrs import frozen
 # Types and Constants
 # ============================================================================
 
+# The DolphinDB stream column types this declaration accepts: a supported subset of the
+# server's types, the ones the intraday graph and the gate evidence use.
 STREAM_TYPES: frozenset[str] = frozenset(
     {
         "BOOL",
@@ -46,6 +48,14 @@ STREAM_TYPES: frozenset[str] = frozenset(
 EXACTLY_ONCE = "exactly_once"
 AT_LEAST_ONCE = "at_least_once"
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def _key_columns(value: object) -> tuple[str, ...]:
+    """Return output key columns from a sequence of names, refusing a single string."""
+    if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+        raise TypeError(f"output key columns must be a sequence of column names, not {value!r}")
+    return tuple(value)
+
 
 # ============================================================================
 # Public API
@@ -68,8 +78,8 @@ class StreamColumn:
         _require_identifier(self.name, "column")
         if self.kind not in STREAM_TYPES:
             raise ValueError(
-                f"stream column {self.name!r} has unknown type {self.kind!r};"
-                f" expected one of {sorted(STREAM_TYPES)}"
+                f"stream column {self.name!r} has type {self.kind!r}, not one of the supported"
+                f" stream types {sorted(STREAM_TYPES)}"
             )
 
 
@@ -106,6 +116,8 @@ class WindowEngine:
                 raise ValueError(f"window engine {name} must be a positive integer, not {value!r}")
         if not isinstance(self.metrics, str) or not self.metrics.strip():
             raise ValueError("window engine metrics must be a non-empty expression")
+        if any(mark in self.metrics for mark in ("\n", "\r", "]>")):
+            raise ValueError("window engine metrics must be one expression without ']>'")
         object.__setattr__(self, "metrics", self.metrics.strip())
 
 
@@ -119,10 +131,11 @@ class StreamOutput:
 
     Raises:
         ValueError: The name or a key column is not an identifier, or a key column repeats.
+        TypeError: The keys are a single string or not a sequence of column names.
     """
 
     name: str
-    keys: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    keys: tuple[str, ...] = field(factory=tuple, converter=_key_columns)
 
     def __attrs_post_init__(self) -> None:
         """Check the output name and its key columns."""
@@ -144,8 +157,9 @@ class OrcaStreamGraph:
         output: The public output stream table.
 
     Raises:
-        ValueError: A name is not an identifier, the source has no column or repeats one, or a
-            time, key or output key column is not a source column.
+        ValueError: A name is not an identifier, the graph, source and output names collide, the
+            source has no column or repeats one, a time or key column is not a source column, or
+            a keyed output does not key on both the engine's time column and key column.
     """
 
     name: str
@@ -162,9 +176,20 @@ class OrcaStreamGraph:
             raise ValueError("a stream graph source needs at least one column")
         names = [column.name for column in self.columns]
         _require_unique(names, "source columns")
-        for column in (self.engine.time_column, self.engine.key_column, *self.output.keys):
+        if self.name in (self.source, self.output.name) or self.source == self.output.name:
+            raise ValueError(
+                f"graph, source and output names must differ:"
+                f" {[self.name, self.source, self.output.name]}"
+            )
+        for column in (self.engine.time_column, self.engine.key_column):
             if column not in names:
                 raise ValueError(f"column {column!r} is not a column of source {self.source!r}")
+        emitted = {self.engine.time_column, self.engine.key_column}
+        if self.output.keys and set(self.output.keys) != emitted:
+            raise ValueError(
+                f"output key columns {list(self.output.keys)} must be the engine's time column"
+                f" {self.engine.time_column!r} and key column {self.engine.key_column!r}"
+            )
 
     @property
     def consistency(self) -> str:
@@ -198,10 +223,17 @@ def deduplicate_by_key(
 ) -> tuple[Mapping[str, object], ...]:
     """Return one row per key: the last row seen for each key, in first-seen key order.
 
+    Key values compare by Python equality and must be hashable; a key column may be repeated.
+
     Raises:
-        ValueError: No key column is named, a key repeats or is not an identifier, or a row lacks
-            a key column.
+        ValueError: No key column is named, a key repeats or is not an identifier, a row lacks a
+            key column, or a key value is unhashable.
+        TypeError: The keys are a single string or not a sequence of column names.
     """
+    if isinstance(keys, (str, bytes)):
+        raise TypeError("key columns must be a sequence of column names, not a string")
+    if not isinstance(keys, Sequence):
+        raise TypeError(f"key columns must be a sequence of column names, not {keys!r}")
     names = tuple(keys)
     if not names:
         raise ValueError("deduplication needs at least one key column")
@@ -213,7 +245,10 @@ def deduplicate_by_key(
         missing = [key for key in names if key not in row]
         if missing:
             raise ValueError(f"row {index} lacks the key columns {missing}")
-        kept[tuple(row[key] for key in names)] = row
+        try:
+            kept[tuple(row[key] for key in names)] = row
+        except TypeError as error:
+            raise ValueError(f"row {index} has an unhashable key value") from error
     return tuple(kept.values())
 
 

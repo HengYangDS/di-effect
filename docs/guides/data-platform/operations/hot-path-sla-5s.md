@@ -9,9 +9,11 @@ relations:
 # Data Platform - Operations - Hot Path SLA (5s)
 
 The hot path is the route from market events to minute bars that consumers read within seconds. The
-repository holds example pipeline specs for it and a health snapshot example. It holds no streaming
-runtime, no monitoring stack and no alerting: the service levels on this page are targets for a
-platform built with the kit.
+repository holds example pipeline specs for it, a health snapshot example and the Orca stream graph
+declaration in [`di_effect_data.io.streaming.orca`][orca-graph] (script text only; nothing submits
+it). It holds no
+streaming runtime, no monitoring stack and no alerting: the service levels on this page are targets
+for a platform built with the kit.
 
 ---
 
@@ -102,4 +104,5 @@ Target recovery of a window:
 Record an incident with the [Incident Template](incident-template.md).
 
 [example-hot-path]: ../../../../examples/data_platform/hot_path/pipeline.py
+[orca-graph]: ../../../packages/di-effect-data/src/di_effect_data/io/streaming/orca.py
 [example-hot-path-health]: ../../../../examples/data_platform/observability/hot_path_health.py

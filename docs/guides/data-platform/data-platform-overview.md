@@ -71,7 +71,7 @@ each package integrates and the extras that install them.
 
 ## Capability Map
 
-"Exists" means code in a package with tests. "Example only" means the repository shows it in an
+"Exists in part" means code in a package with tests for the part the row names. "Exists" means code in a package with tests. "Example only" means the repository shows it in an
 example and the packages hold no runtime for it. "Target" means design that is not built.
 
 | Capability                        | Status               | What it is today                                                                                                                                                     |

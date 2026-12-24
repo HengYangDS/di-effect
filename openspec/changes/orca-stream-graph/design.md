@@ -50,11 +50,21 @@ exists is renderable:
 
 - The graph name, source name and output name are identifiers (a letter or underscore followed by
   letters, digits or underscores): the names are passed to DolphinDB and must address a table.
+  The three names must differ; a graph whose output buffer has its source's or its own name
+  would clash with it.
 - The source has at least one column; column names are identifiers and unique; each type is one
-  of the DolphinDB stream column types `STREAM_TYPES`.
+  of `STREAM_TYPES`, the supported subset of DolphinDB stream column types (the ones the intraday
+  graph and the gate evidence use, not the server's whole type list).
 - The engine's time column and key column are source columns, the window and step are positive
-  integers, and the metric text is not empty after stripping.
-- Every key column of the output is a source column, and no key repeats.
+  integers, and the metric text is not empty, is one line and carries no `]>` that would close
+  the metric expression early.
+- The output's key columns are a sequence of column names, never one string split into
+  characters (a wrong type raises `TypeError`, as elsewhere in the kit; a bad value raises
+  `ValueError`). A keyed output's keys must be exactly the engine's time column and key column:
+  those are the columns a `timeSeriesEngine` emits besides the opaque metric aliases, so any
+  other key names a column that does not exist, and a key omitting either the time or the key
+  column folds distinct bars of other minutes or symbols into one row under a false
+  `exactly_once` claim.
 
 Each refusal raises `ValueError` naming the offending value. The names are rendered in backtick
 lists (`symbol`ts`) without quoting; restricting them to identifiers is what keeps that safe.
@@ -79,8 +89,10 @@ text only and does no I/O.
 `deduplicate_by_key(rows, keys)` walks the rows in order and keeps, for each key tuple, the last
 row seen, in the position of the first row with that key. A repeated HA stream table write
 delivers the same rows again; a later row for the same key is the current value of that key. Keys
-are the named columns' values, compared as Python values. An empty key list, a repeated key name
-or a row without a key column raises `ValueError`.
+are the named columns' values, compared by Python equality and hashed as a tuple, so `1`, `1.0`
+and `True` are one key; the values a DolphinDB column yields are scalars. An empty key list, one
+string in place of the key sequence raises `TypeError`; a repeated key name, a row without a
+key column or an unhashable key value raises `ValueError`.
 
 ### Alternatives
 
@@ -99,5 +111,6 @@ or a row without a key column raises `ValueError`.
 - **A keyed output deduplicates by key in memory.** DolphinDB documents that exactly-once on a
   keyed stream table holds deduplication per key in memory, not globally; a graph restarted with
   lost state can lose that guarantee, as DR-0065 records.
-- **The identifier rule is stricter than DolphinDB's.** Names with non-ASCII characters or spaces
-  are refused; no table the kit writes uses one.
+- **The identifier rule and the type list are stricter than DolphinDB's.** Names with non-ASCII
+  characters or spaces are refused, and `STREAM_TYPES` lists only the supported subset; a graph
+  needing another DolphinDB type adds it there with its test.
