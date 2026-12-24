@@ -12,7 +12,7 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
   updates: DR-0059
-  updated_by: [DR-0061, DR-0065]
+  updated_by: [DR-0061, DR-0065, DR-0067]
 ---
 
 # DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
@@ -192,6 +192,13 @@ DolphinDB licence billing, OIDC, HA stream write rate, Orca throughput, checkpoi
 and the conditions of exactly-once; and the sub-agent capability notes in the survey that were
 not individually rechecked. (Added to by
 [DR-0065](dr-0065-dolphindb-gate-measurement.md).)
+
+The catalog authorization boundary was measured on a PostgreSQL 17.12 catalog from DuckDB 2.0.1
+with the `ducklake` extension `08089b16dc`: a reader role reads metadata and data but writes
+nothing, the catalog exposes column statistics and inlined rows, `skip_stats_columns` suppresses
+bounds per table for named columns and files written after it is set with no wildcard, and
+prefix isolation is not a catalog property. (Added to by
+[DR-0067](dr-0067-lake-catalog-authorization-gate.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
