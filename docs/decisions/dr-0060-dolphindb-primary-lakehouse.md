@@ -26,6 +26,7 @@ relations:
       DR-0074,
       DR-0075,
       DR-0076,
+      DR-0078,
     ]
 ---
 
@@ -167,8 +168,8 @@ safety on MinIO and the snapshot-scale measurement. The gates and their measured
 listed in the recording Change. (Added to by
 [DR-0065](dr-0065-dolphindb-gate-measurement.md).)
 
-Left to the owner: the length of the service window and of the reproducibility horizon; the
-DolphinDB licence and its HA billing; the initial valid-time and reproducibility horizons, the
+Left to the owner: the length of the service window and of the reproducibility horizon (answered on 2026-12-26, see DR-0078); the
+DolphinDB licence and its HA billing; the initial valid-time horizon, the
 compliance-deletion period and the default as-of basis; whether row, column and purpose-level
 authorization, per-table short-lived credentials, tamper-evident audit and multi-engine writes are
 first-slice requirements (answered no on 2026-12-26, see DR-0076); the Kubernetes boundary and data volume; production Airflow use,
@@ -281,6 +282,18 @@ gives the DuckLake catalog a short-lived credential, both user- or catalog-scope
 table; the DolphinDB audit log (text and structured binary) and the DuckLake snapshot history
 are not tamper-evident; DuckLake admits concurrent DuckDB writers with conflict detection and
 DolphinDB has no writer to the lake. (Added to by [DR-0076](dr-0076-dolphindb-o3-capability-gate.md).)
+
+The owner answered the service window and the reproducibility horizon on 2026-12-26: tick
+trades and tick orders stay 10 years in DolphinDB, 3-second snapshots, minute bars and daily
+and lower-frequency data stay permanently in DolphinDB, the reproducibility horizon is
+permanent, and production requires HA and two replicas. A compression and query probe on
+DolphinDB 3.00.6 measured 8.87 bytes per tick row with delta, chimp and lz4 compression
+against 17.08 with default LZ4, 48.55 bytes per snapshot row with ZSTD against 84.75, and a
+TSDB one-symbol one-hour range query in 1.13 ms against 2.54 ms on OLAP. The owner then
+questioned the partition strategy on 2026-12-26: tick and snapshot partition by trade date
+and a symbol hash, K-line data uses OLAP with daily and yearly partitions, and wide daily and
+financial tables partition by year because columnar storage reads only the queried columns. (Added to by
+[DR-0078](dr-0078-dolphindb-storage-query-strategy.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
