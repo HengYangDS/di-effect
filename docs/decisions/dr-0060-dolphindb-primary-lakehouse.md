@@ -25,6 +25,7 @@ relations:
       DR-0073,
       DR-0074,
       DR-0075,
+      DR-0076,
     ]
 ---
 
@@ -170,7 +171,7 @@ Left to the owner: the length of the service window and of the reproducibility h
 DolphinDB licence and its HA billing; the initial valid-time and reproducibility horizons, the
 compliance-deletion period and the default as-of basis; whether row, column and purpose-level
 authorization, per-table short-lived credentials, tamper-evident audit and multi-engine writes are
-first-slice requirements; the Kubernetes boundary and data volume; production Airflow use,
+first-slice requirements (answered no on 2026-12-26, see DR-0076); the Kubernetes boundary and data volume; production Airflow use,
 on-call, human-wait approval interfaces and the proof scope; the identity provider, multi-team
 isolation and sensitive data; and the proof budget and the agent query scope.
 
@@ -271,6 +272,15 @@ without a column-scoped TABLE_SENSITIVE_VIEW, a row restriction needs an adminis
 function view granted VIEW_EXEC and holds only for users without a table grant, and no
 purpose-scoped grant type exists. (Added to by
 [DR-0075](dr-0075-dolphindb-row-column-grants-gate.md).)
+
+The owner answered O3 on 2026-12-26: none of table, column, row or purpose grants, per-table
+short-lived credentials, tamper-evident audit and multi-engine writes is a first-slice hard
+requirement. On loopback, DolphinDB 3.00.6 issues short-lived user tickets (getAuthenticatedUserTicket,
+expiring; createAccessToken is not in this build) and a Postgres 17.12 role with VALID UNTIL
+gives the DuckLake catalog a short-lived credential, both user- or catalog-scoped and not per
+table; the DolphinDB audit log (text and structured binary) and the DuckLake snapshot history
+are not tamper-evident; DuckLake admits concurrent DuckDB writers with conflict detection and
+DolphinDB has no writer to the lake. (Added to by [DR-0076](dr-0076-dolphindb-o3-capability-gate.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
