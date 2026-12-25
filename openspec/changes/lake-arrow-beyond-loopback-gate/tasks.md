@@ -11,9 +11,10 @@
 ## 2. The record
 
 - [x] 2.1 Write DR-0072 in the record form. Done when
-      `docs/decisions/dr-0072-lake-arrow-beyond-loopback-gate.md` carries `decision_id:
-    DR-0072`, `decision_status: accepted`, `date: 2026-12-25`, `relations.updates: DR-0060`,
-      and the five sections in order, with no code block, task checkbox or embedded HTML.
+      `docs/decisions/dr-0072-lake-arrow-beyond-loopback-gate.md` carries
+      `decision_id: DR-0072`, `decision_status: accepted`, `date: 2026-12-25`,
+      `relations.updates: DR-0060`, and the five sections in order, with no code
+      block, task checkbox or embedded HTML.
 - [x] 2.2 Mark DR-0060 as updated in part. Done when it carries DR-0072 under
       `relations.updated_by` and the passage DR-0072 adds ends with an "(Added to by DR-0072.)"
       mark with its link.
