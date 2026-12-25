@@ -12,7 +12,8 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
   updates: DR-0059
-  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069, DR-0070, DR-0071, DR-0072, DR-0073]
+  updated_by:
+    [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069, DR-0070, DR-0071, DR-0072, DR-0073, DR-0074]
 ---
 
 # DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
@@ -244,6 +245,13 @@ exchange-local naive timestamp and PKEY dedup and update were the same at both p
 1,000,000-row upload took a median of 0.1137 s across the bridge against 0.0219 s on loopback
 and a 100,000-row stream-table append stayed under a millisecond at both. (Added to by
 [DR-0073](dr-0073-dolphindb-arrow-upload-xhost-gate.md).)
+
+The catalog grant boundary was measured on a PostgreSQL 17.12 catalog from DuckDB 2.0.1: column
+privileges on the catalog tables break DuckLake's COPY-based reads and filtered queries, a
+row-level security policy on ducklake_data_file enforces a partition-level filter at file
+granularity, the statistics tables still show bounds for hidden partitions, a filtered view
+works for reads and is auto-updatable, and purpose grants and masking inside data files are not
+catalog properties. (Added to by [DR-0074](dr-0074-lake-catalog-grant-boundary.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
