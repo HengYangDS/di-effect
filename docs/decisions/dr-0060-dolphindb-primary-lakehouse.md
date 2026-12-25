@@ -12,7 +12,7 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
   updates: DR-0059
-  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069, DR-0070]
+  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069, DR-0070, DR-0071]
 ---
 
 # DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
@@ -221,6 +221,14 @@ read or write under another prefix with HTTP 403, while the catalog still attach
 prefixes and a count answers from catalog statistics without touching the data files; a
 credential without bucket listing still attaches, reads and writes by path. (Added to by
 [DR-0070](dr-0070-lake-prefix-isolation-gate.md).)
+
+The cross-host object-storage latency was measured with DuckDB 2.0.1 and a PostgreSQL 17.12
+catalog on the host against MinIO on loopback and moto on loopback and in a Parallels macOS
+guest across the VM bridge: moving the object store across the bridge raised the keepalive
+round trip to 7.41 ms from 1.33 ms, roughly doubled the commit median to 15.36 ms from 7.38 ms,
+and left fresh attach (about 282 ms) and the 5,000,000-row write and scan (0.507 s and 0.398 s)
+close to the loopback figures. (Added to by
+[DR-0071](dr-0071-lake-cross-host-latency-gate.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
