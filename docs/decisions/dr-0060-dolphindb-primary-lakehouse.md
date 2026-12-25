@@ -12,7 +12,7 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
   updates: DR-0059
-  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069, DR-0070, DR-0071]
+  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069, DR-0070, DR-0071, DR-0072]
 ---
 
 # DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
@@ -229,6 +229,13 @@ round trip to 7.41 ms from 1.33 ms, roughly doubled the commit median to 15.36 m
 and left fresh attach (about 282 ms) and the 5,000,000-row write and scan (0.507 s and 0.398 s)
 close to the loopback figures. (Added to by
 [DR-0071](dr-0071-lake-cross-host-latency-gate.md).)
+
+The Arrow pull beyond loopback was measured with DolphinDB 3.00.6 on the host and the
+Arrow client in the Parallels macOS guest across the VM bridge: a DOUBLE partition of one
+million rows took 0.27 to 0.49 s across the bridge against 0.046 to 0.057 s over loopback, a
+DECIMAL partition about 2.1 s at both positions, and DECIMAL32, DECIMAL64, DECIMAL128 and
+millisecond and nanosecond timestamps arrived with identical values. (Added to by
+[DR-0072](dr-0072-lake-arrow-beyond-loopback-gate.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
