@@ -51,7 +51,7 @@ millisecond at both positions.**
   exactly and was received as DECIMAL64 at both positions; the exchange-local naive timestamp
   2026-12-18 09:30:00.123456 (01:30 UTC converted to Asia/Shanghai, timezone removed) arrived
   with exact nanoseconds as NANOTIMESTAMP; the string-to-decimal128 cast produced
-  12345678901234567890123456.789012345678, -0.000000000001 and 42.000000000001 exactly; the
+  `12345678901234567890123456.789012345678`, `-0.000000000001` and `42.000000000001` exactly; the
   keyed table deduplicated the duplicate id to price 11.5, updated id 2 to price 99.5 and held
   2 rows.
 - **Upload times.** Median of three runs with ranges: the 1,000,000-row upload (INT, DOUBLE)
