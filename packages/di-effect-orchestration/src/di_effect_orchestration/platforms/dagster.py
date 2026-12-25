@@ -9,6 +9,8 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
+import inspect
+from annotationlib import Format
 from collections.abc import Callable
 from collections.abc import Mapping
 from typing import cast
@@ -142,6 +144,9 @@ def _build_dagster_job(source: CompiledOrchestrationSource) -> object:
         raise DependencyError(f"Dagster import failed: {exc}") from exc
 
     dataset_producers = _dataset_producers(plan.ordered_tasks())
+
+    for task in plan.ordered_tasks():
+        _require_step_input_parameters(task, source.callable_for_task(task.name))
 
     ops = {}
     for task in plan.ordered_tasks():
@@ -334,6 +339,26 @@ def _build_step_op(
         ),
     )
     return call_sdk(decorator, _run_op)
+
+
+def _require_step_input_parameters(
+    task: CompiledOrchestrationTask,
+    step_fn: Callable[..., object],
+) -> None:
+    """Refuse a compute step whose callable cannot take its compiled inputs positionally."""
+    if task.io_kind != "compute":
+        return
+    try:
+        signature = inspect.signature(step_fn, annotation_format=Format.FORWARDREF)
+    except TypeError, ValueError:
+        return
+    try:
+        signature.bind(*([None] * len(task.inputs)))
+    except TypeError as exc:
+        raise ValueError(
+            f"Dagster step '{task.name}' callable cannot take its {len(task.inputs)} input(s) "
+            f"{task.inputs!r} as positional arguments: {exc}"
+        ) from exc
 
 
 def _dataset_producers(tasks: tuple[CompiledOrchestrationTask, ...]) -> Mapping[str, str]:

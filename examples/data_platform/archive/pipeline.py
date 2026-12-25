@@ -104,7 +104,8 @@ def build_archive_reconcile_spec() -> PipelineSpec:
         inputs=(BARS_DATASET_ID,),
         outputs=("ds://archive/bars_reconciliation",),
     )
-    def _reconcile_bars() -> None:
+    def _reconcile_bars(_bars: object = None) -> None:
+        # Dagster hands each step the outputs of the steps that it depends on.
         run_bars_reconcile(ArchiveSettings.from_environ())
 
     return (

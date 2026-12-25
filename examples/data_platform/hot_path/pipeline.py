@@ -105,7 +105,8 @@ def build_hot_path_l1_skeleton_spec(*, data_map_path: Path | None = None) -> Pip
             "resource.queue": "hot_path",
         },
     )
-    def _hot_sla_monitor() -> None:
+    def _hot_sla_monitor(_minute_base: object = None) -> None:
+        # Dagster hands each step the outputs of the steps that it depends on.
         return None
 
     @step(
@@ -116,7 +117,8 @@ def build_hot_path_l1_skeleton_spec(*, data_map_path: Path | None = None) -> Pip
             "resource.queue": "hot_path",
         },
     )
-    def _hot_health_score() -> None:
+    def _hot_health_score(_metrics: object = None) -> None:
+        # Dagster hands each step the outputs of the steps that it depends on.
         return None
 
     @step(

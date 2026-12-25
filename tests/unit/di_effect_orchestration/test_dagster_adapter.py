@@ -50,7 +50,7 @@ def extract() -> int:
         "resource.concurrency": 2,
     },
 )
-def transform() -> int:
+def transform(orders: object) -> int:
     return 2
 
 

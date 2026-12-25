@@ -246,7 +246,8 @@ def build_bar_factors_spec() -> PipelineSpec:
         inputs=(BARS_LAKE_DATASET_ID,),
         outputs=(FACTORS_DATASET_ID,),
     )
-    def _derive_bar_factors() -> None:
+    def _derive_bar_factors(_bars: object = None) -> None:
+        # Dagster hands each step the outputs of the steps that it depends on.
         run_bar_factors(ResearchSettings.from_environ())
 
     return (
