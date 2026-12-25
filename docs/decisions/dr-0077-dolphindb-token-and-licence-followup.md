@@ -45,10 +45,12 @@ rate stays unmeasured on this licence.**
   official product page (read 2026-12-26) states the community edition is free with a
   permanent licence, one controller plus two compute or data nodes, 2 cores and 8 GB per node,
   single-machine or multi-machine deployment, free plugins only and community support; the
-  community Pro edition (15,800 CNY per year) raises memory to 16 GB per node and is
-  single-machine only; the enterprise edition is quoted per need with HA clusters, custom
-  CPU and memory, unlimited plugins, 5 by 8 support, emergency response, custom development
-  and training. The `license` function documentation names the authorization values trial,
+  community Pro edition is an annual subscription that raises memory to 16 GB per node and is
+  single-machine only; the enterprise edition adds HA clusters, custom CPU and memory,
+  unlimited plugins, 5 by 8 support, emergency response, custom development and training.
+  The owner said on 2026-12-26 that commercial licensing is annual and is priced either by
+  node or by vCPU, and asked that the prices not be recorded here; no price is recorded. The
+  `license` function documentation names the authorization values trial,
   test and commercial and lists the commercial modules (orderbook, internalFunction, cep,
   gpu, starfish, PowerTrading, Beluga, Backtest, MatchingEngineSimulator, starfishAI), which
   the community edition returns empty; modules 13 means all and `-1` none.
@@ -84,8 +86,9 @@ wide-area network.
 ## Evidence and Revisit
 
 The owner asked on 2026-12-26 which items remained unproved, to verify them, and how the
-commercial and community editions differ. The Change `dolphindb-token-and-licence-followup`
-records the answer. Measured on 2026-12-26 on one host against `dolphindb/dolphindb:v3.00.6.4`
+commercial and community editions differ; the owner also said that commercial licensing is
+annual and priced either by node or by vCPU, and that the prices are not to be written. The
+Change `dolphindb-token-and-licence-followup` records the answer. Measured on 2026-12-26 on one host against `dolphindb/dolphindb:v3.00.6.4`
 (3.00.6.4, build 2026.10.20, x86_64 under emulation) with dolphindb 3.0.6.4 on Python 3.9.6,
 and `license()` read from the 3.00.6 (build 2026.07.07) container of DR-0076. The script and
 raw results are in the ignored local evidence directory `build/evidence/dolphindb-o3-gates/`:

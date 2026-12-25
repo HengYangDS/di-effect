@@ -38,11 +38,12 @@ and from `license()`.
 
 The official product page lists: community edition free with a permanent licence, one
 controller plus two compute or data nodes, 2 cores and 8 GB per node, single or multi-machine,
-free plugins, community support; community Pro at 15,800 CNY per year with 16 GB per node and
-single-machine only; enterprise at a quote with HA clusters, custom CPU and memory, unlimited
-plugins, 5 by 8 support, emergency response, custom development and training. The `license`
-function page names authorization values trial, test and commercial, lists the commercial
-modules, and states that the community edition returns `moduleNames` empty.
+free plugins, community support; community Pro is an annual subscription with 16 GB per node and
+single-machine only; enterprise adds HA clusters, custom CPU and memory, unlimited plugins,
+5 by 8 support, emergency response, custom development and training. The owner said commercial
+licensing is annual and priced by node or by vCPU; no price is recorded. The `license` function
+page names authorization values trial, test and commercial, lists the commercial modules, and
+states that the community edition returns `moduleNames` empty.
 
 ## Decisions
 
