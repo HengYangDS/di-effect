@@ -92,6 +92,7 @@ marks of each record.
 | [DR-0073: The DolphinDB Arrow Upload Beyond Loopback Measured Across a VM Bridge](dr-0073-dolphindb-arrow-upload-xhost-gate.md)                                  | Accepted                     | 2026-12-25 |
 | [DR-0074: What the Postgres DuckLake Catalog Can Enforce for Row and Column Grants](dr-0074-lake-catalog-grant-boundary.md)                                      | Accepted                     | 2026-12-25 |
 | [DR-0075: DolphinDB Row, Column and Purpose Grants Measured on Loopback](dr-0075-dolphindb-row-column-grants-gate.md)                                            | Accepted                     | 2026-12-25 |
-| [DR-0076: O3 Answered and Short-Lived Credentials, Audit and Multi-Engine Writes Measured](dr-0076-dolphindb-o3-capability-gate.md)                              | Accepted                     | 2026-12-26 |
+| [DR-0076: O3 Answered and Short-Lived Credentials, Audit and Multi-Engine Writes Measured](dr-0076-dolphindb-o3-capability-gate.md)                              | Accepted, updated by DR-0077 | 2026-12-26 |
+| [DR-0077: DolphinDB Access Tokens on 3.00.6.4 and the Community and Enterprise Licence Limits](dr-0077-dolphindb-token-and-licence-followup.md)                  | Accepted                     | 2026-12-26 |
 
 Accepted: in force. Superseded: a later record replaced it whole. Deprecated: no longer in force, with no successor. Rejected: a ruling not to adopt, in force. A record that updates another replaces or adds to a marked part of it.

@@ -8,6 +8,7 @@ date: 2026-12-26
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0060
+  updated_by: [DR-0077]
 ---
 
 # DR-0076: O3 Answered and Short-Lived Credentials, Audit and Multi-Engine Writes Measured
@@ -123,6 +124,11 @@ scripts and raw results are in the ignored local evidence directory
 `generateUserTicket`, `authenticateByTicket` and `createAccessToken` function pages, the
 DolphinDB configuration reference audit log section, and the DuckLake FAQ and conflict
 resolution pages.
+
+On DolphinDB v3.00.6.4 (build 2026.10.20, x86_64 under emulation) `createAccessToken` was
+available: a persistent, revocable token with an optional expiry, still scoped to a user and
+not to a table; the free community licence showed maxNodes 3, two cores and 8 GB per node and
+no commercial modules. (Added to by [DR-0077](dr-0077-dolphindb-token-and-licence-followup.md).)
 
 Revisit when the owner changes the O3 answer; when a DolphinDB 3.x release adds access tokens,
 per-table credentials, tamper-evident audit or a lake writer; when DuckLake or the Postgres
