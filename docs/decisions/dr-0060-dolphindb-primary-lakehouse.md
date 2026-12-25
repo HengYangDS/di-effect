@@ -12,7 +12,7 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
   updates: DR-0059
-  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069, DR-0070, DR-0071, DR-0072]
+  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069, DR-0070, DR-0071, DR-0072, DR-0073]
 ---
 
 # DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
@@ -236,6 +236,14 @@ million rows took 0.27 to 0.49 s across the bridge against 0.046 to 0.057 s over
 DECIMAL partition about 2.1 s at both positions, and DECIMAL32, DECIMAL64, DECIMAL128 and
 millisecond and nanosecond timestamps arrived with identical values. (Added to by
 [DR-0072](dr-0072-lake-arrow-beyond-loopback-gate.md).)
+
+The Arrow upload beyond loopback was measured with DolphinDB 3.00.6 on the host and the Arrow
+client in a Parallels macOS guest across the VM bridge: the pyarrow table upload, direct
+DECIMAL128 and timezone-aware timestamp refusals and the exact string-to-DECIMAL128 cast,
+exchange-local naive timestamp and PKEY dedup and update were the same at both positions; a
+1,000,000-row upload took a median of 0.1137 s across the bridge against 0.0219 s on loopback
+and a 100,000-row stream-table append stayed under a millisecond at both. (Added to by
+[DR-0073](dr-0073-dolphindb-arrow-upload-xhost-gate.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
