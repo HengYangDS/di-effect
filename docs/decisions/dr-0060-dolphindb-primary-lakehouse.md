@@ -13,7 +13,19 @@ relations:
     - ../../openspec/specs/research-factors/spec.md
   updates: DR-0059
   updated_by:
-    [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069, DR-0070, DR-0071, DR-0072, DR-0073, DR-0074]
+    [
+      DR-0061,
+      DR-0065,
+      DR-0067,
+      DR-0068,
+      DR-0069,
+      DR-0070,
+      DR-0071,
+      DR-0072,
+      DR-0073,
+      DR-0074,
+      DR-0075,
+    ]
 ---
 
 # DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
@@ -252,6 +264,13 @@ row-level security policy on ducklake_data_file enforces a partition-level filte
 granularity, the statistics tables still show bounds for hidden partitions, a filtered view
 works for reads and is auto-updatable, and purpose grants and masking inside data files are not
 catalog properties. (Added to by [DR-0074](dr-0074-lake-catalog-grant-boundary.md).)
+
+DolphinDB's own row, column and purpose grants were measured with DolphinDB 3.00.6 on
+loopback: the smallest native grant unit is the table, a sensitive column is masked for users
+without a column-scoped TABLE_SENSITIVE_VIEW, a row restriction needs an administrator-written
+function view granted VIEW_EXEC and holds only for users without a table grant, and no
+purpose-scoped grant type exists. (Added to by
+[DR-0075](dr-0075-dolphindb-row-column-grants-gate.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
