@@ -12,7 +12,7 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
   updates: DR-0059
-  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068]
+  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069]
 ---
 
 # DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
@@ -206,6 +206,13 @@ tables and 50,000 snapshots: the commit median stays at 2.8 to 4.5 ms across tab
 snapshot), and a full scan grows with rows and data files. The million-snapshot point is
 extrapolated, not measured. (Added to by
 [DR-0068](dr-0068-lake-scale-gate.md).)
+
+The catalog scale at one million snapshots was measured on a PostgreSQL 17.12 catalog from
+DuckDB 2.0.1: the window commit median stayed between 4.1 and 5.7 ms from 100,000 to 1,000,000
+snapshots, 1,000,000 commits took 5,818.9 s with an overall median of 5.09 ms, the catalog
+reached 887.4 MB (about 0.89 KB per snapshot) and the data directory 4.096 GB (4 KiB per
+snapshot), a fresh attach stayed at 210 to 268 ms, a full scan of 50 million rows took 48.9 s
+and a point read 0.925 s. (Added to by [DR-0069](dr-0069-lake-million-snapshots.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog

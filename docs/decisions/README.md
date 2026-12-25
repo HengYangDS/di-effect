@@ -76,7 +76,7 @@ marks of each record.
 | [DR-0057: Enterprise Agentic Control Plane](dr-0057-enterprise-agentic-control-plane.md)                                                                         | Superseded by DR-0046        | 2026-03-08 |
 | [DR-0058: Provider Boundary and Single-Master Enforcement](dr-0058-provider-boundary-and-single-master-enforcement.md)                                           | Superseded by DR-0046        | 2026-03-08 |
 | [DR-0059: The Open-Format Lake as Historical Authority, With a Rebuildable DolphinDB Projection](dr-0059-dolphindb-ducklake-fusion.md)                           | Accepted, updated by DR-0060 | 2026-12-18 |
-| [DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse](dr-0060-dolphindb-primary-lakehouse.md)                       | Accepted, updated by DR-0068 | 2026-12-19 |
+| [DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse](dr-0060-dolphindb-primary-lakehouse.md)                       | Accepted, updated by DR-0069 | 2026-12-19 |
 | [DR-0061: ClickHouse as the Same-Gates Fallback for the OLAP Layer](dr-0061-clickhouse-olap-fallback.md)                                                         | Accepted, updated by DR-0064 | 2026-12-19 |
 | [DR-0062: ClickHouse Fallback Gates Measured on Loopback](dr-0062-clickhouse-gate-measurement.md)                                                                | Accepted, updated by DR-0063 | 2026-12-20 |
 | [DR-0063: Arrow Through DuckDB Is the DuckLake Bridge to ClickHouse](dr-0063-ducklake-bridge-arrow-through-duckdb.md)                                            | Accepted                     | 2026-12-20 |
@@ -85,5 +85,6 @@ marks of each record.
 | [DR-0066: Policy List, Minimal Gateway, Controlled Writer and the Audit Record](dr-0066-policy-list-gateway-and-controlled-writer.md)                            | Accepted                     | 2026-12-22 |
 | [DR-0067: The DuckLake Catalog Authorization Boundary Measured on Postgres](dr-0067-lake-catalog-authorization-gate.md)                                          | Accepted                     | 2026-12-24 |
 | [DR-0068: DuckLake Catalog Scale Measured Beyond 5000 Tables and 10000 Snapshots](dr-0068-lake-scale-gate.md)                                                    | Accepted                     | 2026-12-25 |
+| [DR-0069: DuckLake Catalog Scale Measured at One Million Snapshots](dr-0069-lake-million-snapshots.md)                                                           | Accepted                     | 2026-12-25 |
 
 Accepted: in force. Superseded: a later record replaced it whole. Deprecated: no longer in force, with no successor. Rejected: a ruling not to adopt, in force. A record that updates another replaces or adds to a marked part of it.
