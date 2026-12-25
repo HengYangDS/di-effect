@@ -12,7 +12,7 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
   updates: DR-0059
-  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069]
+  updated_by: [DR-0061, DR-0065, DR-0067, DR-0068, DR-0069, DR-0070]
 ---
 
 # DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse
@@ -213,6 +213,14 @@ snapshots, 1,000,000 commits took 5,818.9 s with an overall median of 5.09 ms, t
 reached 887.4 MB (about 0.89 KB per snapshot) and the data directory 4.096 GB (4 KiB per
 snapshot), a fresh attach stayed at 210 to 268 ms, a full scan of 50 million rows took 48.9 s
 and a point read 0.925 s. (Added to by [DR-0069](dr-0069-lake-million-snapshots.md).)
+
+The object-storage prefix isolation boundary was measured on a MinIO DEVELOPMENT.2025-05-24
+server from DuckDB 2.0.1 with a PostgreSQL 17.12 catalog: a MinIO user policy on one bucket
+prefix lets the credential read and write its own DuckLake table and refuses every data-file
+read or write under another prefix with HTTP 403, while the catalog still attaches across
+prefixes and a count answers from catalog statistics without touching the data files; a
+credential without bucket listing still attaches, reads and writes by path. (Added to by
+[DR-0070](dr-0070-lake-prefix-isolation-gate.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
