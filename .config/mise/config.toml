@@ -16,10 +16,10 @@ locked_verify_provenance = true
 # With one installed, mise's templates name it `tools.python`; with more, a list: `tools.python[0]`.
 python = ["3.14.11"]
 # The version uv.lock was produced with.
-uv = "0.13.15"
+uv = "0.14.0"
 # The ETHOS commit hook finds gitleaks on PATH; the other native tools come with ETHOS itself.
 "github:gitleaks/gitleaks" = "8.30.1"
-"github:HengYangDS/ethos" = "0.2.0"
+"github:HengYangDS/ethos" = "0.3.0-beta.1"
 
 [tasks.bootstrap]
 description = "Synchronize the locked Python environment with the test and check groups"

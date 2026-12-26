@@ -46,6 +46,8 @@ How to read this file:
 
 #### Repository
 
+- The repository is governed by ETHOS 0.3.0-beta.1, which upgrades from 0.2.0, and its uv pin
+  moves to 0.14.0.
 - The repository publishes to GitHub alone, with its whole history, and becomes public there by the
   owner's decision. GitHub's hosted runners verify pushes to `dev`, `main` and proposal branches,
   and pull requests. The GitLab pipeline and its generated file are removed (DR-0054).
