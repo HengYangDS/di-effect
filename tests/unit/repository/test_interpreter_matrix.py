@@ -32,7 +32,7 @@ SESSION_REPORTS = {"junit-xml": "junit.xml", "cobertura-xml": "coverage.xml"}
 # The ETHOS release under which the interpreter of the gate `behavior` was last read: the first
 # declared one, named by that gate's native command in a whole run. No requirement of ETHOS
 # fixes which locked interpreter the gate takes, so another release is read before it is bound.
-BEHAVIOR_INTERPRETER_READ_UNDER = "0.2.0"
+BEHAVIOR_INTERPRETER_READ_UNDER = "0.3.0-beta.1"
 # A template expression naming the path of the first Python, in either of mise's two forms.
 PYTHON_PATH_TEMPLATE = re.compile(r"\{\{\s*(tools\.python(?:\[0\])?\.path)\s*\}\}")
 
