@@ -30,6 +30,7 @@ relations:
       DR-0079,
       DR-0081,
       DR-0082,
+      DR-0083,
     ]
 ---
 
@@ -333,3 +334,10 @@ interfaces and proof scope, identity, multi-team isolation and sensitive data, t
 budget and agent query scope, the ClickHouse replacement stack, the HASH column and the
 warm-back path; the resources for the unproven items stay open. (Added to by
 [DR-0082](dr-0082-dolphindb-owner-answers.md).)
+
+The automatic tiered-storage check was not observed on DolphinDB 3.00.6 in single-node
+mode: after setRetentionPolicy(db, 960, 0, 168) on a local cold volume, 80 minutes including an
+hour boundary left the migration-band and deletion-band partitions READ_WRITE with no
+recovery task, the cold volume at 6 bytes, and only "Checking scheduled jobs [0]" in the
+server log; the manual moveHotDataToColdVolume function is the only observed migration path.
+(Added to by [DR-0083](dr-0083-dolphindb-tiered-auto-check.md).)

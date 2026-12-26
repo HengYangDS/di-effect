@@ -76,7 +76,7 @@ marks of each record.
 | [DR-0057: Enterprise Agentic Control Plane](dr-0057-enterprise-agentic-control-plane.md)                                                                                    | Superseded by DR-0046        | 2026-03-08 |
 | [DR-0058: Provider Boundary and Single-Master Enforcement](dr-0058-provider-boundary-and-single-master-enforcement.md)                                                      | Superseded by DR-0046        | 2026-03-08 |
 | [DR-0059: The Open-Format Lake as Historical Authority, With a Rebuildable DolphinDB Projection](dr-0059-dolphindb-ducklake-fusion.md)                                      | Accepted, updated by DR-0082 | 2026-12-18 |
-| [DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse](dr-0060-dolphindb-primary-lakehouse.md)                                  | Accepted, updated by DR-0082 | 2026-12-19 |
+| [DR-0060: DolphinDB as the Primary Warehouse and Compute Hub, With DuckLake as the Open Lakehouse](dr-0060-dolphindb-primary-lakehouse.md)                                  | Accepted, updated by DR-0083 | 2026-12-19 |
 | [DR-0061: ClickHouse as the Same-Gates Fallback for the OLAP Layer](dr-0061-clickhouse-olap-fallback.md)                                                                    | Accepted, updated by DR-0064 | 2026-12-19 |
 | [DR-0062: ClickHouse Fallback Gates Measured on Loopback](dr-0062-clickhouse-gate-measurement.md)                                                                           | Accepted, updated by DR-0063 | 2026-12-20 |
 | [DR-0063: Arrow Through DuckDB Is the DuckLake Bridge to ClickHouse](dr-0063-ducklake-bridge-arrow-through-duckdb.md)                                                       | Accepted                     | 2026-12-20 |
@@ -99,5 +99,6 @@ marks of each record.
 | [DR-0080: DolphinDB HA Stream Table Mechanism, the OSS Cold Volume Status and the Remaining Unproven Items](dr-0080-dolphindb-ha-stream-and-unproven-items.md)              | Accepted, updated by DR-0082 | 2026-12-26 |
 | [DR-0081: DolphinDB S3 Cold Volume (Tiered Storage) Measured on MinIO Over Loopback](dr-0081-dolphindb-s3-cold-volume-gate.md)                                              | Accepted, updated by DR-0082 | 2026-12-26 |
 | [DR-0082: Owner Answers on the DolphinDB Licence, Time Contract, Governance and Remaining Open Items](dr-0082-dolphindb-owner-answers.md)                                   | Accepted                     | 2026-12-26 |
+| [DR-0083: The DolphinDB Automatic Tiered-Storage Check Not Observed in 80 Minutes on 3.00.6](dr-0083-dolphindb-tiered-auto-check.md)                                        | Accepted                     | 2026-12-26 |
 
 Accepted: in force. Superseded: a later record replaced it whole. Deprecated: no longer in force, with no successor. Rejected: a ruling not to adopt, in force. A record that updates another replaces or adds to a marked part of it.
