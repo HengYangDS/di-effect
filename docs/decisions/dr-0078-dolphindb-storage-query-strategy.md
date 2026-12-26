@@ -8,6 +8,7 @@ date: 2026-12-26
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0060
+  updated_by: [DR-0080]
 ---
 
 # DR-0078: Service Window and Reproducibility Horizon Answered, With the DolphinDB Storage and Query Strategy by Data Category
@@ -291,3 +292,5 @@ Revisit when the owner answers the remaining items; when the paid licence is in 
 HA stream write rate is measured; when a DolphinDB 3.x release changes stream tables, storage
 engines or compression; when real data volume differs from the estimates; or when another
 DR-0060 gate reports.
+
+On 2026-12-26 the owner asked to dig deeper into DolphinDB's unproven items and mechanisms. A second probe on DolphinDB 3.00.6 community edition in a single-machine cluster container confirmed the tiered-storage mechanism on 35 migrated partitions and added the coldVolumes local path form and the missing warm-back; the record also carries the HA stream table mechanism with DolphinDB's own benchmark and the OSS cold-volume status. (Added to by [DR-0080](dr-0080-dolphindb-ha-stream-and-unproven-items.md).)
