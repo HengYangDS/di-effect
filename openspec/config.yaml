@@ -16,8 +16,13 @@ rules:
     - "State each requirement as an observable SHALL or MUST obligation with at least one Scenario whose WHEN and THEN clauses can falsify it; describe behavior and its boundaries, not implementation names."
     - "In a capability that tests/unit/repository/test_spec_acceptance.py lists as bound, each Scenario ends with an Acceptance line, `- Acceptance: <module>::<test>`, several tests separated by commas, naming the tests that falsify it. The line is the one place a spec names tests; the clauses above it still describe behavior."
   design:
-    - "Follow the official design template for a non-trivial change. Explain its architecture, alternatives, rationale, authority boundaries and migration risks, give each behavior one semantic owner, and reference the proposal and specs instead of restating them."
-    - "Keep execution history, logs and acceptance reports with their Git, CI and native evidence owners, not in design prose."
+    - Follow the official design template for a non-trivial change. Explain its architecture,
+      alternatives, rationale, authority boundaries and migration risks, give each behavior one
+      semantic owner, and reference the proposal and specs instead of restating them.
+    - Keep execution history, logs and acceptance reports with their Git, CI and native evidence
+      owners, not in design prose.
+    - Where a qualitative obligation is carried by a derived countable threshold or gate, the design
+      applies the Product Design Contract's Derived Measures And Protected Outcomes rule.
   tasks:
     - "Use official checkboxes under numbered groups in dependency order, with numbering and nesting expressing one hierarchy. Each task keeps a stable identity, states one bounded action with its observable completion condition, and carries a truthful state."
     - "Keep only short evidence references or current dependencies in tasks. Preserve execution history, logs and originals with their Git, CI and native evidence owners, never in tasks, design prose or a parallel ledger."
