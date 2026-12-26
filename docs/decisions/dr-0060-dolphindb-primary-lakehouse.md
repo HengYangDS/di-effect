@@ -27,6 +27,7 @@ relations:
       DR-0075,
       DR-0076,
       DR-0078,
+      DR-0079,
     ]
 ---
 
@@ -294,6 +295,14 @@ questioned the partition strategy on 2026-12-26: tick and snapshot partition by 
 and a symbol hash, K-line data uses OLAP with daily and yearly partitions, and wide daily and
 financial tables partition by year because columnar storage reads only the queried columns. (Added to by
 [DR-0078](dr-0078-dolphindb-storage-query-strategy.md).)
+
+The cold-volume (tiered storage) gate was measured on DolphinDB 3.00.6 community edition on
+loopback: with a local cold volume and a retention policy of 960 hours against 168 hours cold,
+moveHotDataToColdVolume moved the 15-day-old partition to the cold volume, where it stayed
+readable and refused append and delete; a range query took 2.09 ms hot against 1.88 ms cold on
+the same disk; a partition in the deletion band was not deleted by the manual migration
+function, and setRetentionPolicy accepted an interval not divisible by the partition
+granularity. (Added to by [DR-0079](dr-0079-dolphindb-cold-volume-gate.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
