@@ -31,6 +31,7 @@ relations:
       DR-0081,
       DR-0082,
       DR-0083,
+      DR-0084,
     ]
 ---
 
@@ -320,6 +321,14 @@ dropPartition deleted the partition's cold objects; the default HTTPS endpoint f
 SSL error, warm-back has no function, and the OSS cold volume, a real S3 latency and the
 automatic hourly check stay unmeasured. (Added to by
 [DR-0081](dr-0081-dolphindb-s3-cold-volume-gate.md).)
+
+The S3 cold-volume path was measured again with moto 5.1.18 at two positions, on host
+loopback and in the Parallels macOS guest across the VM bridge: in both, moveHotDataToColdVolume
+moved the same 25 chunks in 4.04 s into 125 objects (28,844,563 bytes), the chunks became
+READ_ONLY and refused update, and a cold one-day sum took a median of 24.69 ms on loopback
+moto against 45.49 ms across the bridge while the hot sum stayed at 2.21 and 2.54 ms; the
+round trip to the store rose from 1.82 ms to 4.27 ms. (Added to by
+[DR-0084](dr-0084-dolphindb-s3-cold-volume-xhost-gate.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
