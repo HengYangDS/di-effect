@@ -28,6 +28,7 @@ relations:
       DR-0076,
       DR-0078,
       DR-0079,
+      DR-0081,
     ]
 ---
 
@@ -303,6 +304,16 @@ readable and refused append and delete; a range query took 2.09 ms hot against 1
 the same disk; a partition in the deletion band was not deleted by the manual migration
 function, and setRetentionPolicy accepted an interval not divisible by the partition
 granularity. (Added to by [DR-0079](dr-0079-dolphindb-cold-volume-gate.md).)
+
+The S3 cold-volume gate was measured on DolphinDB 3.00.6 community edition with MinIO over
+loopback and the AWS plugin installed from the plugin market: with coldVolumes in the s3
+scheme and s3Endpoint carrying the trailing HTTP boolean, moveHotDataToColdVolume moved 25
+chunks to the bucket as 125 objects (28,844,563 bytes), the chunks became READ_ONLY and
+refused update and append!, a one-day sum took 2.04 ms hot against 9.98 ms cold, and
+dropPartition deleted the partition's cold objects; the default HTTPS endpoint failed with an
+SSL error, warm-back has no function, and the OSS cold volume, a real S3 latency and the
+automatic hourly check stay unmeasured. (Added to by
+[DR-0081](dr-0081-dolphindb-s3-cold-volume-gate.md).)
 
 Revisit when the owner answers an open question; when a gate reports, in particular Orca
 throughput, checkpoint recovery, exactly-once, the DolphinDB licence, OIDC or the catalog
