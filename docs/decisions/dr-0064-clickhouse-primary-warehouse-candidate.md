@@ -8,6 +8,7 @@ date: 2026-12-20
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0061
+  updated_by: DR-0082
 ---
 
 # DR-0064: ClickHouse as a Primary Warehouse Candidate When DolphinDB Is Not Used
@@ -73,3 +74,7 @@ Facts read: DR-0060, DR-0061, DR-0062 and DR-0063 in this directory.
 
 Revisit when the complete replacement stack is surveyed or chosen; when a component for one of the
 uncovered roles is evaluated; or when a DolphinDB gate changes the standing decision of DR-0060.
+
+On 2026-12-26 the owner answered that the ClickHouse complete replacement stack is not
+evaluated now and stays a fallback under this record's revisit conditions. (Added to by
+[DR-0082](dr-0082-dolphindb-owner-answers.md).)

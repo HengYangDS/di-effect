@@ -29,6 +29,7 @@ relations:
       DR-0078,
       DR-0079,
       DR-0081,
+      DR-0082,
     ]
 ---
 
@@ -171,12 +172,15 @@ listed in the recording Change. (Added to by
 [DR-0065](dr-0065-dolphindb-gate-measurement.md).)
 
 Left to the owner: the length of the service window and of the reproducibility horizon (answered on 2026-12-26, see DR-0078); the
-DolphinDB licence and its HA billing; the initial valid-time horizon, the
-compliance-deletion period and the default as-of basis; whether row, column and purpose-level
+DolphinDB licence and its HA billing (answered on 2026-12-26: existing procurement covers a
+trial or official licence, see DR-0082); the initial valid-time horizon, the
+compliance-deletion period and the default as-of basis (answered or deferred on 2026-12-26,
+see DR-0082); whether row, column and purpose-level
 authorization, per-table short-lived credentials, tamper-evident audit and multi-engine writes are
 first-slice requirements (answered no on 2026-12-26, see DR-0076); the Kubernetes boundary and data volume; production Airflow use,
 on-call, human-wait approval interfaces and the proof scope; the identity provider, multi-team
-isolation and sensitive data; and the proof budget and the agent query scope.
+isolation and sensitive data; and the proof budget and the agent query scope (answered or
+deferred on 2026-12-26, see DR-0082). Still open: the resources the unproven items need.
 
 ## Evidence and Revisit
 
@@ -321,3 +325,10 @@ authorization boundary; when a DolphinDB 3.x release changes stream tables, stor
 authentication; when a DuckLake release fixes #1895 or adds per-table expiry, which would lift
 part of the write discipline; when the Change that builds the `data-platform`, `archive-lake`,
 `research-lake` or `research-factors` deltas lands; or when the Iceberg fallback is needed.
+
+On 2026-12-26 the owner answered the pending confirmation items on the licence, the time
+contract, the Kubernetes boundary and data volume, orchestration, on-call, approval
+interfaces and proof scope, identity, multi-team isolation and sensitive data, the proof
+budget and agent query scope, the ClickHouse replacement stack, the HASH column and the
+warm-back path; the resources for the unproven items stay open. (Added to by
+[DR-0082](dr-0082-dolphindb-owner-answers.md).)

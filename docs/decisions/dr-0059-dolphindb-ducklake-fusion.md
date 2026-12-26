@@ -11,7 +11,7 @@ relations:
     - ../../openspec/specs/research-lake/spec.md
     - ../../openspec/specs/research-factors/spec.md
     - ../../openspec/specs/data-platform/spec.md
-  updated_by: DR-0060
+  updated_by: [DR-0060, DR-0082]
 ---
 
 # DR-0059: The Open-Format Lake as Historical Authority, With a Rebuildable DolphinDB Projection
@@ -264,3 +264,8 @@ access control, protected snapshots or its API; when a dataset needs a second se
 a second retention horizon; when the Change building the `data-platform`, `archive-lake`,
 `research-lake` or `research-factors` deltas lands; or when the DolphinDB evaluation changes
 status.
+
+On 2026-12-26 the owner answered the pending confirmation items: the initial valid-time
+horizon is permanent, the compliance-deletion period is deferred, the default as-of basis is
+the platform's known_from, and the Kubernetes boundary, orchestration, identity, proof
+budget and agent query scope are recorded in DR-0082. (Added to by [DR-0082](dr-0082-dolphindb-owner-answers.md).)

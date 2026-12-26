@@ -8,6 +8,7 @@ date: 2026-12-26
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0078
+  updated_by: DR-0082
 ---
 
 # DR-0080: DolphinDB HA Stream Table Mechanism, the OSS Cold Volume Status and the Remaining Unproven Items
@@ -143,3 +144,7 @@ Revisit when the owner answers the remaining items; when a paid licence, an OSS 
 HDD or S3 cold volume or a second host is available; when the scheduled hourly check can be
 observed; or when a DolphinDB 3.x release adds a warm-back function or changes stream tables
 or tiered storage.
+
+On 2026-12-26 the owner answered that no dedicated warm-back path is built, the licence is
+covered by existing procurement for a trial or official licence, and the resources for the
+unproven items stay open. (Added to by [DR-0082](dr-0082-dolphindb-owner-answers.md).)

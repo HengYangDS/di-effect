@@ -8,6 +8,7 @@ date: 2026-12-26
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0060
+  updated_by: DR-0082
 ---
 
 # DR-0081: DolphinDB S3 Cold Volume (Tiered Storage) Measured on MinIO Over Loopback
@@ -113,3 +114,7 @@ tiered-storage page, the configuration reference for s3Endpoint and the dropPart
 Revisit when the cold volume sits on Alibaba Cloud OSS or a real S3 bucket; when the automatic
 hourly check is observed; when a DolphinDB 3.x release changes the AWS plugin or tiered
 storage; or when another DR-0060 gate reports.
+
+On 2026-12-26 the owner answered that no dedicated warm-back path is built, the licence is
+covered by existing procurement for a trial or official licence, and the resources for the
+unproven items stay open. (Added to by [DR-0082](dr-0082-dolphindb-owner-answers.md).)
