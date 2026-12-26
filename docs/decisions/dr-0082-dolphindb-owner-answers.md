@@ -22,13 +22,13 @@ the proof scope; the identity provider, multi-team isolation and sensitive data;
 budget and the agent query scope (DR-0060); the ClickHouse full replacement stack (DR-0064);
 the resources the unproven items need (DR-0077, DR-0080, DR-0081); the HASH column of the
 second COMPO level (DR-0078); and the cold-to-hot warm-back (DR-0080, DR-0081). On 2026-12-26
-the owner answered these items in a dedicated session. The resource item (an OSS bucket and
-credentials, an HDD or real S3 bucket, a second host and a vendor quote) was not answered
-and stays open.
+the owner answered these items in a dedicated session, and said on 2026-12-26 (20:25 CST)
+that the resources for the unproven items exist but will be provided later: "这些有，但晚点
+做。你先做其他的". The resource item is therefore deferred with the resources available.
 
 ## Decision
 
-**The owner answered eleven of the twelve pending items: the licence is covered by existing
+**The owner answered all twelve pending items: the licence is covered by existing
 procurement and a trial or official licence is used; the valid-time horizon is permanent; the
 compliance-deletion period is deferred; the default as-of basis is the platform's known_from;
 Kubernetes runs only stateless and batch components at the DR-0078 data volume; the
@@ -36,8 +36,8 @@ orchestrator choice and on-call are deferred while no human-wait approval interf
 and proofs stay per gate; a new OIDC provider serves a first phase with multi-team isolation
 and without sensitive data; the proof budget is the existing ETHOS budget and an agent reads
 only published products; the ClickHouse replacement stack stays a fallback; HASH(SYMBOL) is
-kept; and no dedicated warm-back path is built. The resources for the unproven items stay
-open.**
+kept; and no dedicated warm-back path is built. The resources for the unproven items exist
+and are deferred to later.**
 
 - **DolphinDB licence and HA billing.** The owner said on 2026-12-26: "我会先用试用或者正式，
   已经有采购", and confirmed that existing procurement covers a trial or official (enterprise)
@@ -70,14 +70,17 @@ open.**
   cumulative volume as the skew remedy.
 - **Warm-back.** No dedicated path is built. Cold data is readable in place; when a rewrite
   or a hot copy is needed, the data is re-imported from the lake into a new table.
-- **Still open to the owner.** The resources the unproven items need (an OSS bucket and
-  credentials, an HDD or real S3 bucket, a second host and a vendor quote) were not answered.
+- **Resources for the unproven items.** Deferred to later: the owner has the resources (an
+  OSS bucket and credentials, an HDD or real S3 bucket, a second host and a vendor quote) and
+  said on 2026-12-26 (20:25 CST): "这些有，但晚点做。你先做其他的". The unproven items stay
+  unmeasured until the resources are provided.
 
 ## Alternatives Rejected
 
 - **Treating the deferred compliance-deletion period as permanent retention.** It stays
   open; no period is set and none is refused.
-- **Treating the unanswered resource item as refused.** The resources stay open.
+- **Treating the deferred resource item as refused.** The resources exist and are deferred
+  to later.
 - **Moving the second COMPO level to HASH(SEQ).** More even buckets break cross-table
   co-location; HASH(SYMBOL) stays and skew is handled with RANGE cutPoints.
 - **Building a warm-back path.** Cold data is readable in place and the lake keeps the
@@ -90,17 +93,19 @@ DR-0082 under `relations.updated_by`, and the passage DR-0082 adds under Evidenc
 carries "(Added to by DR-0082.)" with its link. The rest of those records stays in force. No
 requirement, package or behaviour changes.
 
-Still open: the resources for the unproven items; the HA stream write rate, paid-licence
-billing, a DolphinDB server on a second host, a physical second host or wide-area network,
-the OSS cold volume, the HDD or real S3 cold latency and the scheduled hourly check stay
-unmeasured; the compliance-deletion period, the lead orchestrator and on-call stay deferred.
+Still open: the HA stream write rate, paid-licence billing, a DolphinDB server on a second
+host, a physical second host or wide-area network, the OSS cold volume, the HDD or real S3
+cold latency and the scheduled hourly check stay unmeasured; the resources for the unproven
+items are deferred to later; the compliance-deletion period, the lead orchestrator and
+on-call stay deferred.
 
 ## Evidence and Revisit
 
-The owner answered on 2026-12-26 in a dedicated session. The Change
+The owner answered on 2026-12-26 in a dedicated session, and on 2026-12-26 (20:25 CST) said
+of the resources: "这些有，但晚点做。你先做其他的". The Change
 `dolphindb-owner-answers` records the answers. Facts read: DR-0059, DR-0060, DR-0064,
 DR-0077, DR-0078, DR-0080 and DR-0081 in this directory.
 
-Revisit when the owner answers the resource item; when a trial or official licence is in use;
+Revisit when the owner provides the resources; when a trial or official licence is in use;
 when a compliance requirement sets a deletion period; when the orchestrator or on-call is
 chosen; or when another DR-0060 gate reports.

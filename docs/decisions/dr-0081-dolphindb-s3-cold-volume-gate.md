@@ -117,4 +117,5 @@ storage; or when another DR-0060 gate reports.
 
 On 2026-12-26 the owner answered that no dedicated warm-back path is built, the licence is
 covered by existing procurement for a trial or official licence, and the resources for the
-unproven items stay open. (Added to by [DR-0082](dr-0082-dolphindb-owner-answers.md).)
+unproven items exist and are deferred to later. (Added to by
+[DR-0082](dr-0082-dolphindb-owner-answers.md).)

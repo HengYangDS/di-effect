@@ -8,7 +8,8 @@ default as-of basis, the Kubernetes boundary and data volume, production orchest
 on-call, approval interfaces and proof scope, the identity provider, multi-team isolation and
 sensitive data, the proof budget and agent query scope, the ClickHouse full replacement stack,
 the resources for the unproven items, the HASH column of DR-0078 and the warm-back path. On
-2026-12-26 the owner answered these items in a dedicated session. This Change records the
+2026-12-26 the owner answered these items in a dedicated session; the resources exist and are
+deferred to later. This Change records the
 answers in DR-0082 and marks the affected records as updated in part.
 
 ## What Changes

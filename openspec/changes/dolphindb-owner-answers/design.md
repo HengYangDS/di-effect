@@ -7,8 +7,8 @@ DolphinDB licence, the initial valid-time horizon, the compliance-deletion perio
 as-of basis, the Kubernetes boundary and data volume, production orchestration, on-call,
 approval interfaces and proof scope, the identity provider, multi-team isolation and sensitive
 data, the proof budget and agent query scope, the ClickHouse replacement stack, the HASH
-column and the warm-back path. The resources for the unproven items (item 10) were not
-answered and stay open.
+column and the warm-back path. The resources for the unproven items (item 10) exist and are
+deferred to later.
 
 ## Goals / Non-Goals
 
@@ -16,7 +16,7 @@ answered and stay open.
 under their existing format.
 
 **Non-Goals.** Any requirement, package or behaviour change; any measurement of the unproven
-items; the unanswered resource item.
+items; the deferred resource item.
 
 ## Decisions
 

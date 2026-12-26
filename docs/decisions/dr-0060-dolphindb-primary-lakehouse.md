@@ -180,7 +180,8 @@ authorization, per-table short-lived credentials, tamper-evident audit and multi
 first-slice requirements (answered no on 2026-12-26, see DR-0076); the Kubernetes boundary and data volume; production Airflow use,
 on-call, human-wait approval interfaces and the proof scope; the identity provider, multi-team
 isolation and sensitive data; and the proof budget and the agent query scope (answered or
-deferred on 2026-12-26, see DR-0082). Still open: the resources the unproven items need.
+deferred on 2026-12-26, see DR-0082). The resources the unproven items need exist and are
+deferred to later (see DR-0082).
 
 ## Evidence and Revisit
 
