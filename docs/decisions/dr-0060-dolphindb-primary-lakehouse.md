@@ -32,6 +32,7 @@ relations:
       DR-0082,
       DR-0083,
       DR-0084,
+      DR-0085,
     ]
 ---
 
@@ -350,3 +351,10 @@ hour boundary left the migration-band and deletion-band partitions READ_WRITE wi
 recovery task, the cold volume at 6 bytes, and only "Checking scheduled jobs [0]" in the
 server log; the manual moveHotDataToColdVolume function is the only observed migration path.
 (Added to by [DR-0083](dr-0083-dolphindb-tiered-auto-check.md).)
+
+The automatic tiered-storage check was also not observed in a two-node cluster (agent and
+one data node, under the trial licence's three-node cap) on DolphinDB 3.00.6: after
+setRetentionPolicy(db, 960, 0, 168) on a local cold volume, 80 minutes including an hour
+boundary left the migration-band and deletion-band chunks READ_WRITE with no recovery task,
+the cold volume at 6 bytes, and only "Checking scheduled jobs [0]" in the data node log.
+(Added to by [DR-0085](dr-0085-dolphindb-tiered-cluster-check.md).)
