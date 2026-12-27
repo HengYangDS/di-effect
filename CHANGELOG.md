@@ -28,6 +28,7 @@ How to read this file:
 
 - Lock ETHOS `0.3.0-beta.2` instead of `0.3.0-beta.1` and rebind the hook runtime to it. No
   specification requirement changes (`skip_specs`).
+
 #### Breaking: Python 3.14 is the floor
 
 - Every package requires Python `>=3.14,<3.15`; 0.5.0 declared `>=3.12,<3.15`. Python 3.12 and 3.13
