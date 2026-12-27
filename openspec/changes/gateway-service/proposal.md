@@ -11,7 +11,7 @@ point that serves the edge over HTTP.
 ## What Changes
 
 - Add `di_effect_governance.policy.gateway_service.GatewayService` and a module entry point
-  `python -m di_effect_governance.policy.gateway_service` that load a JSON policy list file,
+  `python -m di_effect_governance.policy.gateway_http.service` that load a JSON policy list file,
   build the gateway edge and serve it on the standard library WSGI server.
 - Add `PolicyRule.from_payload` and `PolicyList.from_payload`, the inverse of `to_payload`,
   which refuse unknown keys and malformed values.
@@ -32,7 +32,9 @@ None.
 
 ## Impact
 
-- `packages/di-effect-governance/src/di_effect_governance/policy/gateway_service.py` (new),
+- `packages/di-effect-governance/src/di_effect_governance/policy/gateway_http/service.py` (new),
+  `packages/di-effect-governance/src/di_effect_governance/policy/gateway_http/edge.py` (moved),
+  `packages/di-effect-governance/src/di_effect_governance/policy/gateway_http/__init__.py` (new),
   `packages/di-effect-governance/src/di_effect_governance/policy/declaration.py`,
   `tests/unit/di_effect_governance/test_gateway_service.py` (new).
 - `docs/decisions/dr-0093-gateway-service.md` (new),

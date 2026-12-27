@@ -2,7 +2,7 @@
 
 Responsibility: load a policy list file, build the gateway edge and serve it on a local WSGI
 server.
-Usage: run `python -m di_effect_governance.policy.gateway_service --issuer URL --audience AUD
+Usage: run `python -m di_effect_governance.policy.gateway_http.service --issuer URL --audience AUD
 --policy FILE [--host 127.0.0.1] [--port 8080]`.
 Boundary: process, argument and policy-file handling only; authentication and admission stay
 in `GatewayEdge` and `AgentReadGateway`, and the server is the standard library's IPv4-only
@@ -30,7 +30,7 @@ from attrs import frozen
 
 from di_effect_governance.policy.declaration import PolicyList
 from di_effect_governance.policy.gateway import AgentReadGateway
-from di_effect_governance.policy.gateway_edge import GatewayEdge
+from di_effect_governance.policy.gateway_http.edge import GatewayEdge
 
 # ============================================================================
 # Types and Constants

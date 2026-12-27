@@ -25,7 +25,7 @@ stdlib WSGI app.
 
 ## Decision
 
-**The kit ships `di_effect_governance.policy.gateway_edge.GatewayEdge`, a stdlib WSGI app
+**The kit ships `di_effect_governance.policy.gateway_http.edge.GatewayEdge`, a stdlib WSGI app
 that authenticates each request's bearer token with `TokenVerifier` against a cached provider
 key set and serves `AgentReadGateway`'s table listing and read admission.**
 
@@ -96,7 +96,7 @@ from the edge.
 
 ## Evidence and Revisit
 
-Read on 2026-12-28 from the unit tests `tests/unit/di_effect_governance/test_gateway_edge.py`:
+Read on 2026-12-28 from the unit tests `tests/unit/di_effect_governance/test_gateway_http/edge.py`:
 they sign tokens with generated RSA keys and serve the discovery document and JWKS from a stub
 HTTP server on 127.0.0.1, and show a token listed as visible and admitted for a read, refusals
 with their statuses, a rotated key fetched after the cooldown, cached keys kept usable while

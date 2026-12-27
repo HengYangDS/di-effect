@@ -259,7 +259,7 @@ authorization decision; the edge fetches and caches the JWKS. A local Zitadel v4
 measured its JWKS as RSA RS256 keys and its access token header as RS256 with a matching `kid`
 (DR-0091).
 
-`di_effect_governance.policy.gateway_edge.GatewayEdge` is the stdlib WSGI edge that calls the
+`di_effect_governance.policy.gateway_http.edge.GatewayEdge` is the stdlib WSGI edge that calls the
 verifier and the read gateway. A request carries `Authorization: Bearer <token>`; the edge
 builds a `TokenVerifier` from its issuer, audience, algorithms, leeway and claim contract with
 the provider JWKS and maps the token to a principal. `GET /tables` with the query parameter
@@ -277,9 +277,9 @@ raises `UnknownSigningKeyError`; the edge reloads discovery and JWKS and retries
 once per `refresh_cooldown` (default 30 seconds), and refuses the token if it is still unknown.
 The edge makes no authorization decision and executes no query. DR-0092 records the design.
 
-`di_effect_governance.policy.gateway_service.GatewayService` serves that edge as a runnable
+`di_effect_governance.policy.gateway_http.service.GatewayService` serves that edge as a runnable
 process on the standard library WSGI server: `python -m
-di_effect_governance.policy.gateway_service --issuer URL --audience AUD --policy FILE` loads a
+di_effect_governance.policy.gateway_http.service --issuer URL --audience AUD --policy FILE` loads a
 JSON policy list file shaped like `PolicyList.to_payload()` (with `--host`, `--port`,
 `--leeway`, `--ttl`, `--refresh-cooldown` and `--timeout` optional), binds the edge and prints
 one JSON line with the listening URL before serving. `PolicyList.from_payload` and

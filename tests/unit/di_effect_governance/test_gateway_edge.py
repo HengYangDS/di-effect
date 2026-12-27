@@ -28,7 +28,7 @@ from di_effect_core.optional.dependencies import OptionalDependencyProbe
 from di_effect_governance.policy.declaration import PolicyList
 from di_effect_governance.policy.declaration import PolicyRule
 from di_effect_governance.policy.gateway import AgentReadGateway
-from di_effect_governance.policy.gateway_edge import GatewayEdge
+from di_effect_governance.policy.gateway_http.edge import GatewayEdge
 from di_effect_governance.runtime.integrations.registry import INTEGRATION_OIDC
 
 # ============================================================================

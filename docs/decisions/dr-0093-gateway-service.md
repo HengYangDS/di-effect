@@ -22,7 +22,7 @@ policy list loader from a file.
 
 ## Decision
 
-**The kit ships `di_effect_governance.policy.gateway_service.GatewayService` and a module
+**The kit ships `di_effect_governance.policy.gateway_http.service.GatewayService` and a module
 entry point that load a policy list file, build the gateway edge and serve it on the standard
 library WSGI server.**
 
@@ -34,7 +34,7 @@ library WSGI server.**
   IPv4 only) and a port outside 0 to 65535 (a boolean port is refused). A wildcard bind
   `0.0.0.0` prints `127.0.0.1` as the listening host. The request handler writes no access
   line, so no query string reaches stderr.
-- **Module entry point.** The module `di_effect_governance.policy.gateway_service` runs with
+- **Module entry point.** The module `di_effect_governance.policy.gateway_http.service` runs with
   the required flags `--issuer`, `--audience` and `--policy` (a JSON policy list file) and the
   optional flags `--host` (default 127.0.0.1), `--port` (default 8080), `--leeway`, `--ttl`,
   `--refresh-cooldown` and `--timeout`, which it passes to `GatewayEdge`. A negative leeway, a
@@ -79,12 +79,12 @@ token introspection, write endpoints, and a Zitadel project-audience access toke
 
 ## Evidence and Revisit
 
-Read on 2026-12-28 from the unit tests `tests/unit/di_effect_governance/test_gateway_service.py`:
+Read on 2026-12-28 from the unit tests `tests/unit/di_effect_governance/test_gateway_http/service.py`:
 a policy list round-trips through its payload and bad payloads are refused; the service
 answers real HTTP requests over a bound socket with a 200 and a 401; the module entry point
 runs as a subprocess, prints its listening URL and answers a request; invalid service
 configuration is refused. The live probe is
-`build/evidence/gateway-service/probe_gateway_service.py` with `probe-results.json`; its
+`build/evidence/gateway-service/probe_gateway_http/service.py` with `probe-results.json`; its
 Zitadel containers, network and secret files were removed after the run.
 
 Revisit when the service is deployed behind a proxy or several workers, when the policy list

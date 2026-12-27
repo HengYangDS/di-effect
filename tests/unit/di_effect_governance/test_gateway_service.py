@@ -16,10 +16,10 @@ from pathlib import Path
 import pytest
 
 from di_effect_governance.policy.declaration import PolicyList
-from di_effect_governance.policy.gateway_service import GatewayService
-from di_effect_governance.policy.gateway_service import build_service
-from di_effect_governance.policy.gateway_service import main
-from di_effect_governance.policy.gateway_service import parse_args
+from di_effect_governance.policy.gateway_http.service import GatewayService
+from di_effect_governance.policy.gateway_http.service import build_service
+from di_effect_governance.policy.gateway_http.service import main
+from di_effect_governance.policy.gateway_http.service import parse_args
 from tests.unit.di_effect_governance.test_gateway_edge import AUDIENCE
 from tests.unit.di_effect_governance.test_gateway_edge import _key
 from tests.unit.di_effect_governance.test_gateway_edge import _policy
@@ -137,7 +137,7 @@ def test_the_module_entrypoint_runs_as_a_process_and_answers_over_http(
         [
             sys.executable,
             "-m",
-            "di_effect_governance.policy.gateway_service",
+            "di_effect_governance.policy.gateway_http.service",
             *_args(provider, _policy_file(tmp_path), "--port", "0"),
         ],
         stdout=subprocess.PIPE,
@@ -160,6 +160,10 @@ def test_the_module_entrypoint_runs_as_a_process_and_answers_over_http(
     finally:
         process.terminate()
         process.wait(timeout=10)
+        assert process.stdout is not None
+        assert process.stderr is not None
+        process.stdout.close()
+        process.stderr.close()
 
 
 def test_invalid_service_configuration_is_refused(provider: _Provider, tmp_path: Path) -> None:

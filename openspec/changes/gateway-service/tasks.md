@@ -39,3 +39,7 @@
       reports startup stderr, the host is stripped and IPv6 refused, a wildcard bind prints
       127.0.0.1, negative leeway and non-positive timeout are refused, and the loader's
       remaining branches have tests.
+- [x] 6.2 Close the proof findings. Done when the gateway edge and service live in the
+      `policy/gateway_http/` namespace, the module entry point is
+      `di_effect_governance.policy.gateway_http.service`, and the subprocess test closes its
+      pipes.

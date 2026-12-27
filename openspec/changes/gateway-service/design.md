@@ -20,7 +20,7 @@ from a file and no entry point. The policy list model `PolicyList` lives in
 - **Service object and module entry point.** `GatewayService(edge, host="127.0.0.1",
 port=8080)` binds `wsgiref.simple_server.make_server`; port 0 lets the operating system pick
   a port. `serve_forever()` writes one JSON line with the listening URL to standard output and
-  serves until interrupted. `python -m di_effect_governance.policy.gateway_service --issuer URL
+  serves until interrupted. `python -m di_effect_governance.policy.gateway_http.service --issuer URL
 --audience AUD --policy FILE` accepts optional `--host`, `--port`, `--leeway`, `--ttl`,
   `--refresh-cooldown` and `--timeout`. Construction strips the host, refuses a blank host, an
   IPv6 host and a port outside 0 to 65535. A wildcard bind prints `127.0.0.1`, the request
@@ -29,6 +29,11 @@ port=8080)` binds `wsgiref.simple_server.make_server`; port 0 lets the operating
 - **Policy list loader at its owner.** `PolicyRule.from_payload` and `PolicyList.from_payload`
   invert `to_payload`, refuse unknown keys and wrong types, and keep the rule validation of
   actions, condition keys and expiry.
+- **One namespace for the gateway HTTP edge.** The edge and its runnable service are two
+  responsibility modules of one concept, so they live under `policy/gateway_http/` as
+  `edge.py` and `service.py`, with an `__init__.py` holding only a module docstring; sibling
+  prefix-family modules in `policy/` would break the package isolation rule. The existing
+  `policy/gateway.py` keeps its path.
 - **One schema per fact.** Flags carry the edge settings and the policy file carries only the
   policy list; no service config file duplicates the flags.
 - **Boundary.** Authentication stays in `TokenVerifier` and `GatewayEdge`, the read decision
