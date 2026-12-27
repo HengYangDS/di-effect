@@ -213,6 +213,21 @@ probe: `sub`, the team as `urn:zitadel:iam:user:resourceowner:id` (returned when
 `urn:zitadel:iam:user:resourceowner` is requested), and the `urn:di-effect:*` kind, actor and
 on-behalf-of claims, which need Zitadel Actions or metadata mapping.
 
+`di_effect_governance.identity.zitadel_actions.action_claims_response` is the provider side's
+pure mapping. It turns a Zitadel Actions v2 token-function payload into an `append_claims`
+response for the contract's kind, actor and on-behalf-of claims: it keeps only user metadata
+entries whose keys equal those claim names, base64-decodes each value (Zitadel sends metadata
+values base64-encoded to Actions v2), returns the claims in contract order, and refuses a
+non-list `user_metadata`, a missing string key, a non-base64 or empty value and a duplicate key.
+
+The Zitadel side, measured by DR-0088: each team is an Organization and a user's Organization is
+its team; the team claim comes from the resourceowner scope, not an Action. The kind, actor and
+on-behalf-of claims come from user metadata whose keys equal the claim names, copied into the
+token by an Actions v2 `rest_call` target with an execution on the `preaccesstoken` and
+`preuserinfo` functions. Actions v2 targets and executions are instance-level, a target pointing
+at a local address needs the instance HTTP client deny list relaxed, and Actions v1 (an embedded
+script on the Complement Token flow) works but is sunset in ZITADEL V5.
+
 Zitadel is the first-phase OIDC provider, run as a separate, unmodified service reached only over
 HTTP; DR-0087 records the provider, the Organization-per-team model and the AGPL boundary.
 DolphinDB 3.00.6 reaches it through OAuth 2.0 only. A local probe showed that DolphinDB's

@@ -8,6 +8,7 @@ date: 2026-12-27
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0082
+  updated_by: DR-0088
 ---
 
 # DR-0087: Zitadel as the First-Phase OIDC Provider and the First-Phase Multi-Team Isolation Model
@@ -47,7 +48,8 @@ login needs a thin OAuth 2.0 bridge.**
   subject or team, an unknown kind and an invalid agent actor. Its defaults are `sub` for the
   subject, `urn:zitadel:iam:user:resourceowner:id` for the team (returned when the scope
   `urn:zitadel:iam:user:resourceowner` is requested) and `urn:di-effect:*` for kind, actor and
-  on-behalf-of; the last three need Zitadel Actions or metadata and were not built.
+  on-behalf-of; the last three need Zitadel Actions or metadata, and DR-0088 records their
+  measured provider mapping.
 - **DolphinDB bridge status.** A local Zitadel v4.23.2 probe showed that the token endpoint with
   an explicit scope returns a token and that `/oidc/v1/userinfo` returns `preferred_username`,
   but DolphinDB 3.00.6 client-credentials `oauthLogin` sends no scope (dict keys and an
@@ -94,5 +96,8 @@ Single Sign-On documentation and the DR-0082 and DR-0066 records in this directo
 
 Revisit when Zitadel changes its claim names or scopes; when DolphinDB sends a scope on the
 client-credentials grant; when the DolphinDB authorization-code login or the DolphinDB bridge
-is built; when the `urn:di-effect:*` claims are mapped in Zitadel; or when the provider is
-replaced.
+is built; or when the provider is replaced.
+
+The provider-side mapping is measured by [DR-0088](dr-0088-zitadel-organizations-and-claims.md):
+Organizations per team, the resourceowner team claim, and an Actions v2 webhook that copies
+`urn:di-effect:*` user metadata into claims. (Added to by DR-0088.)
