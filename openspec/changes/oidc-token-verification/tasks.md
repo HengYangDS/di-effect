@@ -29,3 +29,10 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, the type check and the governance, vendor-import and
       optional-extras tests. Done when all pass.
+
+## 6. Review fixes
+
+- [x] 6.1 Close the independent review findings. Done when a blank or `none` algorithm, an
+      empty subject claim, a duplicated signing key id and a missing extra raise the documented
+      error, a mapping refusal is a `TokenVerificationError`, and DR-0091 and the guide name
+      the audience boundary.

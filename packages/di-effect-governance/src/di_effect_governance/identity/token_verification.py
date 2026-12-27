@@ -5,7 +5,10 @@ verified claims to one principal.
 Usage: construct `TokenVerifier` with the discovered issuer, the API audience and the JWKS keys,
 then call `principal(token)` or `verify(token)`.
 Boundary: algorithm, signature, issuer, audience and expiry checks plus principal mapping only;
-it fetches no discovery document or key set and makes no authorization decision.
+it fetches no discovery document or key set and makes no authorization decision. Configure
+`audience` with the API's project audience, never a login client id: a Zitadel ID token shares
+the issuer, the signing keys and the client-id audience and would otherwise pass as an access
+token.
 """
 
 # ============================================================================
@@ -31,7 +34,7 @@ from di_effect_governance.runtime.integrations.registry import INTEGRATION_OIDC
 
 __all__ = ("TokenVerificationError", "TokenVerifier")
 
-_REQUIRED_CLAIMS = ("exp", "iss", "aud", "sub")
+_REQUIRED_CLAIMS = ("exp", "iss", "aud")
 
 
 class TokenVerificationError(ValueError):
@@ -57,6 +60,11 @@ class TokenVerifier:
             raise ValueError("audience must be a non-empty string")
         if not self.algorithms:
             raise ValueError("at least one algorithm is required")
+        for algorithm in self.algorithms:
+            if not isinstance(algorithm, str) or not algorithm.strip():
+                raise ValueError("every algorithm must be a non-empty string")
+            if algorithm.strip().lower() == "none":
+                raise ValueError("the none algorithm is refused")
         keys = tuple(self.keys)
         if not keys:
             raise ValueError("at least one JWKS key is required")
@@ -83,7 +91,7 @@ class TokenVerifier:
             )
         key = self._signing_key(jwt, header.get("kid"), algorithm)
         try:
-            return jwt.decode(
+            claims = jwt.decode(
                 token,
                 key,
                 algorithms=list(self.algorithms),
@@ -92,12 +100,22 @@ class TokenVerifier:
                 leeway=self.leeway,
                 options={"require": list(_REQUIRED_CLAIMS)},
             )
-        except jwt.PyJWTError as exc:
+        except (jwt.PyJWTError, NotImplementedError) as exc:
             raise TokenVerificationError(str(exc)) from exc
+        subject = claims.get(self.contract.subject_claim)
+        if not isinstance(subject, str) or not subject.strip():
+            raise TokenVerificationError(
+                f"claim {self.contract.subject_claim!r} must be a non-empty string"
+            )
+        return claims
 
     def principal(self, token: str) -> Principal:
         """Verify the token and map its claims to one principal with its team."""
-        return principal_from_claims(self.verify(token), contract=self.contract)
+        claims = self.verify(token)
+        try:
+            return principal_from_claims(claims, contract=self.contract)
+        except ValueError as exc:
+            raise TokenVerificationError(str(exc)) from exc
 
     def _signing_key(self, jwt: DynamicValue, kid: object, algorithm: str) -> object:
         """Return the public key whose kid matches the token header's kid."""
@@ -112,5 +130,5 @@ class TokenVerifier:
             )
         try:
             return jwt.PyJWK.from_dict(dict(matches[0]), algorithm=algorithm).key
-        except jwt.PyJWTError as exc:
+        except (jwt.PyJWTError, NotImplementedError) as exc:
             raise TokenVerificationError(f"JWKS key {kid!r} is unusable: {exc}") from exc

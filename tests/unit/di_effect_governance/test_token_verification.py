@@ -5,15 +5,21 @@
 # ============================================================================
 
 import time
+from typing import NoReturn
 
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from jwt.algorithms import RSAAlgorithm
 
+import di_effect_governance.runtime.integrations.dependencies as governance_deps
+from di_effect_core.exceptions.resolution.optional import DependencyError
+from di_effect_core.optional.dependencies import OptionalDependencyProbe
+from di_effect_governance.identity.claims import ClaimContract
 from di_effect_governance.identity.principals import Principal
 from di_effect_governance.identity.token_verification import TokenVerificationError
 from di_effect_governance.identity.token_verification import TokenVerifier
+from di_effect_governance.runtime.integrations.registry import INTEGRATION_OIDC
 
 # ============================================================================
 # Test Data
@@ -106,6 +112,7 @@ def test_tokens_with_a_bad_signature_algorithm_issuer_audience_or_expiry_are_ref
         "expired": expired,
         "missing expiry": _token(private, "key-1", exp=None),
         "missing subject": _token(private, "key-1", sub=None),
+        "empty subject": _token(private, "key-1", sub=""),
         "signature from another key": _token(other_private, "key-1"),
         "alg none": jwt.encode(_claims(now), None, algorithm="none"),
         "disallowed HS256": jwt.encode(
@@ -154,10 +161,44 @@ def test_a_verified_token_without_a_valid_principal_claim_is_refused() -> None:
 
     no_team = _token(private, "key-1", **{TEAM: None})
     assert verifier.verify(no_team)["sub"] == "person-alice"
-    with pytest.raises(ValueError, match="required"):
+    with pytest.raises(TokenVerificationError, match="required"):
         verifier.principal(no_team)
-    with pytest.raises(ValueError, match="must be one of"):
+    with pytest.raises(TokenVerificationError, match="must be one of"):
         verifier.principal(_token(private, "key-1", **{KIND: "root"}))
+
+    contract = ClaimContract(subject_claim="preferred_username")
+    custom = _token(private, "key-1", sub=None, **{"preferred_username": "alice"})
+    mapped = _verifier(jwk, contract=contract).principal(custom)
+    assert (mapped.subject, mapped.team, mapped.kind) == ("alice", "quant", "person")
+
+
+def test_a_duplicate_signing_key_id_is_refused() -> None:
+    private, jwk = _key("key-1")
+
+    with pytest.raises(TokenVerificationError, match="matches 2"):
+        _verifier(jwk, dict(jwk)).verify(_token(private, "key-1"))
+
+
+def test_a_missing_oidc_dependency_is_a_dependency_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _Missing:
+        def require(self, _feature: object = "") -> NoReturn:
+            raise DependencyError("missing")
+
+    dependencies = dict(governance_deps._GOVERNANCE_DEPENDENCIES)
+    probe = dependencies[INTEGRATION_OIDC]
+    dependencies[INTEGRATION_OIDC] = OptionalDependencyProbe(
+        dependency_id=probe.dependency_id,
+        distribution=probe.distribution,
+        import_path=probe.import_path,
+        optional_dependency=_Missing(),
+    )
+    monkeypatch.setattr(governance_deps, "_GOVERNANCE_DEPENDENCIES", dependencies)
+    private, jwk = _key("key-1")
+
+    with pytest.raises(DependencyError):
+        _verifier(jwk).verify(_token(private, "key-1"))
 
 
 def test_invalid_verifier_configuration_is_refused() -> None:
@@ -173,3 +214,7 @@ def test_invalid_verifier_configuration_is_refused() -> None:
         TokenVerifier(issuer=ISSUER, audience=AUDIENCE, keys=({"kty": "RSA"},))
     with pytest.raises(ValueError, match="algorithm"):
         TokenVerifier(issuer=ISSUER, audience=AUDIENCE, keys=(jwk,), algorithms=())
+    with pytest.raises(ValueError, match="algorithm"):
+        TokenVerifier(issuer=ISSUER, audience=AUDIENCE, keys=(jwk,), algorithms=("RS256", "none"))
+    with pytest.raises(ValueError, match="algorithm"):
+        TokenVerifier(issuer=ISSUER, audience=AUDIENCE, keys=(jwk,), algorithms=("",))

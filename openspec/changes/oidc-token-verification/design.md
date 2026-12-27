@@ -30,10 +30,13 @@ an access token is an RS256 JWT whose header names a JWKS `kid` and whose claims
 - **Key selection by header `kid`.** The verifier reads the unverified header, refuses an
   algorithm outside the allowed list, selects the single signing key whose `kid` matches and
   whose use is absent or `sig`, and refuses a missing, unknown or ambiguous `kid`. It then
-  checks signature, issuer, audience, expiry and the required claims `exp`, `iss`, `aud`, `sub`.
+  checks signature, issuer, audience, expiry, the required claims `exp`, `iss`, `aud` and a
+  non-empty subject claim of the contract. The configured audience is the API's project
+  audience, not a login client id, so an ID token does not pass as an access token.
 - **Mapping stays separate.** `verify(token)` returns the verified claims and `principal(token)`
   passes them to `principal_from_claims`, so a token whose claims lack a team or kind is
-  refused by the mapper. Every verification failure raises `TokenVerificationError(ValueError)`.
+  refused by the mapper. Every failure, including a mapping refusal, raises
+  `TokenVerificationError(ValueError)`.
 
 ## Risks / Trade-offs
 

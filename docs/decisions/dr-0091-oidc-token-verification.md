@@ -29,13 +29,20 @@ principal; PyJWT, installed through the `oidc` extra, performs the cryptography.
 - **Checks at the edge.** A `TokenVerifier` holds the provider issuer, the API audience, the
   JWKS keys, the allowed algorithms (default RS256), an optional clock leeway and a claim
   contract. `verify(token)` reads the unverified header, refuses an algorithm outside the
-  allowed list, selects the one signing key whose `kid` equals the token header's `kid` and
-  skips encryption keys, then checks the signature, issuer, audience, expiry and the required
-  claims `exp`, `iss`, `aud` and `sub`. `principal(token)` maps the verified claims with
-  `principal_from_claims`, so a token whose claims lack a team or carry an unknown kind is
-  refused there. Every verification failure raises `TokenVerificationError`, a `ValueError`; a
-  token without a `kid`, with an unknown `kid` or with a `kid` naming several signing keys is
-  refused.
+  allowed list (a blank or `none` algorithm is refused at construction), selects the one
+  signing key whose `kid` equals the token header's `kid` and skips encryption keys, then checks
+  the signature, issuer, audience, expiry and the required claims `exp`, `iss` and `aud`, and
+  requires the contract's subject claim to be a non-empty string. `principal(token)` maps the
+  verified claims with `principal_from_claims`; a claim set the mapper refuses, such as one
+  without a team or with an unknown kind, raises `TokenVerificationError` too. Every failure
+  raises `TokenVerificationError`, a `ValueError`; a token without a `kid`, with an unknown
+  `kid` or with a `kid` naming several signing keys is refused.
+- **Audience is the API audience, not a login client id.** A Zitadel ID token carries the same
+  issuer, signing keys, `sub` and resourceowner claims as an access token, and its audience is
+  the login client id; a verifier configured with the client id would accept an ID token. The
+  audience must be the project audience the API expects (Zitadel adds it to a token when the
+  `urn:zitadel:iam:org:project:id:<id>:aud` scope is requested). The probe measured an access
+  token whose audience held the client id; the project-audience scope was not measured.
 - **Measured Zitadel facts.** Discovery at `/.well-known/openid-configuration` named the issuer
   and `jwks_uri` `/oauth/v2/keys`; the JWKS returned two RSA keys with `use` sig, `alg` RS256
   and distinct `kid` values; the access token header was `alg` RS256 with a `kid` matching a
