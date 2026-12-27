@@ -43,7 +43,7 @@ cluster mode on this setup.**
   `READ_WRITE`, no recovery task appeared on the controller, `/data/cold` held 6 bytes, and
   the row count stayed 10,000 for each date.
 - **Server log.** 165 lines `Checking scheduled jobs [0].` from 23:29:26 to 00:51:26 UTC in
-  the data node log; only the tiered-storage init lines (`coldVolumes = file:///data/cold`,
+  the data node log; only the tiered-storage init lines (`coldVolumes` set to `file:///data/cold`,
   `TieredStorageMgmt init successfully.`); no `moveHotDataToColdVolume`, check-range or
   `moveChunkToColdVolumes` line.
 

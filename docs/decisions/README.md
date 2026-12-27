@@ -8,8 +8,7 @@ relations:
 
 # Decision Records
 
-Purpose: list the decision records of di-effect by number, with the status of each and the day it
-was decided.
+Purpose: list the decision records of di-effect by number, with the status of each and the day it was decided.
 
 See also: the Docs Registry contract at `docs/governance/docs-registry.md`, which `ethos status
 --json` names among the documentation sources; it fixes this page's form and the metadata, body and
