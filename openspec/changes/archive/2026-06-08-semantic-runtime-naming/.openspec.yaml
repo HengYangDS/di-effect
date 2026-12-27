@@ -1,3 +1,0 @@
-schema: di-effect-spec-driven
-created: 2026-06-08
-goal: Remove active support/runtime_support aliases and replace them with concrete runtime, fixture, primitive, binding, or lifecycle semantics.
