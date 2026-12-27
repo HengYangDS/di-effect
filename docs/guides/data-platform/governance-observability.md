@@ -243,6 +243,18 @@ bridge only forwards: it makes no authorization decision, logs no request body, 
 paths and methods, and returns 502 when the upstream is unreachable. DR-0089 records the
 measured requests and scope.
 
+`di_effect_governance.identity.token_verification.TokenVerifier` is the gateway edge's check
+before claim mapping. It holds the provider issuer, the API audience, the JWKS keys, the allowed
+algorithms (default RS256), an optional clock leeway and a claim contract. `verify(token)` reads
+the token header, refuses an algorithm outside the allowed list, selects the signing key by its
+`kid` and skips encryption keys, then checks the signature, issuer, audience, expiry and the
+required `exp`, `iss`, `aud` and `sub` claims; `principal(token)` maps the verified claims with
+`principal_from_claims`. Every verification failure raises `TokenVerificationError`, a
+`ValueError`. The verifier loads PyJWT through the `oidc` extra, fetches no discovery document
+or key set and makes no authorization decision; the edge fetches and caches the JWKS. A local
+Zitadel v4.23.2 probe measured its JWKS as RSA RS256 keys and its access token header as RS256
+with a matching `kid` (DR-0090).
+
 `di_effect_governance.policy.declaration` holds the Git policy list. A `PolicyRule` has a unique
 `rule_id`, a required `team`, a `subject`, one or more `actions` (`discover`, `read`, `write`,
 `export`, `correct`, `approve`, `waive`, `administer`), a `resource`, `conditions` (`purpose`,

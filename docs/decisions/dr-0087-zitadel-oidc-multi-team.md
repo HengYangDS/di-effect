@@ -8,7 +8,7 @@ date: 2026-12-27
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0082
-  updated_by: [DR-0088, DR-0089]
+  updated_by: [DR-0088, DR-0089, DR-0090]
 ---
 
 # DR-0087: Zitadel as the First-Phase OIDC Provider and the First-Phase Multi-Team Isolation Model
@@ -106,3 +106,8 @@ The DolphinDB client-credentials path is built as a thin WSGI bridge by
 [DR-0089](dr-0089-dolphindb-oauth-bridge.md): `/token` adds openid profile
 urn:zitadel:iam:user:resourceowner and `/userinfo` forwards the bearer request. (Added to by
 DR-0089.)
+
+The gateway edge verifies access tokens with
+[DR-0090](dr-0090-oidc-token-verification.md): the kit's `TokenVerifier` checks the JWKS
+signature, algorithm, issuer, audience and expiry and maps the verified claims to a principal;
+discovery and JWKS fetching stay at the edge. (Added to by DR-0090.)

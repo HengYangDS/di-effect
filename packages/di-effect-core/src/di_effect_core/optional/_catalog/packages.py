@@ -238,6 +238,13 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             runtime_version_spec=">=2",
         ),
         _package(
+            ids.ECOSYSTEM_PACKAGE_PYJWT,
+            "jwt",
+            "2.15.1",
+            min_python="3.9",
+            requirement="pyjwt[crypto]>=2.15.1",
+        ),
+        _package(
             ids.ECOSYSTEM_PACKAGE_PYMYSQL,
             "pymysql",
             "1.2.0",

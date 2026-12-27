@@ -32,9 +32,10 @@ are retained.
 
 ## Optional extras
 
+- `oidc` (`pyjwt[crypto]`, for access-token verification against a provider JWKS)
 - `openlineage`
 - `openmetadata` (`httpx`, for the server's REST interface)
-- `all` (`openlineage` and `openmetadata`)
+- `all` (`oidc`, `openlineage` and `openmetadata`)
 
 See [`pyproject.toml`](pyproject.toml) for exact requirements.
 

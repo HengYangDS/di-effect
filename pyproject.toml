@@ -76,6 +76,8 @@ test = [
   # The audit policy tests import `noxfile.py`; the repository-checks tests run the repository's
   # own Ruff as `python -m ruff`, at the version the `check` group pins for the sessions.
   "nox",
+  # The OIDC token verification tests sign and verify with the real library.
+  "pyjwt[crypto]>=2.15.1",
   "ruff==0.17.6",
   "pytest>=9.1.1",
   "pytest-asyncio>=1.4.0",

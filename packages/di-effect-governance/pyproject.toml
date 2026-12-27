@@ -41,6 +41,10 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
+oidc = [
+  "pyjwt[crypto]>=2.15.1",
+]
+
 openlineage = [
   "openlineage-python>=1.48.0",
 ]
@@ -53,6 +57,7 @@ openmetadata = [
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
 all = [
+  "di-effect-governance[oidc]",
   "di-effect-governance[openlineage]",
   "di-effect-governance[openmetadata]",
 ]

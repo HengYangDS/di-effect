@@ -25,8 +25,10 @@ from di_effect_core.optional.registry import registry_requirement
 # Types and Constants
 # ============================================================================
 
+INTEGRATION_OIDC = "oidc"
 INTEGRATION_OPENLINEAGE = "openlineage"
 INTEGRATION_OPENMETADATA = "openmetadata"
+INTEGRATION_KIND_IDENTITY = "identity"
 INTEGRATION_KIND_LINEAGE = "lineage"
 INTEGRATION_KIND_METADATA = "metadata"
 
@@ -70,6 +72,16 @@ def integration_requirement(integration: str) -> str:
 # ============================================================================
 
 _INTEGRATIONS: Mapping[str, GovernanceIntegration] = {
+    INTEGRATION_OIDC: GovernanceIntegration(
+        integration_id=INTEGRATION_OIDC,
+        kind=INTEGRATION_KIND_IDENTITY,
+        package=ecosystem_optional_dependency_descriptor(
+            "pyjwt",
+            dependency_id=INTEGRATION_OIDC,
+            optional_extra=INTEGRATION_OIDC,
+        ),
+        capabilities=("token.verify", "principal.map"),
+    ),
     INTEGRATION_OPENLINEAGE: GovernanceIntegration(
         integration_id=INTEGRATION_OPENLINEAGE,
         kind=INTEGRATION_KIND_LINEAGE,
