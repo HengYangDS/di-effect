@@ -40,7 +40,8 @@ principal; PyJWT, installed through the `oidc` extra, performs the cryptography.
   and `jwks_uri` `/oauth/v2/keys`; the JWKS returned two RSA keys with `use` sig, `alg` RS256
   and distinct `kid` values; the access token header was `alg` RS256 with a `kid` matching a
   JWKS key; claims were `iss`, `aud` (a list holding the client id), `sub`, `exp`, `iat`,
-  `nbf`, `jti` and `urn:zitadel:iam:user:resourceowner:*`, with `exp - iat` at 43200 seconds.
+  `nbf`, `jti` and `urn:zitadel:iam:user:resourceowner:*`, with the expiry 43200 seconds
+  after the issue time.
   PyJWT 2.15.1 verified the token and refused a wrong issuer, a wrong audience, a tampered
   signature and `alg` none.
 - **Optional extra and registry.** PyJWT is the `oidc` extra of `di-effect-governance`
