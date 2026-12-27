@@ -18,7 +18,7 @@
 ## 2. Verification
 
 - [x] 2.1 Check the repository on 0.3.0-beta.2; done when `mise run check` passes and
-      `ethos prove --readiness --execute` passes. (2026-12-27 on commit `d9fc21cdf`: `mise run check`
+      `ethos prove --readiness --execute` passes. (2026-12-27 on commit `65f6b7b4b`: `mise run check`
       passed and readiness passed with no gap.)
 
 Workflow follow-up, not tasks: archive, one full proof of the archive head, landing on `dev`,
