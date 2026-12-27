@@ -8,6 +8,7 @@ date: 2026-12-26
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0060
+  updated_by: DR-0087
 ---
 
 # DR-0082: Owner Answers on the DolphinDB Licence, Time Contract, Governance and Remaining Open Items
@@ -109,3 +110,7 @@ DR-0077, DR-0078, DR-0080 and DR-0081 in this directory.
 Revisit when the owner provides the resources; when a trial or official licence is in use;
 when a compliance requirement sets a deletion period; when the orchestrator or on-call is
 chosen; or when another DR-0060 gate reports.
+
+The identity item is taken up by [DR-0087](dr-0087-zitadel-oidc-multi-team.md): Zitadel is the
+first-phase OIDC provider with one Organization per team, and the kit carries one team on
+principals, rules, grants and audit records. (Added to by DR-0087.)

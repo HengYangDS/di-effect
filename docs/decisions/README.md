@@ -95,10 +95,11 @@ See also: the Docs Registry contract at `docs/governance/docs-registry.md`, whic
 | [DR-0079: DolphinDB Cold Volume (Tiered Storage) Measured on 3.00.6](dr-0079-dolphindb-cold-volume-gate.md)                                                                       | Accepted                     | 2026-12-26 |
 | [DR-0080: DolphinDB HA Stream Table Mechanism, the OSS Cold Volume Status and the Remaining Unproven Items](dr-0080-dolphindb-ha-stream-and-unproven-items.md)                    | Accepted, updated by DR-0082 | 2026-12-26 |
 | [DR-0081: DolphinDB S3 Cold Volume (Tiered Storage) Measured on MinIO Over Loopback](dr-0081-dolphindb-s3-cold-volume-gate.md)                                                    | Accepted, updated by DR-0082 | 2026-12-26 |
-| [DR-0082: Owner Answers on the DolphinDB Licence, Time Contract, Governance and Remaining Open Items](dr-0082-dolphindb-owner-answers.md)                                         | Accepted                     | 2026-12-26 |
+| [DR-0082: Owner Answers on the DolphinDB Licence, Time Contract, Governance and Remaining Open Items](dr-0082-dolphindb-owner-answers.md)                                         | Accepted, updated by DR-0087 | 2026-12-26 |
 | [DR-0083: The DolphinDB Automatic Tiered-Storage Check Not Observed in 80 Minutes on 3.00.6](dr-0083-dolphindb-tiered-auto-check.md)                                              | Accepted                     | 2026-12-26 |
 | [DR-0084: DolphinDB S3 Cold Volume Beyond Loopback Measured Across a VM Bridge](dr-0084-dolphindb-s3-cold-volume-xhost-gate.md)                                                   | Accepted                     | 2026-12-26 |
 | [DR-0085: The DolphinDB Automatic Tiered-Storage Check Not Observed in Cluster Mode in 80 Minutes](dr-0085-dolphindb-tiered-cluster-check.md)                                     | Accepted                     | 2026-12-27 |
 | [DR-0086: The DolphinDB Automatic Tiered-Storage Check Still Not Observed in 125 Minutes Across Two Hour Boundaries in Cluster Mode](dr-0086-dolphindb-tiered-auto-check-125m.md) | Accepted                     | 2026-12-27 |
+| [DR-0087: Zitadel as the First-Phase OIDC Provider and the First-Phase Multi-Team Isolation Model](dr-0087-zitadel-oidc-multi-team.md) | Accepted                     | 2026-12-27 |
 
 Accepted: in force. Superseded: a later record replaced it whole. Deprecated: no longer in force, with no successor. Rejected: a ruling not to adopt, in force. A record that updates another replaces or adds to a marked part of it.

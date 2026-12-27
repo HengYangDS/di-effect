@@ -191,10 +191,11 @@ def _rule_admits(
     actions: tuple[str, ...],
     at: datetime,
 ) -> bool:
-    """Return whether a rule admits the principal, purpose and one of the actions at the instant."""
+    """Return whether a rule admits the principal's team, subject, purpose and action."""
     conditions = getattr(rule, "conditions", {})
     return (
-        _subject_matches(getattr(rule, "subject", ""), principal)
+        getattr(rule, "team", "") == principal.team
+        and _subject_matches(getattr(rule, "subject", ""), principal)
         and bool(set(getattr(rule, "actions", ())) & set(actions))
         and _purpose_allowed(conditions, purpose)
         and _not_expired(conditions, at)

@@ -202,22 +202,40 @@ Two modules of `di_effect_governance` are involved:
 ## Policy list, gateway and audit record
 
 `di_effect_governance.identity.principals` models the four principal kinds of one OIDC identity:
-`person`, `workload_run`, `service_account` and `agent`. An agent carries its `subject` and its
-`actor` and never takes a person's identity as its own; the other kinds carry no actor.
+`person`, `workload_run`, `service_account` and `agent`. Every principal carries a non-empty
+`team`. An agent carries its `subject` and its `actor` and never takes a person's identity as
+its own; the other kinds carry no actor.
+
+`di_effect_governance.identity.claims` maps verified OIDC claims to one `Principal` with its
+team. `principal_from_claims` refuses a missing or blank subject or team, an unknown kind and an
+invalid agent actor. `ClaimContract` names the claims, and its defaults come from a local Zitadel
+probe: `sub`, the team as `urn:zitadel:iam:user:resourceowner:id` (returned when the scope
+`urn:zitadel:iam:user:resourceowner` is requested), and the `urn:di-effect:*` kind, actor and
+on-behalf-of claims, which need Zitadel Actions or metadata mapping.
+
+Zitadel is the first-phase OIDC provider, run as a separate, unmodified service reached only over
+HTTP; DR-0087 records the provider, the Organization-per-team model and the AGPL boundary.
+DolphinDB 3.00.6 reaches it through OAuth 2.0 only. A local probe showed that DolphinDB's
+client-credentials `oauthLogin` sends no scope and Zitadel refuses the request for the missing
+scope, while Zitadel's userinfo endpoint returns `preferred_username` for a scoped token, so the
+client-credentials path needs a thin bridge that adds the scope to the token exchange.
 
 `di_effect_governance.policy.declaration` holds the Git policy list. A `PolicyRule` has a unique
-`rule_id`, a `subject`, one or more `actions` (`discover`, `read`, `write`, `export`, `correct`,
-`approve`, `waive`, `administer`), a `resource`, `conditions` (`purpose`, `environment`, `region`,
-`classification`, `licence`, `expires_at`) and `obligations`. `compile_grants(policy_list)` emits
-the same grants for every native owner in `NATIVE_OWNERS` (`catalog`, `storage`, `kubernetes`,
-`openmetadata`, `orchestrator`, `gateway`, `audit`); there is no runtime general decision point.
+`rule_id`, a required `team`, a `subject`, one or more `actions` (`discover`, `read`, `write`,
+`export`, `correct`, `approve`, `waive`, `administer`), a `resource`, `conditions` (`purpose`,
+`environment`, `region`, `classification`, `licence`, `expires_at`) and `obligations`. A `*`
+subject means any principal of the rule's team, and there is no wildcard team.
+`compile_grants(policy_list)` emits the same grants for every native owner in `NATIVE_OWNERS`
+(`catalog`, `storage`, `kubernetes`, `openmetadata`, `orchestrator`, `gateway`, `audit`), and each
+`Grant` carries its rule's `team`; there is no runtime general decision point.
 
 `di_effect_governance.policy.gateway` holds the two boundaries:
 
 - `AgentReadGateway(policy_list, at=None)` lists the candidate tables a principal may discover or
-  read for a stated purpose, admits a read only when a rule grants the `read` action (a
-  `discover`-only rule does not admit a read) with its read mode (`final`, `provisional`, `as_of`,
-  `pinned`, `audit`), and refuses anything else with `AccessDeniedError`. A rule with an
+  read for a stated purpose, admits a read only when a rule of the principal's own team grants
+  the `read` action (a `discover`-only rule does not admit a read) with its read mode (`final`,
+  `provisional`, `as_of`, `pinned`, `audit`), and refuses anything else with `AccessDeniedError`.
+  A rule naming the same subject in another team neither admits a read nor lists its table. A rule with an
   `expires_at` condition no longer admits once that instant has passed (`at` fixes the instant for
   tests). A direct bucket read is always refused; `refuse_direct_bucket_read(uri)` refuses an
   object-storage or file path. The gateway is the kit's only guard: a caller that reads object
@@ -228,14 +246,14 @@ the same grants for every native owner in `NATIVE_OWNERS` (`catalog`, `storage`,
   `AccessDeniedError` (a `ValueError` for a malformed path). A trailing slash on the prefix is
   dropped.
 
-`di_effect_governance.policy.audit` holds the closed `AuditEvent` record: subject, actor,
+`di_effect_governance.policy.audit` holds the closed `AuditEvent` record: subject, team, actor,
 acting-on-behalf-of, authentication method, action, resource type, dataset id, physical binding,
 alias and version, run id, pipeline IR hash, code version, parameters digest, input pins
 (`PinRef(catalog, snapshot_id)`), output snapshot, read mode, knowledge cutoff, purpose,
 environment, region, decision, policy version, matched rule, obligations, result, reason code,
 approval id and exception id. It has a fixed field set and no free-form payload, so raw row values
-cannot enter it. `find_audit_records` filters by subject, actor, purpose, policy version, read mode
-and the whole pin vector. The legacy `build_audit_event` payload stays.
+cannot enter it. `find_audit_records` filters by subject, team, actor, purpose, policy version,
+read mode and the whole pin vector. The legacy `build_audit_event` payload stays.
 
 The OpenMetadata table request carries attributes (owners, tags, tier and domain) and refuses
 policy rule metadata keys such as `rules` or `conditions`.

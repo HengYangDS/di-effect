@@ -38,8 +38,11 @@ does not deploy an identity provider.
   takes verified claims and returns one `Principal` with its team; a team never comes from a
   request parameter, a header or a policy rule. The mapper refuses a missing or unknown kind, a
   missing team, and an agent whose actor is missing or equals its subject. Claim names are
-  configuration values with defaults confirmed by the probe, so a Zitadel claim-name change is a
-  configuration change and not a code change.
+  configuration values with defaults from the probe: the probe measured that Zitadel returns the
+  Organization id as `urn:zitadel:iam:user:resourceowner:id` when the scope
+  `urn:zitadel:iam:user:resourceowner` is requested, so a Zitadel claim-name change is a
+  configuration change and not a code change. The `urn:di-effect:*` kind, actor and
+  on-behalf-of claims need Zitadel Actions or metadata and were not measured.
 - **Team is required on rules and grants.** `PolicyRule.team` is required and `*` as subject
   means any principal of that rule's team. `Grant.team` carries the rule's team to every native
   owner. There is no wildcard team: a rule that admits every team cannot be expressed.
@@ -53,10 +56,16 @@ does not deploy an identity provider.
   authorization code, implicit and client credentials grants with an authorization URI, a token
   URI and a userinfo URI whose field names the login. The probe tries a local Zitadel instance as
   that provider and records whether the userinfo endpoint accepts DolphinDB's token and returns
-  a stable login name. If it does not, the fallback is a thin OAuth 2.0 bridge that exchanges the
-  code with Zitadel and returns only the login name; the bridge makes no authorization decision,
-  so DR-0066's no-runtime-decision-point rule stands. Team isolation on DolphinDB is a group per
-  team compiled from the grants; provisioning it is deployment work.
+  a stable login name. The probe ran a local Zitadel instance as that provider: Zitadel's token
+  endpoint with an explicit scope returned a token and `/oidc/v1/userinfo` returned
+  `preferred_username`, but DolphinDB 3.00.6 client-credentials `oauthLogin` sends no scope (dict
+  keys and an `oauthScope` config key are ignored) and Zitadel refuses the request with
+  `invalid_request` for the missing scope. A thin OAuth 2.0 bridge is therefore needed for the
+  client-credentials path: it adds the scope to the exchange with Zitadel and returns only the
+  login name, and it makes no authorization decision, so DR-0066's no-runtime-decision-point rule
+  stands. DolphinDB's authorization-code web login against Zitadel was not exercised. Team
+  isolation on DolphinDB is a group per team compiled from the grants; provisioning it is
+  deployment work.
 - **DR-0087 records the provider and model.** It updates DR-0082 in part and stays separate from
   DR-0060's gate records.
 
@@ -65,8 +74,8 @@ does not deploy an identity provider.
 - AGPL: a future patch to Zitadel's server code would require publishing that patch or buying a
   commercial licence; the HTTP-only boundary keeps di-effect code clear, but this is a legal
   judgement for the owner.
-- Claim names and the DolphinDB userinfo compatibility are unverified until the probe; a mismatch
-  costs a configuration change or the bridge service.
+- The DolphinDB client-credentials path needs the bridge until DolphinDB sends a scope; the
+  `urn:di-effect:*` claims need provider-side mapping that the probe did not build.
 - The new required fields break the internal constructors of `Principal`, `PolicyRule`, `Grant`
   and `AuditEvent`; every existing caller and test is updated in the same Change.
 - One Zitadel instance is a single point of failure for sign-in; high availability of the

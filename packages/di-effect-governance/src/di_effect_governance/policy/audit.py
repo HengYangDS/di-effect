@@ -112,6 +112,7 @@ class AuditEvent:
     occurred_at: str
     recorded_at: str
     subject: str
+    team: str
     actor: str | None
     acting_on_behalf_of: str | None
     auth_method: str
@@ -164,6 +165,7 @@ class AuditEvent:
             "occurred_at",
             "recorded_at",
             "subject",
+            "team",
             "action",
             "resource_type",
             "purpose",
@@ -181,6 +183,7 @@ class AuditEvent:
             "occurred_at": self.occurred_at,
             "recorded_at": self.recorded_at,
             "subject": self.subject,
+            "team": self.team,
             "actor": self.actor,
             "acting_on_behalf_of": self.acting_on_behalf_of,
             "auth_method": self.auth_method,
@@ -215,6 +218,7 @@ class AuditEvent:
 def build_audit_record(  # noqa: PLR0913
     *,
     subject: str,
+    team: str,
     actor: str | None,
     purpose: str,
     policy_version: str,
@@ -254,6 +258,7 @@ def build_audit_record(  # noqa: PLR0913
         occurred_at=occurred_at or now,
         recorded_at=recorded_at or now,
         subject=subject,
+        team=team,
         actor=actor,
         acting_on_behalf_of=acting_on_behalf_of,
         auth_method=auth_method,
@@ -289,6 +294,7 @@ def find_audit_records(
     records: Sequence[AuditEvent],
     *,
     subject: str | None = None,
+    team: str | None = None,
     actor: str | None = None,
     purpose: str | None = None,
     policy_version: str | None = None,
@@ -305,6 +311,7 @@ def find_audit_records(
         record
         for record in records
         if _matches(subject, record.subject)
+        and _matches(team, record.team)
         and _matches(actor, record.actor)
         and _matches(purpose, record.purpose)
         and _matches(policy_version, record.policy_version)

@@ -15,6 +15,7 @@ from di_effect_governance.policy.audit import find_audit_records
 def _record(**overrides: object) -> AuditEvent:
     values: dict[str, object] = {
         "subject": "person:alice",
+        "team": "quant",
         "actor": "agent:research",
         "purpose": "research",
         "policy_version": "2026-12-22.1",
@@ -37,6 +38,7 @@ def _record(**overrides: object) -> AuditEvent:
 def test_an_audit_record_carries_identity_purpose_policy_version_read_mode_and_pins() -> None:
     record = _record()
     assert record.subject == "person:alice"
+    assert record.team == "quant"
     assert record.actor == "agent:research"
     assert record.purpose == "research"
     assert record.policy_version == "2026-12-22.1"
@@ -44,6 +46,7 @@ def test_an_audit_record_carries_identity_purpose_policy_version_read_mode_and_p
     assert record.input_pins == (PinRef("lake_core", 42), PinRef("lake_restricted", 7))
     payload = record.to_payload()
     assert payload["subject"] == "person:alice"
+    assert payload["team"] == "quant"
     assert payload["actor"] == "agent:research"
     assert payload["purpose"] == "research"
     assert payload["policy_version"] == "2026-12-22.1"
@@ -60,6 +63,7 @@ def test_audit_filters_find_records_by_each_minimal_field_and_pin_vector() -> No
     first = _record()
     second = _record(
         subject="person:bob",
+        team="research",
         actor=None,
         purpose="trading",
         read_mode="final",
@@ -68,6 +72,8 @@ def test_audit_filters_find_records_by_each_minimal_field_and_pin_vector() -> No
     )
     records = (first, second)
     assert find_audit_records(records, subject="person:alice") == (first,)
+    assert find_audit_records(records, team="research") == (second,)
+    assert find_audit_records(records, team="quant", read_mode="pinned") == (first,)
     assert find_audit_records(records, actor="agent:research") == (first,)
     assert find_audit_records(records, purpose="trading") == (second,)
     assert find_audit_records(records, policy_version="2026-12-22.1") == records
@@ -100,3 +106,15 @@ def test_an_audit_record_refuses_invalid_values_and_has_no_open_payload() -> Non
         _record(actor=" ")
     with pytest.raises(ValueError):
         _record(auth_method="")
+
+
+def test_an_audit_record_carries_the_team() -> None:
+    record = _record(team=" research ")
+    assert record.team == "research"
+    assert record.to_payload()["team"] == "research"
+    assert find_audit_records((record,), team=" research ") == (record,)
+    assert find_audit_records((record,), team="quant") == ()
+    with pytest.raises(ValueError):
+        _record(team=None)
+    with pytest.raises(ValueError):
+        _record(team=" ")

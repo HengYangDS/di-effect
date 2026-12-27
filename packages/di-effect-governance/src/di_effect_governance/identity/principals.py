@@ -32,6 +32,7 @@ class Principal:
 
     kind: str
     subject: str
+    team: str
     actor: str | None = None
     on_behalf_of: str | None = None
     auth_method: str = field(default=AUTH_METHOD)
@@ -43,6 +44,7 @@ class Principal:
                 f"principal kind must be one of {', '.join(PRINCIPAL_KINDS)} (got {self.kind!r})"
             )
         object.__setattr__(self, "subject", normalize_non_empty_str(self.subject, field="subject"))
+        object.__setattr__(self, "team", normalize_non_empty_str(self.team, field="team"))
         if self.auth_method != AUTH_METHOD:
             raise ValueError(f"principal auth_method must be {AUTH_METHOD!r}")
         if self.kind == "agent":
@@ -70,12 +72,17 @@ class Principal:
         return {
             "kind": self.kind,
             "subject": self.subject,
+            "team": self.team,
             "actor": self.actor,
             "on_behalf_of": self.on_behalf_of,
             "auth_method": self.auth_method,
         }
 
 
-def agent_principal(subject: str, actor: str, *, on_behalf_of: str | None = None) -> Principal:
-    """Return an agent principal; it names its own subject and the actor it acts for."""
-    return Principal(kind="agent", subject=subject, actor=actor, on_behalf_of=on_behalf_of)
+def agent_principal(
+    subject: str, actor: str, *, team: str, on_behalf_of: str | None = None
+) -> Principal:
+    """Return an agent principal; it names its own subject, team and the actor it acts for."""
+    return Principal(
+        kind="agent", subject=subject, team=team, actor=actor, on_behalf_of=on_behalf_of
+    )

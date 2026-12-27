@@ -1,6 +1,7 @@
 """Declarative policy list and its compilation to native grants.
 
-Responsibility: define the Git policy list (subject, actions, resource, conditions, obligations)
+Responsibility: define the Git policy list (subject, team, actions, resource, conditions,
+obligations)
 and compile it once to each native owner's grant list.
 Usage: import from governance projections, gateway and focused tests.
 Boundary: declaration and projection only; no runtime policy decision point and no provider client.
@@ -75,6 +76,7 @@ class PolicyRule:
 
     rule_id: str
     subject: str
+    team: str
     actions: tuple[str, ...] = field(converter=lambda value: _text_sequence(value, "actions"))
     resource: str = ""
     conditions: Mapping[str, object] = field(factory=dict)
@@ -86,6 +88,7 @@ class PolicyRule:
         """Validate the rule."""
         object.__setattr__(self, "rule_id", normalize_non_empty_str(self.rule_id, field="rule_id"))
         object.__setattr__(self, "subject", _text(self.subject, "subject"))
+        object.__setattr__(self, "team", _text(self.team, "team"))
         object.__setattr__(self, "resource", _text(self.resource, "resource"))
         unknown = tuple(action for action in self.actions if action not in ACTIONS)
         if unknown:
@@ -112,6 +115,7 @@ class PolicyRule:
         return {
             "rule_id": self.rule_id,
             "subject": self.subject,
+            "team": self.team,
             "actions": self.actions,
             "resource": self.resource,
             "conditions": dict(self.conditions),
@@ -152,6 +156,7 @@ class Grant:
     owner: str
     rule_id: str
     subject: str
+    team: str
     action: str
     resource: str
     conditions: Mapping[str, object]
@@ -163,6 +168,7 @@ class Grant:
             "owner": self.owner,
             "rule_id": self.rule_id,
             "subject": self.subject,
+            "team": self.team,
             "action": self.action,
             "resource": self.resource,
             "conditions": dict(self.conditions),
@@ -201,6 +207,7 @@ def compile_grants(policy: PolicyList) -> NativeGrants:
                 owner=owner,
                 rule_id=rule.rule_id,
                 subject=rule.subject,
+                team=rule.team,
                 action=action,
                 resource=rule.resource,
                 conditions=dict(rule.conditions),
