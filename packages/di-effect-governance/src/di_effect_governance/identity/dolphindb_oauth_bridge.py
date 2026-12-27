@@ -152,6 +152,9 @@ def _upstream(request: urllib.request.Request, timeout: float) -> tuple[int, str
         with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
             return response.status, response.headers.get_content_type(), response.read()
     except urllib.error.HTTPError as error:
-        return error.code, error.headers.get_content_type(), error.read()
+        try:
+            return error.code, error.headers.get_content_type(), error.read()
+        finally:
+            error.close()
     except urllib.error.URLError, TimeoutError, OSError:
         return None
