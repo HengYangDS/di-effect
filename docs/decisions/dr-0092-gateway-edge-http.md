@@ -8,6 +8,7 @@ date: 2026-12-28
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0091
+  updated_by: [DR-0093]
 ---
 
 # DR-0092: The Gateway Edge Verifies Bearer Tokens Against a Cached Provider Key Set and Serves the Read Gateway
@@ -104,6 +105,10 @@ id refused without a reload, a trailing-slash issuer normalized, a missing extra
 503, and invalid configurations refused. The discovery and JWKS shape
 comes from the local Zitadel v4.23.2 probe recorded in DR-0091
 (`build/evidence/oidc-token-verification/probe-results.json`).
+
+The edge is served as a runnable local process by [DR-0093](dr-0093-gateway-service.md):
+`GatewayService` loads a policy list file and binds `GatewayEdge` to the standard library WSGI
+server, measured against a real Zitadel instance. (Added to by DR-0093.)
 
 Revisit when the edge is deployed behind a real server or proxy, when key rotation needs a
 per-key cache, when token introspection or write endpoints enter, or when audit logging is

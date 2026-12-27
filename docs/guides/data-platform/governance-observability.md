@@ -275,8 +275,19 @@ keys in use, no keys at all is 503, and a failed attempt waits `refresh_cooldown
 seconds) before the next one. When a token's `kid` matches no signing key the verifier
 raises `UnknownSigningKeyError`; the edge reloads discovery and JWKS and retries once, at most
 once per `refresh_cooldown` (default 30 seconds), and refuses the token if it is still unknown.
-The edge makes no authorization decision and executes no query. DR-0092 records the design;
-no server deployment or live request is built.
+The edge makes no authorization decision and executes no query. DR-0092 records the design.
+
+`di_effect_governance.policy.gateway_service.GatewayService` serves that edge as a runnable
+process on the standard library WSGI server: `python -m
+di_effect_governance.policy.gateway_service --issuer URL --audience AUD --policy FILE` loads a
+JSON policy list file shaped like `PolicyList.to_payload()` (with `--host`, `--port`,
+`--leeway`, `--ttl`, `--refresh-cooldown` and `--timeout` optional), binds the edge and prints
+one JSON line with the listening URL before serving. `PolicyList.from_payload` and
+`PolicyRule.from_payload` read that file and refuse unknown keys. The service adds no TLS,
+worker count or request logging; token checks and the read decision stay in `GatewayEdge` and
+`AgentReadGateway`. DR-0093 records the design and a live Zitadel v4.23.2 run: a real access
+token was listed and admitted for an allowed table, denied with 403 for another, and missing or
+tampered tokens got 401.
 
 `di_effect_governance.policy.declaration` holds the Git policy list. A `PolicyRule` has a unique
 `rule_id`, a required `team`, a `subject`, one or more `actions` (`discover`, `read`, `write`,

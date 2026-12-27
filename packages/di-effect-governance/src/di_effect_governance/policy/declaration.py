@@ -36,6 +36,15 @@ NATIVE_OWNERS = (
     "audit",
 )
 CONDITION_KEYS = ("purpose", "environment", "region", "classification", "licence", "expires_at")
+_RULE_KEYS = (
+    "rule_id",
+    "subject",
+    "team",
+    "actions",
+    "resource",
+    "conditions",
+    "obligations",
+)
 
 __all__ = (
     "ACTIONS",
@@ -122,6 +131,33 @@ class PolicyRule:
             "obligations": self.obligations,
         }
 
+    @classmethod
+    def from_payload(cls, payload: Mapping[str, object]) -> PolicyRule:
+        """Build one rule from its payload, refusing unknown keys and malformed values."""
+        if not isinstance(payload, Mapping):
+            raise TypeError("policy rule payload must be a mapping")
+        unknown = sorted(set(payload) - set(_RULE_KEYS))
+        if unknown:
+            raise ValueError(f"unknown policy rule key {unknown[0]!r}")
+        actions = payload.get("actions")
+        if isinstance(actions, (str, bytes)) or not isinstance(actions, Sequence):
+            raise TypeError("actions must be a sequence of strings")
+        obligations = payload.get("obligations", ())
+        if isinstance(obligations, (str, bytes)) or not isinstance(obligations, Sequence):
+            raise TypeError("obligations must be a sequence of strings")
+        conditions = payload.get("conditions", {})
+        if not isinstance(conditions, Mapping):
+            raise TypeError("conditions must be a mapping")
+        return cls(
+            rule_id=_text(payload.get("rule_id"), "rule_id"),
+            subject=_text(payload.get("subject"), "subject"),
+            team=_text(payload.get("team"), "team"),
+            actions=tuple(_text(action, "actions") for action in actions),
+            resource=_text(payload.get("resource"), "resource"),
+            conditions=dict(conditions),
+            obligations=tuple(_text(item, "obligations") for item in obligations),
+        )
+
 
 @frozen
 class PolicyList:
@@ -147,6 +183,22 @@ class PolicyList:
             "version": self.version,
             "rules": tuple(rule.to_payload() for rule in self.rules),
         }
+
+    @classmethod
+    def from_payload(cls, payload: Mapping[str, object]) -> PolicyList:
+        """Build one policy list from its payload, refusing unknown keys and malformed rules."""
+        if not isinstance(payload, Mapping):
+            raise TypeError("policy list payload must be a mapping")
+        unknown = sorted(set(payload) - {"version", "rules"})
+        if unknown:
+            raise ValueError(f"unknown policy list key {unknown[0]!r}")
+        rules = payload.get("rules")
+        if isinstance(rules, (str, bytes)) or not isinstance(rules, Sequence):
+            raise TypeError("rules must be a sequence of rule mappings")
+        return cls(
+            version=_text(payload.get("version"), "version"),
+            rules=tuple(PolicyRule.from_payload(rule) for rule in rules),
+        )
 
 
 @frozen
