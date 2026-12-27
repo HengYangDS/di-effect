@@ -34,6 +34,7 @@ relations:
       DR-0084,
       DR-0085,
       DR-0086,
+      DR-0090,
     ]
 ---
 
@@ -366,3 +367,10 @@ controller, one agent and one data node with a local cold volume, neither band's
 moved or was deleted, all three chunks stayed READ_WRITE, the cold directory held 6 bytes, and
 getScheduledJobs() was empty on the controller and the data node. (Added to by
 [DR-0086](dr-0086-dolphindb-tiered-auto-check-125m.md).)
+
+The automatic tiered-storage check was observed on a single-node DolphinDB 3.00.6 server with a
+local cold volume: after setRetentionPolicy(db, 960, 0, 168) alone, at 13:16:20 UTC on
+2026-12-27 the server checked the range 2026.12.10 : 2026.12.19 and moved partition
+/cold24/20261215/2 to the cold volume, and at 13:30:21 UTC purgeOldPartitions dropped
+/cold24/20261111/2; the cold volume held 197,539 bytes afterwards and the remaining rows stayed
+10,000 per date. (Added to by [DR-0090](dr-0090-dolphindb-tiered-auto-observed.md).)
