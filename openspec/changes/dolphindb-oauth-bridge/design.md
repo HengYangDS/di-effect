@@ -22,7 +22,7 @@ measured the exact request shape, and an end-to-end run measured what the bridge
 - **Scope is added only when the request has none.** `DolphinDBOAuthBridge.scope` defaults to
   `openid profile urn:zitadel:iam:user:resourceowner`. The probe showed that without `profile`
   Zitadel's userinfo returns no `preferred_username` and DolphinDB refuses with `request
-  userName failed`; with it `oauthLogin` succeeds.
+userName failed`; with it `oauthLogin` succeeds.
 - **Forwarding only.** The bridge passes the upstream status, content type and body through,
   forwards an Authorization header if DolphinDB sent one, refuses other paths and methods,
   answers 502 when the upstream is unreachable, and logs no request body.
