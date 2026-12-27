@@ -8,7 +8,7 @@ date: 2026-12-27
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0082
-  updated_by: DR-0088
+  updated_by: [DR-0088, DR-0089]
 ---
 
 # DR-0087: Zitadel as the First-Phase OIDC Provider and the First-Phase Multi-Team Isolation Model
@@ -101,3 +101,8 @@ is built; or when the provider is replaced.
 The provider-side mapping is measured by [DR-0088](dr-0088-zitadel-organizations-and-claims.md):
 Organizations per team, the resourceowner team claim, and an Actions v2 webhook that copies
 `urn:di-effect:*` user metadata into claims. (Added to by DR-0088.)
+
+The DolphinDB client-credentials path is built as a thin WSGI bridge by
+[DR-0089](dr-0089-dolphindb-oauth-bridge.md): `/token` adds openid profile
+urn:zitadel:iam:user:resourceowner and `/userinfo` forwards the bearer request. (Added to by
+DR-0089.)

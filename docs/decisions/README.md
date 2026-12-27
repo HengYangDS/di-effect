@@ -100,7 +100,8 @@ See also: the Docs Registry contract at `docs/governance/docs-registry.md`, whic
 | [DR-0084: DolphinDB S3 Cold Volume Beyond Loopback Measured Across a VM Bridge](dr-0084-dolphindb-s3-cold-volume-xhost-gate.md)                                                   | Accepted                     | 2026-12-26 |
 | [DR-0085: The DolphinDB Automatic Tiered-Storage Check Not Observed in Cluster Mode in 80 Minutes](dr-0085-dolphindb-tiered-cluster-check.md)                                     | Accepted                     | 2026-12-27 |
 | [DR-0086: The DolphinDB Automatic Tiered-Storage Check Still Not Observed in 125 Minutes Across Two Hour Boundaries in Cluster Mode](dr-0086-dolphindb-tiered-auto-check-125m.md) | Accepted                     | 2026-12-27 |
-| [DR-0087: Zitadel as the First-Phase OIDC Provider and the First-Phase Multi-Team Isolation Model](dr-0087-zitadel-oidc-multi-team.md)                                            | Accepted, updated by DR-0088 | 2026-12-27 |
+| [DR-0087: Zitadel as the First-Phase OIDC Provider and the First-Phase Multi-Team Isolation Model](dr-0087-zitadel-oidc-multi-team.md)                                            | Accepted, updated by DR-0088, DR-0089 | 2026-12-27 |
 | [DR-0088: Zitadel Organizations, User Metadata and Actions v2 Claim Mapping Measured](dr-0088-zitadel-organizations-and-claims.md)                                                | Accepted                     | 2026-12-27 |
+| [DR-0089: A Thin WSGI Bridge Makes DolphinDB Client-Credentials Login Work Against Zitadel](dr-0089-dolphindb-oauth-bridge.md) | Accepted                     | 2026-12-27 |
 
 Accepted: in force. Superseded: a later record replaced it whole. Deprecated: no longer in force, with no successor. Rejected: a ruling not to adopt, in force. A record that updates another replaces or adds to a marked part of it.

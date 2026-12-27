@@ -232,8 +232,16 @@ Zitadel is the first-phase OIDC provider, run as a separate, unmodified service 
 HTTP; DR-0087 records the provider, the Organization-per-team model and the AGPL boundary.
 DolphinDB 3.00.6 reaches it through OAuth 2.0 only. A local probe showed that DolphinDB's
 client-credentials `oauthLogin` sends no scope and Zitadel refuses the request for the missing
-scope, while Zitadel's userinfo endpoint returns `preferred_username` for a scoped token, so the
-client-credentials path needs a thin bridge that adds the scope to the token exchange.
+scope, while Zitadel's userinfo endpoint returns `preferred_username` for a scoped token.
+`di_effect_governance.identity.dolphindb_oauth_bridge.DolphinDBOAuthBridge` is that thin
+bridge: a WSGI app whose `/token` path forwards DolphinDB's form POST with the scope
+`openid profile urn:zitadel:iam:user:resourceowner` added when the request has none, and whose
+`/userinfo` path forwards the bearer GET to the userinfo endpoint. `profile` is required for
+`preferred_username`; without it DolphinDB refuses with `request userName failed`. DolphinDB
+points `oauthTokenUri` at the bridge `/token` path and `oauthUserUri` at `/userinfo`. The
+bridge only forwards: it makes no authorization decision, logs no request body, refuses other
+paths and methods, and returns 502 when the upstream is unreachable. DR-0089 records the
+measured requests and scope.
 
 `di_effect_governance.policy.declaration` holds the Git policy list. A `PolicyRule` has a unique
 `rule_id`, a required `team`, a `subject`, one or more `actions` (`discover`, `read`, `write`,
