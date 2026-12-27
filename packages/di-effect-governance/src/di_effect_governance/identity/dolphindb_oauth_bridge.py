@@ -16,7 +16,8 @@ import urllib.request
 from collections.abc import Callable
 from collections.abc import Iterable
 from http import HTTPStatus
-from typing import Any, Protocol
+from typing import Any
+from typing import Protocol
 
 from attrs import frozen
 
