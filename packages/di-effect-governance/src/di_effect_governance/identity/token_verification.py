@@ -32,13 +32,17 @@ from di_effect_governance.runtime.integrations.registry import INTEGRATION_OIDC
 # Types and Constants
 # ============================================================================
 
-__all__ = ("TokenVerificationError", "TokenVerifier")
+__all__ = ("TokenVerificationError", "TokenVerifier", "UnknownSigningKeyError")
 
 _REQUIRED_CLAIMS = ("exp", "iss", "aud")
 
 
 class TokenVerificationError(ValueError):
     """Raised when an access token fails algorithm, signature, issuer, audience or expiry checks."""
+
+
+class UnknownSigningKeyError(TokenVerificationError):
+    """Raised when the token header's key id matches no signing key in the verifier's key set."""
 
 
 @frozen
@@ -124,7 +128,9 @@ class TokenVerifier:
         matches = [
             key for key in self.keys if key.get("kid") == kid and key.get("use") in (None, "sig")
         ]
-        if len(matches) != 1:
+        if not matches:
+            raise UnknownSigningKeyError(f"token key id {kid!r} matches no signing key")
+        if len(matches) > 1:
             raise TokenVerificationError(
                 f"token key id {kid!r} matches {len(matches)} signing keys"
             )

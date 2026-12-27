@@ -8,6 +8,7 @@ date: 2026-12-27
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0087
+  updated_by: [DR-0092]
 ---
 
 # DR-0091: OIDC Access Tokens Verify Against the Provider JWKS Before the Kit Maps Their Claims
@@ -92,6 +93,11 @@ host, and PyJWT 2.15.1 with cryptography. The ignored local evidence directory
 `probe-results.json`; the probe's containers, network and secret files were removed after the
 run. Facts read: the Zitadel discovery, JWKS and token responses and PyJWT's verification
 results.
+
+The gateway edge verifies through this verifier with a cached JWKS by
+[DR-0092](dr-0092-gateway-edge-http.md): `GatewayEdge` fetches discovery and the key
+set, reloads it for an unknown `kid` (raised as `UnknownSigningKeyError`) at most once
+per cooldown, and serves the read gateway over WSGI. (Added to by DR-0092.)
 
 Revisit when Zitadel signs access tokens with another algorithm or changes the claim names;
 when key rotation while tokens are in flight or token introspection is built; or when the
