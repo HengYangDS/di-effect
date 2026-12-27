@@ -19,6 +19,7 @@ from di_effect_governance.identity.claims import ClaimContract
 from di_effect_governance.identity.principals import Principal
 from di_effect_governance.identity.token_verification import TokenVerificationError
 from di_effect_governance.identity.token_verification import TokenVerifier
+from di_effect_governance.identity.token_verification import UnknownSigningKeyError
 from di_effect_governance.runtime.integrations.registry import INTEGRATION_OIDC
 
 # ============================================================================
@@ -218,3 +219,10 @@ def test_invalid_verifier_configuration_is_refused() -> None:
         TokenVerifier(issuer=ISSUER, audience=AUDIENCE, keys=(jwk,), algorithms=("RS256", "none"))
     with pytest.raises(ValueError, match="algorithm"):
         TokenVerifier(issuer=ISSUER, audience=AUDIENCE, keys=(jwk,), algorithms=("",))
+
+
+def test_an_unknown_signing_key_id_raises_the_unknown_key_error() -> None:
+    private, jwk = _key("key-1")
+
+    with pytest.raises(UnknownSigningKeyError):
+        _verifier(jwk).verify(_token(private, "key-2"))

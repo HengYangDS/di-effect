@@ -13,6 +13,7 @@ the authorization decision stays in `AgentReadGateway`, and the edge executes no
 # Imports
 # ============================================================================
 
+import http.client
 import json
 import threading
 import time
@@ -29,6 +30,7 @@ from typing import Protocol
 from attrs import field
 from attrs import frozen
 
+from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_governance.identity.claims import DEFAULT_CLAIM_CONTRACT
 from di_effect_governance.identity.claims import ClaimContract
 from di_effect_governance.identity.principals import Principal
@@ -47,6 +49,17 @@ __all__ = ("GatewayEdge",)
 _Environ = dict[str, Any]
 _ExcInfo = tuple[object, object, object] | None
 _Write = Callable[[bytes], object]
+_MAX_BODY_BYTES = 1_048_576
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse redirects so a provider fetch cannot leave the URL discovery named."""
+
+    def redirect_request(self, *_args: object, **_kwargs: object) -> None:
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirectHandler())
 
 
 class _StartResponse(Protocol):
@@ -88,14 +101,16 @@ class GatewayEdge:
     _lock: threading.Lock = field(init=False, factory=threading.Lock)
     _verifier: TokenVerifier | None = field(init=False, default=None)
     _fetched_at: float = field(init=False, default=0.0)
-    _attempted_at: float = field(init=False, default=0.0)
+    _attempted_at: float | None = field(init=False, default=None)
 
     def __attrs_post_init__(self) -> None:
         """Refuse an issuer or audience that could not reach or find the provider."""
         if not isinstance(self.issuer, str) or not self.issuer.strip():
             raise ValueError("issuer must be a non-empty string")
-        if urllib.parse.urlparse(self.issuer).scheme not in ("http", "https"):
+        issuer = self.issuer.strip().rstrip("/")
+        if urllib.parse.urlparse(issuer).scheme not in ("http", "https"):
             raise ValueError(f"issuer must use http or https: {self.issuer!r}")
+        object.__setattr__(self, "issuer", issuer)
         if not isinstance(self.audience, str) or not self.audience.strip():
             raise ValueError("audience must be a non-empty string")
         if self.ttl < 0 or self.refresh_cooldown < 0:
@@ -107,11 +122,13 @@ class GatewayEdge:
         method = environ.get("REQUEST_METHOD", "GET")
         if path not in ("/tables", "/read"):
             return _respond(start_response, HTTPStatus.NOT_FOUND, {"error": "not_found"})
-        if method != ("GET" if path == "/tables" else "POST"):
+        allowed = "GET" if path == "/tables" else "POST"
+        if method != allowed:
             return _respond(
                 start_response,
                 HTTPStatus.METHOD_NOT_ALLOWED,
                 {"error": "method_not_allowed"},
+                [("Allow", allowed)],
             )
         try:
             principal = self._principal(environ)
@@ -137,8 +154,8 @@ class GatewayEdge:
     ) -> Iterable[bytes]:
         """List the candidate tables the authenticated principal may discover or read."""
         query = urllib.parse.parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True)
-        purposes = [value for value in query.get("purpose", []) if value.strip()]
-        if len(purposes) != 1:
+        purposes = query.get("purpose", [])
+        if len(purposes) != 1 or not purposes[0].strip():
             return _respond(
                 start_response,
                 HTTPStatus.BAD_REQUEST,
@@ -167,6 +184,22 @@ class GatewayEdge:
         """Admit one gateway read for the authenticated principal."""
         try:
             length = int(environ.get("CONTENT_LENGTH") or 0)
+        except TypeError, ValueError:
+            length = -1
+        if length < 0:
+            return _respond(
+                start_response,
+                HTTPStatus.BAD_REQUEST,
+                {
+                    "error": "invalid_request",
+                    "detail": "Content-Length must be a non-negative integer",
+                },
+            )
+        if length > _MAX_BODY_BYTES:
+            return _respond(
+                start_response, HTTPStatus.CONTENT_TOO_LARGE, {"error": "payload_too_large"}
+            )
+        try:
             payload = json.loads(environ["wsgi.input"].read(length).decode("utf-8"))
         except TypeError, ValueError, UnicodeDecodeError, KeyError:
             payload = None
@@ -226,7 +259,7 @@ class GatewayEdge:
         try:
             return verifier.principal(token)
         except UnknownSigningKeyError:
-            if not self._refresh_for_rotation():
+            if not self._refresh_for_rotation(verifier):
                 raise _UnauthorizedError from None
             try:
                 return self._current_verifier().principal(token)
@@ -234,6 +267,8 @@ class GatewayEdge:
                 raise _UnauthorizedError from None
         except TokenVerificationError:
             raise _UnauthorizedError from None
+        except DependencyError:
+            raise _ProviderUnavailableError from None
 
     def _current_verifier(self) -> TokenVerifier:
         """Return the verifier for the cached key set, reloading it when expired."""
@@ -241,7 +276,7 @@ class GatewayEdge:
             now = self.clock()
             if self._verifier is not None and now - self._fetched_at < self.ttl:
                 return self._verifier
-            if self._verifier is None or now - self._attempted_at >= self.refresh_cooldown:
+            if self._attempted_at is None or now - self._attempted_at >= self.refresh_cooldown:
                 try:
                     self._load_keys(now)
                 except _ProviderUnavailableError:
@@ -252,11 +287,13 @@ class GatewayEdge:
                 raise _ProviderUnavailableError
             return verifier
 
-    def _refresh_for_rotation(self) -> bool:
+    def _refresh_for_rotation(self, stale: TokenVerifier) -> bool:
         """Reload the key set for an unknown token key id, at most once per cooldown."""
         with self._lock:
+            if self._verifier is not stale:
+                return True
             now = self.clock()
-            if now - self._attempted_at < self.refresh_cooldown:
+            if self._attempted_at is not None and now - self._attempted_at < self.refresh_cooldown:
                 return False
             try:
                 self._load_keys(now)
@@ -284,7 +321,7 @@ class GatewayEdge:
 
     def _fetch_keys(self) -> list[dict[str, object]]:
         """Return the provider's JWKS keys named by its discovery document."""
-        discovery = self._get_json(f"{self.issuer.rstrip('/')}/.well-known/openid-configuration")
+        discovery = self._get_json(f"{self.issuer}/.well-known/openid-configuration")
         if not isinstance(discovery, dict) or discovery.get("issuer") != self.issuer:
             raise _ProviderUnavailableError(
                 "discovery document does not name the configured issuer"
@@ -292,6 +329,11 @@ class GatewayEdge:
         jwks_uri = discovery.get("jwks_uri")
         if not isinstance(jwks_uri, str) or not jwks_uri:
             raise _ProviderUnavailableError("discovery document carries no jwks_uri")
+        if (
+            urllib.parse.urlparse(self.issuer).scheme == "https"
+            and urllib.parse.urlparse(jwks_uri).scheme != "https"
+        ):
+            raise _ProviderUnavailableError("an https issuer must name an https jwks_uri")
         document = self._get_json(jwks_uri)
         keys = document.get("keys") if isinstance(document, dict) else None
         if not isinstance(keys, list) or not keys:
@@ -311,10 +353,11 @@ class GatewayEdge:
             url, headers={"Accept": "application/json"}, method="GET"
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:  # noqa: S310
+            with _OPENER.open(request, timeout=self.timeout) as response:
                 return json.loads(response.read().decode("utf-8"))
         except (
             urllib.error.URLError,
+            http.client.HTTPException,
             TimeoutError,
             OSError,
             UnicodeDecodeError,

@@ -13,16 +13,23 @@ from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler
 from http.server import ThreadingHTTPServer
 from typing import Any
+from typing import NoReturn
+from typing import cast
 
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from jwt.algorithms import RSAAlgorithm
 
+import di_effect_governance.runtime.integrations.dependencies as governance_deps
+from di_effect_core.exceptions.resolution.optional import DependencyError
+from di_effect_core.optional.core import OptionalDependency
+from di_effect_core.optional.dependencies import OptionalDependencyProbe
 from di_effect_governance.policy.declaration import PolicyList
 from di_effect_governance.policy.declaration import PolicyRule
 from di_effect_governance.policy.gateway import AgentReadGateway
 from di_effect_governance.policy.gateway_edge import GatewayEdge
+from di_effect_governance.runtime.integrations.registry import INTEGRATION_OIDC
 
 # ============================================================================
 # Test Data
@@ -162,6 +169,7 @@ def _call(
     *,
     query: str = "",
     body: str = "",
+    content_length: str | None = None,
     authorization: str | None = None,
 ) -> tuple[str, dict[str, str], dict[str, Any]]:
     captured: dict[str, Any] = {}
@@ -169,7 +177,7 @@ def _call(
         "REQUEST_METHOD": method,
         "PATH_INFO": path,
         "QUERY_STRING": query,
-        "CONTENT_LENGTH": str(len(body)),
+        "CONTENT_LENGTH": str(len(body)) if content_length is None else content_length,
         "wsgi.input": io.BytesIO(body.encode("utf-8")),
     }
     if authorization is not None:
@@ -264,6 +272,10 @@ def test_bad_tokens_and_denied_requests_are_refused_by_status(
     assert _call(edge, "GET", "/tables")[0] == "401 Unauthorized"
 
     assert _call(edge, "GET", "/tables", authorization=bearer)[0] == "400 Bad Request"
+    assert (
+        _call(edge, "GET", "/tables", query="purpose=research&purpose=", authorization=bearer)[0]
+        == "400 Bad Request"
+    )
     status, _, body = _call(
         edge,
         "POST",
@@ -297,9 +309,19 @@ def test_bad_tokens_and_denied_requests_are_refused_by_status(
         assert status == "400 Bad Request", invalid
         assert body["error"] == "invalid_request"
 
-    assert _call(edge, "GET", "/read", authorization=bearer)[0] == "405 Method Not Allowed"
-    assert _call(edge, "POST", "/tables", authorization=bearer)[0] == "405 Method Not Allowed"
+    status, headers, _ = _call(edge, "GET", "/read", authorization=bearer)
+    assert (status, headers["Allow"]) == ("405 Method Not Allowed", "POST")
+    status, headers, _ = _call(edge, "POST", "/tables", authorization=bearer)
+    assert (status, headers["Allow"]) == ("405 Method Not Allowed", "GET")
     assert _call(edge, "GET", "/other", authorization=bearer)[0] == "404 Not Found"
+    assert (
+        _call(edge, "POST", "/read", content_length="-1", authorization=bearer)[0]
+        == "400 Bad Request"
+    )
+    assert (
+        _call(edge, "POST", "/read", content_length="2000000", authorization=bearer)[0]
+        == "413 Content Too Large"
+    )
 
 
 def test_a_rotated_signing_key_is_fetched_after_the_cooldown(
@@ -375,3 +397,102 @@ def test_invalid_edge_configuration_is_refused(provider: _Provider) -> None:
         }
         with pytest.raises(ValueError):
             GatewayEdge(**options)
+
+
+def test_a_duplicate_signing_key_id_is_refused_without_a_reload(provider: _Provider) -> None:
+    private, jwk = _key("key-1")
+    provider.keys = [jwk, dict(jwk)]
+    edge = _edge(provider)
+    status, _, _ = _call(
+        edge,
+        "GET",
+        "/tables",
+        query="purpose=research&candidate=curated.bars",
+        authorization="Bearer " + _token(private, "key-1", provider.base),
+    )
+    assert status == "401 Unauthorized"
+    assert provider.paths.count("/oauth/v2/keys") == 1
+
+
+def test_a_failed_key_load_waits_for_the_cooldown(provider: _Provider) -> None:
+    now = [1000.0]
+    private, jwk = _key("key-1")
+    provider.keys = [jwk]
+    provider.status = 500
+    edge = _edge(provider, clock=lambda: now[0], refresh_cooldown=30.0)
+    bearer = "Bearer " + _token(private, "key-1", provider.base)
+    query = "purpose=research&candidate=curated.bars"
+    assert (
+        _call(edge, "GET", "/tables", query=query, authorization=bearer)[0]
+        == "503 Service Unavailable"
+    )
+    assert len(provider.paths) == 1
+    assert (
+        _call(edge, "GET", "/tables", query=query, authorization=bearer)[0]
+        == "503 Service Unavailable"
+    )
+    assert len(provider.paths) == 1
+    provider.status = 200
+    now[0] += 31.0
+    assert _call(edge, "GET", "/tables", query=query, authorization=bearer)[0] == "200 OK"
+    assert provider.paths.count("/oauth/v2/keys") == 1
+
+
+def test_an_issuer_with_a_trailing_slash_is_normalized(provider: _Provider) -> None:
+    private, jwk = _key("key-1")
+    provider.keys = [jwk]
+    edge = GatewayEdge(
+        issuer=provider.base + "/", audience=AUDIENCE, gateway=AgentReadGateway(_policy())
+    )
+    status, _, _ = _call(
+        edge,
+        "GET",
+        "/tables",
+        query="purpose=research&candidate=curated.bars",
+        authorization="Bearer " + _token(private, "key-1", provider.base),
+    )
+    assert status == "200 OK"
+
+
+def test_a_missing_oidc_extra_is_reported_unavailable(
+    provider: _Provider, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class _Missing:
+        @property
+        def available(self) -> bool:
+            return False
+
+        @property
+        def version(self) -> str | None:
+            return None
+
+        def require(self, _feature: str = "") -> NoReturn:
+            raise DependencyError("missing")
+
+        def __enter__(self) -> NoReturn:
+            raise DependencyError("missing")
+
+        def __exit__(self, *_: object) -> None:
+            return None
+
+    dependencies = dict(governance_deps._GOVERNANCE_DEPENDENCIES)
+    probe = dependencies[INTEGRATION_OIDC]
+    dependencies[INTEGRATION_OIDC] = OptionalDependencyProbe(
+        dependency_id=probe.dependency_id,
+        distribution=probe.distribution,
+        import_path=probe.import_path,
+        optional_dependency=cast("OptionalDependency", _Missing()),
+    )
+    monkeypatch.setattr(governance_deps, "_GOVERNANCE_DEPENDENCIES", dependencies)
+    private, jwk = _key("key-1")
+    provider.keys = [jwk]
+    edge = _edge(provider)
+    status, _, body = _call(
+        edge,
+        "GET",
+        "/tables",
+        query="purpose=research",
+        authorization="Bearer " + _token(private, "key-1", provider.base),
+    )
+    assert status == "503 Service Unavailable"
+    assert body == {"error": "identity_provider_unavailable"}

@@ -28,25 +28,29 @@ the repository's stdlib WSGI app pattern. The edge that joins the two did not ex
 - **Bearer token to principal.** The `Authorization` header must be a `Bearer` token (scheme
   compared without case). The edge builds a `TokenVerifier` from its settings and the fetched
   keys and calls `principal(token)`; every `TokenVerificationError`, including a claim set the
-  mapper refuses, is 401 with a `WWW-Authenticate: Bearer` header. No token or header is logged.
-- **Discovery and cached key set.** The first authenticated request, and a request after the
-  cached keys are older than `ttl` (default 3600 seconds), fetch the issuer's
-  `/.well-known/openid-configuration`; the document's `issuer` must equal the configured
-  issuer and `jwks_uri` must be http or https. The JWKS document's `keys` list builds a new
-  verifier. Reloads happen under a lock. A failed reload keeps the cached keys in use; no
-  cached keys answers 503. Failed attempts are not repeated before `refresh_cooldown`.
+  mapper refuses, is 401 with a `WWW-Authenticate: Bearer` header, and a missing `oidc` extra
+  (`DependencyError`) is 503. No token or header is logged.
+- **Discovery and cached key set.** Construction strips a trailing slash from the issuer. The
+  first authenticated request, and a request after the cached keys are older than `ttl`
+  (default 3600 seconds), fetch the issuer's `/.well-known/openid-configuration`; the
+  document's `issuer` must equal the normalized issuer, and `jwks_uri` must be http or https
+  and https when the issuer is https. Redirects are refused by a no-redirect opener. The JWKS
+  document's `keys` list builds a new verifier. Reloads happen under a lock. A failed reload
+  keeps the cached keys in use; no cached keys answers 503. No attempt happens within
+  `refresh_cooldown` of an earlier attempt, successful or failed.
 - **Rotation on an unknown key id.** `TokenVerifier._signing_key` raises
   `UnknownSigningKeyError` when no signing key carries the token header's `kid`; a missing or
   duplicated `kid` stays a plain `TokenVerificationError`. The edge catches the subclass,
   reloads discovery and JWKS at most once per `refresh_cooldown` (default 30 seconds) and
   retries verification once; the cooldown bounds provider fetches an arbitrary-`kid` caller
-  can cause.
-- **Statuses.** 400 `invalid_request` for a missing or repeated purpose, a body that is not a
-  JSON object with string `table` and `purpose`, a non-string `read_mode`, or a gateway
-  `ValueError`; 401 `unauthorized`; 403 `access_denied` with the gateway's reason; 404
-  `not_found`; 405 `method_not_allowed`; 503 `identity_provider_unavailable`. Construction
-  refuses a blank or non-http(s) issuer, a blank audience, and negative `ttl` or
-  `refresh_cooldown`.
+  can cause. A concurrent request that finds the key set already reloaded retries with it.
+- **Statuses.** 400 `invalid_request` for a missing, blank or repeated purpose, a non-integer
+  or negative `Content-Length`, a body that is not a JSON object with string `table` and
+  `purpose`, a non-string `read_mode`, or a gateway `ValueError`; 413 `payload_too_large` for
+  a body over 1 MiB; 401 `unauthorized`; 403 `access_denied` with the gateway's reason; 404
+  `not_found`; 405 `method_not_allowed` with `Allow` (path and method are checked before
+  authentication); 503 `identity_provider_unavailable`. Construction refuses a blank or
+  non-http(s) issuer, a blank audience, and negative `ttl` or `refresh_cooldown`.
 - **Stdlib WSGI.** Like `DolphinDBOAuthBridge`, the edge is a callable object using
   `urllib.request` for the provider fetch and no web framework; PyJWT is reached only through
   `TokenVerifier` and its `oidc` extra.
@@ -65,9 +69,11 @@ the repository's stdlib WSGI app pattern. The edge that joins the two did not ex
 
 - Unit tests in `tests/unit/di_effect_governance/test_gateway_edge.py` with a stub provider
   server on 127.0.0.1 and generated RSA keys: a bearer token lists visible tables and admits a
-  read; bad tokens and denied requests get 401, 403, 400, 405 and 404; a rotated key is
+  read; bad tokens and denied requests get 401, 403, 400, 413, 405 and 404; a rotated key is
   fetched after the cooldown and not before; cached keys stay usable while the provider is
-  unreachable and a fresh edge answers 503; invalid configuration is refused. The token
-  verification tests cover `UnknownSigningKeyError`.
+  unreachable and a fresh edge answers 503; a failed initial load waits for the cooldown; a
+  duplicate key id is refused without a reload; a trailing-slash issuer is normalized; a
+  missing extra answers 503; invalid configuration is refused. The token verification tests
+  cover `UnknownSigningKeyError`.
 - `openspec validate --all --strict --json`, Ruff, the type check and the governance,
   vendor-import and optional-extras tests.

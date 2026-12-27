@@ -267,11 +267,12 @@ the provider JWKS and maps the token to a principal. `GET /tables` with the quer
 `POST /read` with a JSON object of `table`, `purpose` and optional `read_mode` returns the
 admitted read's table, mode, purpose and policy version. A missing or invalid token is 401 with
 a `WWW-Authenticate: Bearer` header, an `AccessDeniedError` from the gateway is 403, a bad
-query or body is 400, an unknown path is 404 and a wrong method is 405; the edge logs no
-token or header. On the first authenticated request and when the cached key set is older than
+query or body is 400, a body over 1 MiB is 413, an unknown path is 404 and a wrong method is
+405 with an `Allow` header; the edge logs no token or header. On the first authenticated request and when the cached key set is older than
 `ttl` (default 3600 seconds) the edge fetches the issuer's discovery document, requires it to
 name the same issuer, and fetches its `jwks_uri` key list; a failed reload keeps the cached
-keys in use and no keys at all is 503. When a token's `kid` matches no signing key the verifier
+keys in use, no keys at all is 503, and a failed attempt waits `refresh_cooldown` (default 30
+seconds) before the next one. When a token's `kid` matches no signing key the verifier
 raises `UnknownSigningKeyError`; the edge reloads discovery and JWKS and retries once, at most
 once per `refresh_cooldown` (default 30 seconds), and refuses the token if it is still unknown.
 The edge makes no authorization decision and executes no query. DR-0092 records the design;

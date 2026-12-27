@@ -29,3 +29,13 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, the type check and the governance, vendor-import and
       optional-extras tests. Done when all pass.
+
+## 6. Review fixes
+
+- [x] 6.1 Close the independent review findings. Done when a failed initial key load waits for
+      the cooldown, a missing extra answers 503, an oversized or negative Content-Length is
+      refused, an https issuer requires an https `jwks_uri` and redirects are refused, a
+      duplicate key id reloads nothing, the DR matches the path/method order, 405 carries
+      `Allow`, a trailing-slash issuer is normalized, a truncated provider response is 503
+      rather than an unhandled error, a concurrent rotation reuses the reloaded keys, a blank
+      repeated purpose is 400, and `UnknownSigningKeyError` has a test.
