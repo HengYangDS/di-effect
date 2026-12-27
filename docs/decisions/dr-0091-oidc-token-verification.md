@@ -2,7 +2,7 @@
 subject: di-effect:decision:oidc-token-verification
 role: decision
 state: canonical
-decision_id: DR-0090
+decision_id: DR-0091
 decision_status: accepted
 date: 2026-12-27
 relations:
@@ -10,7 +10,7 @@ relations:
   updates: DR-0087
 ---
 
-# DR-0090: OIDC Access Tokens Verify Against the Provider JWKS Before the Kit Maps Their Claims
+# DR-0091: OIDC Access Tokens Verify Against the Provider JWKS Before the Kit Maps Their Claims
 
 ## Context
 
@@ -69,8 +69,8 @@ principal; PyJWT, installed through the `oidc` extra, performs the cryptography.
 
 ## Consequences and Boundary
 
-DR-0087 is updated in part: `relations.updated_by` lists DR-0090, and the passage DR-0090 adds
-under Evidence and Revisit carries "(Added to by DR-0090.)" with its link; the rest of DR-0087
+DR-0087 is updated in part: `relations.updated_by` lists DR-0091, and the passage DR-0091 adds
+under Evidence and Revisit carries "(Added to by DR-0091.)" with its link; the rest of DR-0087
 stays in force. The Change `oidc-token-verification` adds the verifier, the `oidc` extra, the
 catalog and registry records, its tests, the data-platform requirement and the guide text. Out
 of scope and unproved: a gateway service or WSGI edge; discovery and JWKS fetching, caching and

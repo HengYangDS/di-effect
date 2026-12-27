@@ -2,8 +2,8 @@
 
 ## 1. Decision record
 
-- [x] 1.1 Write DR-0090 in the record form. Done when it records the measured Zitadel and PyJWT
-      facts, the verifier boundary, carries decision id DR-0090, status accepted, date
+- [x] 1.1 Write DR-0091 in the record form. Done when it records the measured Zitadel and PyJWT
+      facts, the verifier boundary, carries decision id DR-0091, status accepted, date
       2026-12-27, updates DR-0087, and has the five sections.
 
 ## 2. Kit model

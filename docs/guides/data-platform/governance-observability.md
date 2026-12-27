@@ -253,7 +253,7 @@ required `exp`, `iss`, `aud` and `sub` claims; `principal(token)` maps the verif
 `ValueError`. The verifier loads PyJWT through the `oidc` extra, fetches no discovery document
 or key set and makes no authorization decision; the edge fetches and caches the JWKS. A local
 Zitadel v4.23.2 probe measured its JWKS as RSA RS256 keys and its access token header as RS256
-with a matching `kid` (DR-0090).
+with a matching `kid` (DR-0091).
 
 `di_effect_governance.policy.declaration` holds the Git policy list. A `PolicyRule` has a unique
 `rule_id`, a required `team`, a `subject`, one or more `actions` (`discover`, `read`, `write`,

@@ -16,7 +16,7 @@ shape and verified a token with PyJWT 2.15.1.
   verified claims to one principal.
 - Add the `oidc` extra (`pyjwt[crypto]`) of `di-effect-governance`, its package catalog record,
   its governance integration record and its place in `all`.
-- Add DR-0090 recording the measured facts and the decision; DR-0087 is updated in part.
+- Add DR-0091 recording the measured facts and the decision; DR-0087 is updated in part.
 - Update the data-platform spec and the governance guide.
 
 ## Capabilities
@@ -37,7 +37,7 @@ None.
 - `packages/di-effect-governance/pyproject.toml`, `packages/di-effect-governance/README.md`,
   `pyproject.toml`, `uv.lock`, the optional catalog of `di-effect-core` and the governance
   integration registry.
-- `docs/decisions/dr-0090-oidc-token-verification.md` (new),
+- `docs/decisions/dr-0091-oidc-token-verification.md` (new),
   `docs/decisions/dr-0087-zitadel-oidc-multi-team.md`, `docs/decisions/README.md`,
   `docs/guides/data-platform/governance-observability.md`.
 - Out of scope: a gateway service or WSGI edge; discovery and JWKS fetching, caching and
