@@ -5,8 +5,8 @@ server.
 Usage: run `python -m di_effect_governance.policy.gateway_service --issuer URL --audience AUD
 --policy FILE [--host 127.0.0.1] [--port 8080]`.
 Boundary: process, argument and policy-file handling only; authentication and admission stay
-in `GatewayEdge` and `AgentReadGateway`, and the server is the standard library's
-single-process WSGI server with no TLS termination.
+in `GatewayEdge` and `AgentReadGateway`, and the server is the standard library's IPv4-only
+single-process WSGI server with no TLS termination and no access log.
 """
 
 # ============================================================================
@@ -21,6 +21,7 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
+from wsgiref.simple_server import WSGIRequestHandler
 from wsgiref.simple_server import WSGIServer
 from wsgiref.simple_server import make_server
 from wsgiref.types import WSGIApplication
@@ -40,6 +41,18 @@ __all__ = ("GatewayService", "build_service", "main", "parse_args")
 _PORT_RANGE = range(65536)
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+class _QuietHandler(WSGIRequestHandler):
+    """Request handler that writes no access line, so no query string reaches stderr."""
+
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002, ARG002
+        return None
+
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -56,6 +69,10 @@ class GatewayService:
         """Refuse a blank host or a port outside 0 to 65535."""
         if not isinstance(self.host, str) or not self.host.strip():
             raise ValueError("host must be a non-empty string")
+        host = self.host.strip()
+        if ":" in host:
+            raise ValueError("host must be an IPv4 address or name; IPv6 is not supported")
+        object.__setattr__(self, "host", host)
         if (
             not isinstance(self.port, int)
             or isinstance(self.port, bool)
@@ -65,13 +82,16 @@ class GatewayService:
 
     def server(self) -> WSGIServer:
         """Return the bound WSGI server; port 0 lets the operating system choose a port."""
-        return make_server(self.host, self.port, cast("WSGIApplication", self.edge))
+        return make_server(
+            self.host, self.port, cast("WSGIApplication", self.edge), handler_class=_QuietHandler
+        )
 
     def serve_forever(self) -> None:
         """Print the listening address as one JSON line, then serve requests until interrupted."""
         with self.server() as server:
             address = server.server_address
-            line = {"listening": f"http://{address[0]}:{address[1]}"}
+            host = "127.0.0.1" if address[0] == "0.0.0.0" else address[0]  # noqa: S104
+            line = {"listening": f"http://{host}:{address[1]}"}
             sys.stdout.write(json.dumps(line) + "\n")
             sys.stdout.flush()
             with contextlib.suppress(KeyboardInterrupt):
@@ -103,6 +123,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def build_service(args: argparse.Namespace) -> GatewayService:
     """Build the service from parsed arguments and the policy list file."""
+    if args.leeway < 0:
+        raise ValueError("leeway must not be negative")
+    if args.timeout <= 0:
+        raise ValueError("timeout must be positive")
     payload = json.loads(args.policy.read_text(encoding="utf-8"))
     if not isinstance(payload, Mapping):
         raise TypeError("policy list file must hold a JSON object")
@@ -120,8 +144,13 @@ def build_service(args: argparse.Namespace) -> GatewayService:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the gateway service until interrupted."""
-    service = build_service(parse_args(argv))
+    """Run the gateway service until interrupted; report configuration errors as one line."""
+    args = parse_args(argv)
+    try:
+        service = build_service(args)
+    except (OSError, ValueError, TypeError) as exc:
+        sys.stderr.write(f"gateway-service: {exc}\n")
+        return 2
     service.serve_forever()
     return 0
 

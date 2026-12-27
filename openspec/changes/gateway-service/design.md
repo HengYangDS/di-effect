@@ -22,8 +22,10 @@ port=8080)` binds `wsgiref.simple_server.make_server`; port 0 lets the operating
   a port. `serve_forever()` writes one JSON line with the listening URL to standard output and
   serves until interrupted. `python -m di_effect_governance.policy.gateway_service --issuer URL
 --audience AUD --policy FILE` accepts optional `--host`, `--port`, `--leeway`, `--ttl`,
-  `--refresh-cooldown` and `--timeout`. Construction refuses a blank host and a port outside
-  0 to 65535.
+  `--refresh-cooldown` and `--timeout`. Construction strips the host, refuses a blank host, an
+  IPv6 host and a port outside 0 to 65535. A wildcard bind prints `127.0.0.1`, the request
+  handler writes no access line, and a configuration error makes the process print one line to
+  standard error and exit with status 2.
 - **Policy list loader at its owner.** `PolicyRule.from_payload` and `PolicyList.from_payload`
   invert `to_payload`, refuse unknown keys and wrong types, and keep the rule validation of
   actions, condition keys and expiry.

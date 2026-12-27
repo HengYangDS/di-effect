@@ -30,19 +30,24 @@ library WSGI server.**
   `wsgiref.simple_server.make_server` to the host and port; port 0 lets the operating system
   choose a port. `server()` returns the bound server and `serve_forever()` writes one JSON
   line with the listening URL to standard output, then serves until interrupted. Construction
-  refuses a blank host and a port outside 0 to 65535 (a boolean port is refused).
+  strips surrounding spaces from the host, refuses a blank host, an IPv6 host (the server is
+  IPv4 only) and a port outside 0 to 65535 (a boolean port is refused). A wildcard bind
+  `0.0.0.0` prints `127.0.0.1` as the listening host. The request handler writes no access
+  line, so no query string reaches stderr.
 - **Module entry point.** `python -m di_effect_governance.policy.gateway_service --issuer URL
 --audience AUD --policy FILE` accepts optional `--host` (default 127.0.0.1), `--port`
   (default 8080), `--leeway`, `--ttl`, `--refresh-cooldown` and `--timeout` and passes them to
-  `GatewayEdge`. `--policy` names a JSON file shaped like `PolicyList.to_payload()`.
+  `GatewayEdge`. `--policy` names a JSON file shaped like `PolicyList.to_payload()`. A
+  negative leeway, a non-positive timeout, a missing or malformed policy file or an invalid
+  host or port makes the process write one error line to standard error and exit with status 2.
 - **Policy list loader.** `PolicyRule.from_payload` and `PolicyList.from_payload` in
   `declaration.py` invert `to_payload`: they refuse unknown keys and wrong types and keep the
   rule validation of actions, condition keys and expiry. The loader belongs to the policy list
   owner, so a later file or Git source uses the same schema.
 - **Boundary.** The service adds process, argument and policy-file handling only. Token
   verification stays in `TokenVerifier`, the authorization decision in `AgentReadGateway` and
-  HTTP handling in `GatewayEdge`; the server is the standard library's single-process WSGI
-  server with no TLS termination and no request logging.
+  HTTP handling in `GatewayEdge`; the server is the standard library's IPv4-only
+  single-process WSGI server with no TLS termination and no access log.
 - **Live measurement.** Against a real Zitadel v4.23.2 instance, a machine user with the
   `urn:di-effect:principal_kind` metadata value `service_account` and an Actions v2
   `rest_call` target whose webhook used the kit's `action_claims_response` issued an access

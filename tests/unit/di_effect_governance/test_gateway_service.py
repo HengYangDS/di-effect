@@ -18,6 +18,7 @@ import pytest
 from di_effect_governance.policy.declaration import PolicyList
 from di_effect_governance.policy.gateway_service import GatewayService
 from di_effect_governance.policy.gateway_service import build_service
+from di_effect_governance.policy.gateway_service import main
 from di_effect_governance.policy.gateway_service import parse_args
 from tests.unit.di_effect_governance.test_gateway_edge import AUDIENCE
 from tests.unit.di_effect_governance.test_gateway_edge import _key
@@ -74,8 +75,32 @@ def test_a_policy_list_round_trips_through_its_payload_and_refuses_bad_payloads(
         PolicyList.from_payload({"version": "v", "rules": ({**rule, "actions": "read"},)})
 
 
+def test_policy_rule_payload_validation_refuses_bad_rules_and_keeps_obligations() -> None:
+    rule = _policy().rules[0].to_payload()
+    with pytest.raises(TypeError, match="policy rule payload"):
+        PolicyList.from_payload({"version": "v", "rules": ("not-a-mapping",)})
+    with pytest.raises(ValueError, match="rule_id"):
+        PolicyList.from_payload(
+            {"version": "v", "rules": ({k: v for k, v in rule.items() if k != "rule_id"},)}
+        )
+    with pytest.raises(TypeError, match="conditions"):
+        PolicyList.from_payload({"version": "v", "rules": ({**rule, "conditions": None},)})
+    with pytest.raises(ValueError, match="unknown condition"):
+        PolicyList.from_payload(
+            {"version": "v", "rules": ({**rule, "conditions": {"colour": "red"}},)}
+        )
+    with pytest.raises(ValueError, match="expires_at"):
+        PolicyList.from_payload(
+            {"version": "v", "rules": ({**rule, "conditions": {"expires_at": "not-a-date"}},)}
+        )
+    loaded = PolicyList.from_payload(
+        {"version": "v", "rules": ({**rule, "obligations": ["mask-columns"]},)}
+    )
+    assert loaded.rules[0].obligations == ("mask-columns",)
+
+
 def test_the_service_serves_http_requests_on_a_real_socket(
-    provider: _Provider, tmp_path: Path
+    provider: _Provider, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     private, jwk = _key("key-1")
     provider.keys = [jwk]
@@ -97,6 +122,7 @@ def test_the_service_serves_http_requests_on_a_real_socket(
             urllib.request.urlopen(base + "/tables?purpose=research", timeout=10)
         assert raised.value.code == 401
         raised.value.close()
+        assert capsys.readouterr().err == ""
     finally:
         server.shutdown()
         server.server_close()
@@ -120,7 +146,10 @@ def test_the_module_entrypoint_runs_as_a_process_and_answers_over_http(
     )
     try:
         assert process.stdout is not None
-        listening = json.loads(process.stdout.readline())["listening"]
+        assert process.stderr is not None
+        line = process.stdout.readline()
+        assert line, process.stderr.read()
+        listening = json.loads(line)["listening"]
         request = urllib.request.Request(
             f"{listening}/tables?purpose=research&candidate=curated.bars",
             headers={"Authorization": "Bearer " + _token(private, "key-1", provider.base)},
@@ -149,3 +178,21 @@ def test_invalid_service_configuration_is_refused(provider: _Provider, tmp_path:
         GatewayService(edge=service.edge, port=True)
     with pytest.raises(ValueError):
         GatewayService(edge=service.edge, host="")
+    with pytest.raises(ValueError, match="IPv6"):
+        GatewayService(edge=service.edge, host="::1")
+    assert GatewayService(edge=service.edge, host=" 127.0.0.1 ").host == "127.0.0.1"
+    with pytest.raises(ValueError, match="leeway"):
+        build_service(parse_args(_args(provider, _policy_file(tmp_path), "--leeway", "-1")))
+    with pytest.raises(ValueError, match="timeout"):
+        build_service(parse_args(_args(provider, _policy_file(tmp_path), "--timeout", "0")))
+
+
+def test_main_reports_configuration_errors_as_one_line(
+    provider: _Provider, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"version": "v", "rules": (), "extra": 1}), encoding="utf-8")
+    assert main(_args(provider, bad)) == 2
+    assert "unknown policy list key" in capsys.readouterr().err
+    assert main(_args(provider, tmp_path / "missing.json")) == 2
+    assert "No such file" in capsys.readouterr().err

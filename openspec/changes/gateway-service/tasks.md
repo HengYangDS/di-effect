@@ -31,3 +31,11 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, the type check and the governance tests. Done when
       all pass.
+
+## 6. Review fixes
+
+- [x] 6.1 Close the independent review findings. Done when the request handler writes no
+      access line, a configuration error prints one line and exits 2, the subprocess test
+      reports startup stderr, the host is stripped and IPv6 refused, a wildcard bind prints
+      127.0.0.1, negative leeway and non-positive timeout are refused, and the loader's
+      remaining branches have tests.
