@@ -355,6 +355,9 @@ class GatewayEdge:
         try:
             with _OPENER.open(request, timeout=self.timeout) as response:
                 return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as error:
+            error.close()
+            raise _ProviderUnavailableError(f"provider answered {error.code}") from error
         except (
             urllib.error.URLError,
             http.client.HTTPException,
