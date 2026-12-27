@@ -1,0 +1,8 @@
+# Repository values for the paradigm parameters in the ETHOS contract (contracts/paradigm/paradigm.toml).
+# A higher value applies within the parameter's bound when its reason is stated here.
+
+[paradigm.size]
+index_nonblank_lines = 200
+
+[paradigm.size.reasons]
+index_nonblank_lines = "The decision index lists one row per decision record, as the docs registry requires, so its nonblank line count grows with every accepted record."
