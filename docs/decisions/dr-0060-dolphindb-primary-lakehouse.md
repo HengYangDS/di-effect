@@ -33,6 +33,7 @@ relations:
       DR-0083,
       DR-0084,
       DR-0085,
+      DR-0086,
     ]
 ---
 
@@ -358,3 +359,10 @@ setRetentionPolicy(db, 960, 0, 168) on a local cold volume, 80 minutes including
 boundary left the migration-band and deletion-band chunks READ_WRITE with no recovery task,
 the cold volume at 6 bytes, and only "Checking scheduled jobs [0]" in the data node log.
 (Added to by [DR-0085](dr-0085-dolphindb-tiered-cluster-check.md).)
+
+A second cluster run of the same automatic tiered-storage check on DolphinDB 3.00.6 crossed two
+UTC hour boundaries: for 125 minutes after setRetentionPolicy(db, 960, 0, 168) on one
+controller, one agent and one data node with a local cold volume, neither band's partition
+moved or was deleted, all three chunks stayed READ_WRITE, the cold directory held 6 bytes, and
+getScheduledJobs() was empty on the controller and the data node. (Added to by
+[DR-0086](dr-0086-dolphindb-tiered-auto-check-125m.md).)
