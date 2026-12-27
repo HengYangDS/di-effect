@@ -34,12 +34,12 @@ library WSGI server.**
   IPv4 only) and a port outside 0 to 65535 (a boolean port is refused). A wildcard bind
   `0.0.0.0` prints `127.0.0.1` as the listening host. The request handler writes no access
   line, so no query string reaches stderr.
-- **Module entry point.** `python -m di_effect_governance.policy.gateway_service --issuer URL
---audience AUD --policy FILE` accepts optional `--host` (default 127.0.0.1), `--port`
-  (default 8080), `--leeway`, `--ttl`, `--refresh-cooldown` and `--timeout` and passes them to
-  `GatewayEdge`. `--policy` names a JSON file shaped like `PolicyList.to_payload()`. A
-  negative leeway, a non-positive timeout, a missing or malformed policy file or an invalid
-  host or port makes the process write one error line to standard error and exit with status 2.
+- **Module entry point.** The module `di_effect_governance.policy.gateway_service` runs with
+  the required flags `--issuer`, `--audience` and `--policy` (a JSON policy list file) and the
+  optional flags `--host` (default 127.0.0.1), `--port` (default 8080), `--leeway`, `--ttl`,
+  `--refresh-cooldown` and `--timeout`, which it passes to `GatewayEdge`. A negative leeway, a
+  non-positive timeout, a missing or malformed policy file or an invalid host or port makes
+  the process write one error line to standard error and exit with status 2.
 - **Policy list loader.** `PolicyRule.from_payload` and `PolicyList.from_payload` in
   `declaration.py` invert `to_payload`: they refuse unknown keys and wrong types and keep the
   rule validation of actions, condition keys and expiry. The loader belongs to the policy list
