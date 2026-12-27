@@ -167,7 +167,7 @@ def test_a_verified_token_without_a_valid_principal_claim_is_refused() -> None:
         verifier.principal(_token(private, "key-1", **{KIND: "root"}))
 
     contract = ClaimContract(subject_claim="preferred_username")
-    custom = _token(private, "key-1", sub=None, **{"preferred_username": "alice"})
+    custom = _token(private, "key-1", sub=None, preferred_username="alice")
     mapped = _verifier(jwk, contract=contract).principal(custom)
     assert (mapped.subject, mapped.team, mapped.kind) == ("alice", "quant", "person")
 
