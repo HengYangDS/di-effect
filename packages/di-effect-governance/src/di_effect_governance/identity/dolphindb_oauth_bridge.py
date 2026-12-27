@@ -16,7 +16,7 @@ import urllib.request
 from collections.abc import Callable
 from collections.abc import Iterable
 from http import HTTPStatus
-from typing import Any
+from typing import Any, Protocol
 
 from attrs import frozen
 
@@ -33,7 +33,7 @@ _ExcInfo = tuple[object, object, object] | None
 _Write = Callable[[bytes], object]
 
 
-class _StartResponse:
+class _StartResponse(Protocol):
     """WSGI start_response callback shape."""
 
     def __call__(
