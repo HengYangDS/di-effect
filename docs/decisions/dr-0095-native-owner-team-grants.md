@@ -19,10 +19,10 @@ token and `GatewayEdge` and `GatewayService` serve reads per team (DR-0091 to DR
 policy list in Git carries one required team on every rule and `compile_grants` projects the
 same team-scoped grants to each native owner in `NATIVE_OWNERS`, but only the gateway owner
 consumes them: the gateway service loads the policy list payload. The Kubernetes, OpenMetadata
-and DolphinDB owners have no derivation from the policy list; DR-0087 records that team
-isolation on DolphinDB is a group per team compiled from the grants, and DR-0066 records that a
-deployment compiles the policy list to each native owner's grants while the kit keeps no
-provisioning client. On 2026-12-28 the owner continued the multi-team isolation work with the
+and DolphinDB owners have no derivation from the policy list; DR-0087 leaves provisioning
+grants to DolphinDB groups, OpenMetadata teams and Kubernetes namespaces out of scope, and
+DR-0066 records that a deployment compiles the policy list to each native owner's grants while
+the kit keeps no provisioning client. On 2026-12-28 the owner continued the multi-team isolation work with the
 remaining block, "authorization delivered to the native owners".
 
 ## Decision
@@ -33,12 +33,14 @@ gateway owner's declaration stays the policy list payload the gateway service al
 
 - **One team slug and one native name.** `team_slug` lowercases the team, turns each run of
   characters outside `a-z0-9` into one `-`, strips the ends and refuses an empty slug or one
-  longer than 40 characters. The native name of a team is the prefix `di-team-` and that slug
-  for all three owners. Two teams that reduce to the same slug keep the same native name in
+  longer than 22 characters: the 8-character prefix and the slug stay within the 30-character
+  DolphinDB group name and the 63-character Kubernetes Namespace name. The native name of a
+  team is the prefix `di-team-` and that slug for all three owners. Two teams that reduce to the same slug keep the same native name in
   both declarations, so the collision stays visible to the deployment.
 - **Kubernetes: one Namespace manifest per team.** `kubernetes_namespaces` returns one
   manifest per team with `apiVersion` `v1`, `kind` `Namespace`, `metadata.name` equal to the
-  native name and the label `di-effect/team` carrying the team string.
+  native name and the annotation `di-effect/team` carrying the team string (a label value
+  allows only letters, digits, `-`, `_` and `.`).
 - **OpenMetadata: one create-team payload per team.** `openmetadata_teams` returns the payload
   of the team endpoint with `name` equal to the native name, `displayName` the team string and
   `teamType` `Group`. Roles, policies and user memberships stay with OpenMetadata (DR-0051:
@@ -46,7 +48,9 @@ gateway owner's declaration stays the policy list payload the gateway service al
 - **DolphinDB: one group per team with mapped privileges.** `dolphindb_group_grants` returns
   one group per team named after the team, its privilege grants and the rule actions without a
   measured privilege. Only `read` maps to `TABLE_READ` and `write` to `TABLE_WRITE`, the two
-  privileges DR-0075 measured on DolphinDB 3.00.6; each privilege keeps the rule's resource
+  privileges DR-0075 measured on DolphinDB 3.00.6, and the group name, which accepts letters,
+  digits, hyphens and underscores, must start with a letter and holds at most 30 characters;
+  each privilege keeps the rule's resource
   unchanged as the DolphinDB object path, because the policy list names a table and the DFS path
   is a deployment binding. The other six actions are listed as unmapped and are not guessed.
 - **Teams come from the rules, in sorted order.** The projections take the sorted set of
@@ -88,9 +92,11 @@ Read on 2026-12-28 from the unit tests in
 Namespace, an OpenMetadata team and a DolphinDB group with the native name, the DolphinDB group
 maps `read` and `write` and lists the other actions as unmapped, a team that cannot form a slug
 is refused while a collision stays visible, and a policy list without rules yields no
-declaration. Facts read: the DR-0075 measurement of DolphinDB table-level read and write
-privileges and of group grants, the DR-0087 team model, and the OpenMetadata v2.1 team API
-documentation.
+declaration. A local DolphinDB 3.00.6 probe of `createGroup` on 2026-12-28 measured that a
+hyphenated name is accepted, a name of 30 characters is accepted and 31 is refused, and a name
+must start with a letter. Facts read: the DR-0075 measurement of DolphinDB table-level read and
+write privileges and of group grants, the DR-0087 team model, and the OpenMetadata v2.1 team
+API reference page at docs.open-metadata.org/v2.1.x/api-reference/teams-and-users/teams/create.
 
 Revisit when a deployment applies the declarations through a native API; when a DolphinDB
 privilege beyond table-level read and write is measured; when Kubernetes RBAC or OpenMetadata

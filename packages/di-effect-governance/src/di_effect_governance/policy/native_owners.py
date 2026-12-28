@@ -12,6 +12,7 @@ Boundary: pure projection only; no native API call and no runtime decision point
 
 import re
 from collections.abc import Mapping
+from types import MappingProxyType
 
 from attrs import frozen
 
@@ -23,16 +24,20 @@ from di_effect_governance.policy.declaration import PolicyRule
 # ============================================================================
 
 NATIVE_NAME_PREFIX = "di-team-"
-SLUG_MAX_LENGTH = 40
-KUBERNETES_TEAM_LABEL = "di-effect/team"
-DOLPHINDB_PRIVILEGES: Mapping[str, str] = {
-    "read": "TABLE_READ",
-    "write": "TABLE_WRITE",
-}
+# The native name is the 8-character prefix and the slug; a DolphinDB group name holds at most
+# 30 characters (measured on 3.00.6) and a Kubernetes Namespace name 63.
+SLUG_MAX_LENGTH = 22
+KUBERNETES_TEAM_ANNOTATION = "di-effect/team"
+DOLPHINDB_PRIVILEGES: Mapping[str, str] = MappingProxyType(
+    {
+        "read": "TABLE_READ",
+        "write": "TABLE_WRITE",
+    }
+)
 
 __all__ = (
     "DOLPHINDB_PRIVILEGES",
-    "KUBERNETES_TEAM_LABEL",
+    "KUBERNETES_TEAM_ANNOTATION",
     "NATIVE_NAME_PREFIX",
     "SLUG_MAX_LENGTH",
     "DolphinDBGroup",
@@ -83,7 +88,7 @@ def team_slug(team: str) -> str:
     return slug
 
 
-def kubernetes_namespaces(policy: PolicyList) -> tuple[Mapping[str, object], ...]:
+def kubernetes_namespaces(policy: PolicyList) -> tuple[dict[str, object], ...]:
     """Return one Kubernetes Namespace manifest per team, in sorted team order."""
     return tuple(
         {
@@ -91,14 +96,14 @@ def kubernetes_namespaces(policy: PolicyList) -> tuple[Mapping[str, object], ...
             "kind": "Namespace",
             "metadata": {
                 "name": _native_name(team),
-                "labels": {KUBERNETES_TEAM_LABEL: team},
+                "annotations": {KUBERNETES_TEAM_ANNOTATION: team},
             },
         }
         for team in _teams(policy)
     )
 
 
-def openmetadata_teams(policy: PolicyList) -> tuple[Mapping[str, object], ...]:
+def openmetadata_teams(policy: PolicyList) -> tuple[dict[str, object], ...]:
     """Return one OpenMetadata create-team payload per team, in sorted team order."""
     return tuple(
         {

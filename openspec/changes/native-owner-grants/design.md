@@ -8,9 +8,9 @@ rule and `compile_grants` projects the same team-scoped grants to the seven nati
 payload and `AgentReadGateway` admits per team (DR-0092, DR-0093). The `kubernetes`,
 `openmetadata` and `dolphindb` owners have no derivation from the policy list, so the team
 objects and their grants exist only as hand transcription in a deployment. DR-0087 records
-that a team is a Zitadel Organization and that team isolation on DolphinDB is a group per team
-compiled from the grants; DR-0066 records that the kit compiles the policy list and does not
-call the native owners.
+that a team is a Zitadel Organization and leaves provisioning grants to DolphinDB groups,
+OpenMetadata teams and Kubernetes namespaces out of scope; DR-0066 records that the kit
+compiles the policy list and does not call the native owners.
 
 ## Goals / Non-Goals
 
@@ -31,14 +31,17 @@ call the native owners.
 - **One team slug and one native name per owner.** A team is a free-text string; the native
   owners have naming rules of their own. `team_slug(team)` lowercases the team, turns every
   run of characters outside `a-z0-9` into one `-`, strips leading and trailing `-`, and
-  refuses an empty result or one longer than 40 characters. The Kubernetes namespace and the
-  OpenMetadata team name are `di-team-<slug>`; the DolphinDB group is `di-team-<slug>`. A
+  refuses an empty result or one longer than 22 characters: the 8-character prefix and the
+  slug stay within the 30-character DolphinDB group name and the 63-character Kubernetes
+  Namespace name. The Kubernetes namespace and the OpenMetadata team name are `di-team-<slug>`;
+  the DolphinDB group is `di-team-<slug>`. A
   different team that reduces to the same slug is a collision the deployment sees as a
   duplicate name in the declaration list.
 - **Kubernetes: one Namespace manifest per team.** `kubernetes_namespaces(policy)` returns
   one manifest per team: `apiVersion` `v1`, `kind` `Namespace`, `metadata.name`
-  `di-team-<slug>` and the label `di-effect/team: <team>`. The first phase gives each team
-  its own namespace only; RBAC roles and bindings are out of scope.
+  `di-team-<slug>` and the annotation `di-effect/team: <team>` (a label value allows only
+  letters, digits, `-`, `_` and `.`, so the free-text team goes in an annotation). The first
+  phase gives each team its own namespace only; RBAC roles and bindings are out of scope.
 - **OpenMetadata: one team payload per team.** `openmetadata_teams(policy)` returns the
   create-team payload of one team per team: `name` `di-team-<slug>`, `displayName` the team
   string and `teamType` `Group`. Roles, policies and user memberships are out of scope
@@ -49,7 +52,8 @@ call the native owners.
   `TABLE_WRITE`; the other actions have no measured native privilege and are listed as unmapped
   rather than guessed. A privilege grant carries the rule's `resource` unchanged as the
   DolphinDB object path, because the policy list names a table and the DolphinDB table path is
-  a deployment binding.
+  a deployment binding. A probe on DolphinDB 3.00.6 measured that a group name accepts letters,
+  digits, hyphens and underscores, must start with a letter and holds at most 30 characters.
 - **Teams come from the rules.** The set of teams is the sorted set of `rule.team` over the
   policy list; a policy list with no rules yields no declarations. A declaration never carries
   a row or column filter or a purpose condition: those stay at the gateway edge.

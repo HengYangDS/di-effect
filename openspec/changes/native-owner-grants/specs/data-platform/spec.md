@@ -15,7 +15,7 @@ the policy list payload.
 - GIVEN a policy list with two teams and their rules
 - WHEN the three projections run
 - THEN each MUST return one declaration per team in sorted team order named di-team-<slug>, the
-  Kubernetes manifest MUST carry the team label, and the OpenMetadata team payload MUST carry
+  Kubernetes manifest MUST carry the team annotation, and the OpenMetadata team payload MUST carry
   the team as displayName and the Group team type
 - Acceptance:
   tests/unit/di_effect_governance/test_native_owners.py::test_each_team_projects_to_a_kubernetes_namespace_openmetadata_team_and_dolphindb_group
@@ -31,7 +31,7 @@ the policy list payload.
 
 #### Scenario: A team that cannot form a slug is refused and a collision stays visible
 
-- GIVEN teams that reduce to an empty slug or to a slug longer than 40 characters, and two
+- GIVEN teams that reduce to an empty slug or to a slug longer than 22 characters, and two
   teams that reduce to the same slug
 - WHEN a projection runs
 - THEN the invalid teams MUST be refused and the colliding pair MUST both appear with the same

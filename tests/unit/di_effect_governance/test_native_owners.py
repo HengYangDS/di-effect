@@ -8,7 +8,7 @@ import pytest
 
 from di_effect_governance.policy.declaration import PolicyList
 from di_effect_governance.policy.declaration import PolicyRule
-from di_effect_governance.policy.native_owners import KUBERNETES_TEAM_LABEL
+from di_effect_governance.policy.native_owners import KUBERNETES_TEAM_ANNOTATION
 from di_effect_governance.policy.native_owners import dolphindb_group_grants
 from di_effect_governance.policy.native_owners import kubernetes_namespaces
 from di_effect_governance.policy.native_owners import openmetadata_teams
@@ -41,14 +41,24 @@ def test_each_team_projects_to_a_kubernetes_namespace_openmetadata_team_and_dolp
         _rule("quant-reads", "Quant Team", ("read",)),
         _rule("platform-reads", "platform", ("read",)),
     )
-    namespaces = kubernetes_namespaces(policy)
-    assert [namespace["metadata"]["name"] for namespace in namespaces] == [
-        "di-team-quant-team",
-        "di-team-platform",
-    ]
-    assert namespaces[0]["apiVersion"] == "v1"
-    assert namespaces[0]["kind"] == "Namespace"
-    assert namespaces[0]["metadata"]["labels"] == {KUBERNETES_TEAM_LABEL: "Quant Team"}
+    assert kubernetes_namespaces(policy) == (
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "name": "di-team-quant-team",
+                "annotations": {KUBERNETES_TEAM_ANNOTATION: "Quant Team"},
+            },
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "name": "di-team-platform",
+                "annotations": {KUBERNETES_TEAM_ANNOTATION: "platform"},
+            },
+        },
+    )
     teams = openmetadata_teams(policy)
     assert [team["name"] for team in teams] == ["di-team-quant-team", "di-team-platform"]
     assert teams[0] == {
@@ -78,18 +88,38 @@ def test_dolphindb_groups_map_measured_privileges_and_list_unmapped_actions() ->
 
 
 def test_a_team_yielding_an_invalid_slug_is_refused_and_a_collision_stays_visible() -> None:
-    for team in ("", "---", "中文", "a" * 41):
+    assert team_slug("a" * 22) == "a" * 22
+    with pytest.raises(ValueError, match="slug"):
+        team_slug("")
+    for team in ("---", "中文", "a" * 23):
         with pytest.raises(ValueError, match="slug"):
             team_slug(team)
+        bad = _policy(_rule("x", team, ("read",)))
+        for projection in (kubernetes_namespaces, openmetadata_teams, dolphindb_group_grants):
+            with pytest.raises(ValueError, match="slug"):
+                projection(bad)
     policy = _policy(
         _rule("alpha", "Quant-One", ("read",)),
         _rule("beta", "quant_one", ("read",)),
     )
-    namespaces = kubernetes_namespaces(policy)
-    assert [namespace["metadata"]["name"] for namespace in namespaces] == [
-        "di-team-quant-one",
-        "di-team-quant-one",
-    ]
+    assert kubernetes_namespaces(policy) == (
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "name": "di-team-quant-one",
+                "annotations": {KUBERNETES_TEAM_ANNOTATION: "Quant-One"},
+            },
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {
+                "name": "di-team-quant-one",
+                "annotations": {KUBERNETES_TEAM_ANNOTATION: "quant_one"},
+            },
+        },
+    )
 
 
 def test_a_policy_list_without_rules_yields_no_declarations() -> None:

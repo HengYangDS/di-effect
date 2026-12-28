@@ -30,3 +30,11 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, the type check and the governance tests. Done when all
       pass.
+
+## 6. Review fixes
+
+- [x] 6.1 Close the independent review findings. Done when the Kubernetes team string is in
+      `metadata.annotations` (a label value refuses free text), the DolphinDB group name limit
+      is measured and the slug maximum is 22, the projections themselves refuse an invalid
+      team, the tests avoid subscripting an object, and DR-0095 no longer attributes to
+      DR-0087 a rule it does not state.

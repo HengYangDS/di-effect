@@ -292,8 +292,8 @@ tampered tokens got 401.
 `di_effect_governance.policy.native_owners` projects the policy list's teams to the native
 team declarations of the Kubernetes, OpenMetadata and DolphinDB owners. `team_slug` lowercases a
 team, turns each run of characters outside `a-z0-9` into one `-`, strips the ends and refuses an
-empty slug or one longer than 40 characters; the native name of a team is `di-team-` and that
-slug. `kubernetes_namespaces` returns one Namespace manifest per team with the label
+empty slug or one longer than 22 characters; the native name of a team is `di-team-` and that
+slug. `kubernetes_namespaces` returns one Namespace manifest per team with the annotation
 `di-effect/team`; `openmetadata_teams` returns one create-team payload per team with `teamType`
 `Group`; `dolphindb_group_grants` returns one group per team with its privilege grants, mapping
 only `read` to `TABLE_READ` and `write` to `TABLE_WRITE` (the privileges DR-0075 measured) and
