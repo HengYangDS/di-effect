@@ -2,7 +2,7 @@
 subject: di-effect:decision:native-owner-team-grants
 role: decision
 state: canonical
-decision_id: DR-0094
+decision_id: DR-0095
 decision_status: accepted
 date: 2026-12-28
 relations:
@@ -10,7 +10,7 @@ relations:
   updates: DR-0087
 ---
 
-# DR-0094: The Policy List Projects Its Teams to the Native Owners' Team Declarations
+# DR-0095: The Policy List Projects Its Teams to the Native Owners' Team Declarations
 
 ## Context
 
@@ -72,8 +72,8 @@ gateway owner's declaration stays the policy list payload the gateway service al
 
 ## Consequences and Boundary
 
-DR-0087 is updated in part: `relations.updated_by` lists DR-0094, and the passage DR-0094 adds
-under Evidence and Revisit carries "(Added to by DR-0094.)" with its link; the rest of DR-0087
+DR-0087 is updated in part: `relations.updated_by` lists DR-0095, and the passage DR-0095 adds
+under Evidence and Revisit carries "(Added to by DR-0095.)" with its link; the rest of DR-0087
 stays in force. The Change `native-owner-grants` adds the projection module, its tests, the
 data-platform requirement and the guide text. Out of scope and unproved: calling the native
 owner APIs to apply the declarations; Kubernetes RBAC roles, bindings and service accounts;

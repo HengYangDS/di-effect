@@ -16,7 +16,7 @@ them by hand.
   native owner's team declaration: one Kubernetes Namespace per team, one OpenMetadata team per
   team and one DolphinDB group per team with the team's mapped privilege grants; the gateway
   edge keeps the policy list payload it already reads.
-- Add DR-0094 recording the decision; DR-0087 is updated in part.
+- Add DR-0095 recording the decision; DR-0087 is updated in part.
 - Update the data-platform spec and the governance guide.
 
 ## Capabilities
@@ -34,7 +34,7 @@ None.
 
 - `packages/di-effect-governance/src/di_effect_governance/policy/native_owners.py` (new).
 - `tests/unit/di_effect_governance/test_native_owners.py` (new).
-- `docs/decisions/dr-0094-native-owner-team-grants.md` (new), `docs/decisions/README.md`,
+- `docs/decisions/dr-0095-native-owner-team-grants.md` (new), `docs/decisions/README.md`,
   `docs/guides/data-platform/governance-observability.md`.
 - `openspec/changes/native-owner-grants/` (this change).
 - Out of scope: calling the native owner APIs (no provisioning client); Kubernetes RBAC roles

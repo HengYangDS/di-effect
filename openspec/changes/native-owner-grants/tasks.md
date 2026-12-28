@@ -2,10 +2,10 @@
 
 ## 1. Decision record
 
-- [x] 1.1 Write DR-0094 in the record form. Done when it records the native owner projections
+- [x] 1.1 Write DR-0095 in the record form. Done when it records the native owner projections
       (Kubernetes namespace, OpenMetadata team, DolphinDB group), the team slug and native
       naming, the mapped DolphinDB privileges, the boundary and the out-of-scope items, carries
-      decision id DR-0094, status accepted, date 2026-12-28 and five sections.
+      decision id DR-0095, status accepted, date 2026-12-28 and five sections.
 
 ## 2. Kit projection
 

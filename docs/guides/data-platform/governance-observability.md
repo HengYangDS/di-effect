@@ -299,7 +299,7 @@ slug. `kubernetes_namespaces` returns one Namespace manifest per team with the l
 only `read` to `TABLE_READ` and `write` to `TABLE_WRITE` (the privileges DR-0075 measured) and
 listing the other actions as unmapped. Teams come from the rules in sorted order, and the
 projections call no native API; the gateway owner's declaration stays the policy list payload
-the gateway service loads. DR-0094 records the design.
+the gateway service loads. DR-0095 records the design.
 
 `di_effect_governance.policy.declaration` holds the Git policy list. A `PolicyRule` has a unique
 `rule_id`, a required `team`, a `subject`, one or more `actions` (`discover`, `read`, `write`,
