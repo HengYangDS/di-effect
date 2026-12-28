@@ -14,7 +14,7 @@ the policy list payload.
 
 - GIVEN a policy list with two teams and their rules
 - WHEN the three projections run
-- THEN each MUST return one declaration per team in sorted team order named di-team-<slug>, the
+- THEN each MUST return one declaration per team in sorted team order named `di-team-<slug>`, the
   Kubernetes manifest MUST carry the team annotation, and the OpenMetadata team payload MUST carry
   the team as displayName and the Group team type
 - Acceptance:

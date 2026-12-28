@@ -96,7 +96,7 @@ declaration. A local DolphinDB 3.00.6 probe of `createGroup` on 2026-12-28 measu
 hyphenated name is accepted, a name of 30 characters is accepted and 31 is refused, and a name
 must start with a letter. Facts read: the DR-0075 measurement of DolphinDB table-level read and
 write privileges and of group grants, the DR-0087 team model, and the OpenMetadata v2.1 team
-API reference page at docs.open-metadata.org/v2.1.x/api-reference/teams-and-users/teams/create.
+API reference page at `docs.open-metadata.org/v2.1.x/api-reference/teams-and-users/teams/create`.
 
 Revisit when a deployment applies the declarations through a native API; when a DolphinDB
 privilege beyond table-level read and write is measured; when Kubernetes RBAC or OpenMetadata
