@@ -16,7 +16,7 @@ them by hand.
   native owner's team declaration: one Kubernetes Namespace per team, one OpenMetadata team per
   team and one DolphinDB group per team with the team's mapped privilege grants; the gateway
   edge keeps the policy list payload it already reads.
-- Add DR-0094 recording the decision; DR-0087 and DR-0093 are updated in part.
+- Add DR-0094 recording the decision; DR-0087 is updated in part.
 - Update the data-platform spec and the governance guide.
 
 ## Capabilities

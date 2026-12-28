@@ -289,6 +289,18 @@ worker count or request logging; token checks and the read decision stay in `Gat
 token was listed and admitted for an allowed table, denied with 403 for another, and missing or
 tampered tokens got 401.
 
+`di_effect_governance.policy.native_owners` projects the policy list's teams to the native
+team declarations of the Kubernetes, OpenMetadata and DolphinDB owners. `team_slug` lowercases a
+team, turns each run of characters outside `a-z0-9` into one `-`, strips the ends and refuses an
+empty slug or one longer than 40 characters; the native name of a team is `di-team-` and that
+slug. `kubernetes_namespaces` returns one Namespace manifest per team with the label
+`di-effect/team`; `openmetadata_teams` returns one create-team payload per team with `teamType`
+`Group`; `dolphindb_group_grants` returns one group per team with its privilege grants, mapping
+only `read` to `TABLE_READ` and `write` to `TABLE_WRITE` (the privileges DR-0075 measured) and
+listing the other actions as unmapped. Teams come from the rules in sorted order, and the
+projections call no native API; the gateway owner's declaration stays the policy list payload
+the gateway service loads. DR-0094 records the design.
+
 `di_effect_governance.policy.declaration` holds the Git policy list. A `PolicyRule` has a unique
 `rule_id`, a required `team`, a `subject`, one or more `actions` (`discover`, `read`, `write`,
 `export`, `correct`, `approve`, `waive`, `administer`), a `resource`, `conditions` (`purpose`,

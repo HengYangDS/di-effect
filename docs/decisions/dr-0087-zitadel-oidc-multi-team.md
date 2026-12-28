@@ -8,7 +8,7 @@ date: 2026-12-27
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0082
-  updated_by: [DR-0088, DR-0089, DR-0091]
+  updated_by: [DR-0088, DR-0089, DR-0091, DR-0094]
 ---
 
 # DR-0087: Zitadel as the First-Phase OIDC Provider and the First-Phase Multi-Team Isolation Model
@@ -111,3 +111,8 @@ The gateway edge verifies access tokens with
 [DR-0091](dr-0091-oidc-token-verification.md): the kit's `TokenVerifier` checks the JWKS
 signature, algorithm, issuer, audience and expiry and maps the verified claims to a principal;
 discovery and JWKS fetching stay at the edge. (Added to by DR-0091.)
+
+The policy list projects its teams to the native owners' team declarations with
+[DR-0094](dr-0094-native-owner-team-grants.md): Kubernetes Namespace manifests, OpenMetadata
+team payloads and DolphinDB groups with the mapped table-level privileges. (Added to by
+DR-0094.)
