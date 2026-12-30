@@ -324,11 +324,14 @@ subject means any principal of the rule's team, and there is no wildcard team.
   tests). A direct bucket read is always refused; `refuse_direct_bucket_read(uri)` refuses an
   object-storage or file path. The gateway is the kit's only guard: a caller that reads object
   storage directly bypasses the policy list.
-- `ControlledWriter(catalog, prefix, service_account)` admits a write only from a
-  `service_account` principal naming the writer and only under the declared prefix; any other
-  write, a path outside the prefix, or a path with an empty, `.` or `..` segment raises
-  `AccessDeniedError` (a `ValueError` for a malformed path). A trailing slash on the prefix is
-  dropped.
+- `ControlledWriter(catalog, prefix, service_account, purpose, policy_version, audit=None)`
+  admits a write only from a `service_account` principal naming the writer and only under the
+  declared prefix; any other write, a path outside the prefix, or a path with an empty, `.` or
+  `..` segment raises `AccessDeniedError` (a `ValueError` for a malformed path). A trailing
+  slash on the prefix is dropped. With an `audit` log it records one `AuditEvent` per write
+  decision: `allow` with the catalog, target, purpose and policy version of the declaration,
+  or `deny` with reason code `not_writer_account` or `outside_prefix`; a failed log write
+  refuses the write. DR-0098 records the design.
 - `AgentReadGateway(policy_list, at=None, audit=None)` records one `AuditEvent` per read
   decision in the `AuditLog` it is given and records nothing without one. An admitted read is
   `allow` with the principal's subject, team, actor, acting-on-behalf-of and auth method, the
@@ -344,8 +347,9 @@ alias and version, run id, pipeline IR hash, code version, parameters digest, in
 (`PinRef(catalog, snapshot_id)`), output snapshot, read mode, knowledge cutoff, purpose,
 environment, region, decision, policy version, matched rule, obligations, result, reason code,
 approval id and exception id. It has a fixed field set and no free-form payload, so raw row values
-cannot enter it. `find_audit_records` filters by subject, team, actor, purpose, policy version,
-read mode and the whole pin vector. `AuditLog(path=None)` is an append-only, thread-safe log
+cannot enter it. Its read mode belongs to a read record: a `read` record requires one, and a
+record of any other action, such as a write, carries none. `find_audit_records` filters by
+subject, team, actor, purpose, policy version, read mode and the whole pin vector. `AuditLog(path=None)` is an append-only, thread-safe log
 of `AuditEvent` records: without a path it keeps them in memory and filters through
 `find_audit_records`; with a path the file is the log and each record is one JSON line appended
 and flushed. The legacy `build_audit_event` payload stays.

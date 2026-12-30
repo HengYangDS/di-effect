@@ -8,7 +8,7 @@ date: 2026-12-30
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0092
-  updated_by: []
+  updated_by: [DR-0098]
 ---
 
 # DR-0097: The Gateway Records Each Read Decision in the Closed Audit Record
@@ -105,6 +105,10 @@ built without a file keeps its record in memory. Facts read: `policy/audit.py` (
 `find_audit_records`), `policy/gateway.py` (`AgentReadGateway.read`), `policy/gateway_http`
 (`edge.py`, `service.py`), and DR-0066, DR-0092 and DR-0093.
 
+The other minimal enforcement point records its write decisions in the same closed record by
+[DR-0098](dr-0098-writer-audit.md): `ControlledWriter.admit_write` records one `allow` or
+`deny` record per decision, and the record's read mode now belongs to a read record only.
+(Added to by DR-0098.)
+
 Revisit when an external audit sink or a durable audit store is built; when `/tables` or
-unauthenticated requests must be recorded; when `ControlledWriter` write decisions are
-audited; or when the service runs with several workers.
+unauthenticated requests must be recorded; or when the service runs with several workers.

@@ -52,11 +52,18 @@ class GatewayRead:
 
 @frozen
 class ControlledWriter:
-    """The one writer of a catalog: a service account under one prefix, with no other path."""
+    """The one writer of a catalog: a service account under one prefix, for one purpose.
+
+    It declares the purpose and policy version its write decisions are recorded under, and with
+    an ``audit`` log it records one closed audit record for every decision.
+    """
 
     catalog: str
     prefix: str
     service_account: str
+    purpose: str
+    policy_version: str
+    audit: AuditLog | None = None
 
     def __attrs_post_init__(self) -> None:
         """Validate the writer declaration."""
@@ -68,18 +75,59 @@ class ControlledWriter:
             "service_account",
             normalize_non_empty_str(self.service_account, field="service_account"),
         )
+        object.__setattr__(self, "purpose", normalize_non_empty_str(self.purpose, field="purpose"))
+        object.__setattr__(
+            self,
+            "policy_version",
+            normalize_non_empty_str(self.policy_version, field="policy_version"),
+        )
 
     def admit_write(self, principal: Principal, target: str) -> str:
         """Admit a write only from the writer's service account inside the declared prefix."""
         path = _normalize_path(target, "target")
         if principal.kind != "service_account" or principal.subject != self.service_account:
+            _record_decision(
+                self.audit,
+                principal,
+                action="write",
+                resource_type="catalog",
+                purpose=self.purpose,
+                policy_version=self.policy_version,
+                decision="deny",
+                dataset_id=self.catalog,
+                physical_binding=path,
+                reason_code="not_writer_account",
+            )
             raise AccessDeniedError(
                 f"only the controlled writer service account may write catalog {self.catalog}"
             )
         if not (path == self.prefix or path.startswith(f"{self.prefix}/")):
+            _record_decision(
+                self.audit,
+                principal,
+                action="write",
+                resource_type="catalog",
+                purpose=self.purpose,
+                policy_version=self.policy_version,
+                decision="deny",
+                dataset_id=self.catalog,
+                physical_binding=path,
+                reason_code="outside_prefix",
+            )
             raise AccessDeniedError(
                 f"write target {path!r} is outside the prefix {self.prefix!r} of {self.catalog}"
             )
+        _record_decision(
+            self.audit,
+            principal,
+            action="write",
+            resource_type="catalog",
+            purpose=self.purpose,
+            policy_version=self.policy_version,
+            decision="allow",
+            dataset_id=self.catalog,
+            physical_binding=path,
+        )
         return path
 
 
@@ -198,26 +246,18 @@ class AgentReadGateway:
         reason_code: str | None = None,
     ) -> None:
         """Record one closed read decision in the audit log, when the gateway has one."""
-        if self.audit is None:
-            return
-        self.audit.record(
-            build_audit_record(
-                subject=principal.subject,
-                team=principal.team,
-                actor=principal.actor,
-                acting_on_behalf_of=principal.on_behalf_of,
-                auth_method=principal.auth_method,
-                purpose=purpose,
-                policy_version=self.policy.version,
-                read_mode=read_mode,
-                input_pins=(),
-                action="read",
-                resource_type="table",
-                dataset_id=table,
-                decision=decision,
-                matched_rule_id=matched_rule_id,
-                reason_code=reason_code,
-            )
+        _record_decision(
+            self.audit,
+            principal,
+            action="read",
+            resource_type="table",
+            purpose=purpose,
+            policy_version=self.policy.version,
+            decision=decision,
+            read_mode=read_mode,
+            dataset_id=table,
+            matched_rule_id=matched_rule_id,
+            reason_code=reason_code,
         )
 
     def _at(self) -> datetime:
@@ -244,6 +284,46 @@ def _normalize_path(value: object, name: str) -> str:
     if any(segment in ("", ".", "..") for segment in segments):
         raise ValueError(f"{name} must be a relative path without empty, '.' or '..' segments")
     return text
+
+
+def _record_decision(  # noqa: PLR0913
+    audit: AuditLog | None,
+    principal: Principal,
+    *,
+    action: str,
+    resource_type: str,
+    purpose: str,
+    policy_version: str,
+    decision: str,
+    read_mode: str | None = None,
+    dataset_id: str | None = None,
+    physical_binding: str | None = None,
+    matched_rule_id: str | None = None,
+    reason_code: str | None = None,
+) -> None:
+    """Record one closed access decision in the audit log, when the boundary has one."""
+    if audit is None:
+        return
+    audit.record(
+        build_audit_record(
+            subject=principal.subject,
+            team=principal.team,
+            actor=principal.actor,
+            acting_on_behalf_of=principal.on_behalf_of,
+            auth_method=principal.auth_method,
+            purpose=purpose,
+            policy_version=policy_version,
+            read_mode=read_mode,
+            input_pins=(),
+            action=action,
+            resource_type=resource_type,
+            dataset_id=dataset_id,
+            physical_binding=physical_binding,
+            decision=decision,
+            matched_rule_id=matched_rule_id,
+            reason_code=reason_code,
+        )
+    )
 
 
 def _subject_matches(rule_subject: str, principal: Principal) -> bool:

@@ -108,6 +108,16 @@ def test_an_audit_record_refuses_invalid_values_and_has_no_open_payload() -> Non
         _record(auth_method="")
 
 
+def test_a_read_mode_belongs_to_a_read_record() -> None:
+    with pytest.raises(ValueError, match="read_mode"):
+        _record(read_mode=None)
+    with pytest.raises(ValueError):
+        _record(read_mode="magic")
+    write = _record(action="write", read_mode=None, dataset_id="lake_core")
+    assert write.read_mode is None
+    assert write.to_payload()["read_mode"] is None
+
+
 def test_an_audit_record_carries_the_team() -> None:
     record = _record(team=" research ")
     assert record.team == "research"

@@ -109,7 +109,8 @@ def build_audit_event(
 class AuditEvent:
     """The closed audit record; it carries identity, purpose, policy version, read mode and pins.
 
-    It has a fixed field set and no free-form payload, so raw row values cannot enter it.
+    It has a fixed field set and no free-form payload, so raw row values cannot enter it. The
+    read mode belongs to a read record: required for a read, absent for any other action.
     """
 
     event_id: str
@@ -132,7 +133,7 @@ class AuditEvent:
     parameters_digest: str | None
     input_pins: tuple[PinRef, ...]
     output_snapshot: int | None
-    read_mode: str
+    read_mode: str | None
     knowledge_cutoff: str | None
     purpose: str
     environment: str | None
@@ -150,8 +151,10 @@ class AuditEvent:
         """Validate the closed record."""
         if self.decision not in DECISIONS:
             raise ValueError(f"decision must be one of {', '.join(DECISIONS)}")
-        if self.read_mode not in READ_MODES:
+        if self.read_mode is not None and self.read_mode not in READ_MODES:
             raise ValueError(f"read_mode must be one of {', '.join(READ_MODES)}")
+        if self.read_mode is None and self.action.strip() == "read":
+            raise ValueError("a read record requires a read_mode")
         pins = tuple(self.input_pins)
         if any(not isinstance(pin, PinRef) for pin in pins):
             raise TypeError("input_pins must be PinRef entries")
@@ -226,8 +229,8 @@ def build_audit_record(  # noqa: PLR0913
     actor: str | None,
     purpose: str,
     policy_version: str,
-    read_mode: str,
     input_pins: Sequence[PinRef],
+    read_mode: str | None = None,
     action: str,
     resource_type: str,
     decision: str,

@@ -12,6 +12,7 @@ relations:
     - ../../packages/di-effect-governance/src/di_effect_governance/policy/audit.py
     - ../../packages/di-effect-governance/src/di_effect_governance/identity/principals.py
   updates: DR-0051
+  updated_by: [DR-0098]
 ---
 
 # DR-0066: Policy List, Minimal Gateway, Controlled Writer and the Audit Record
@@ -90,6 +91,12 @@ DR-0051 is updated as follows; all other items of DR-0051 stand.
   `policy/gateway.py`, `policy/audit.py`, `identity/principals.py`, `catalog/openmetadata.py`.
 - Tests: `tests/unit/di_effect_governance/test_policy_declaration.py`, `test_read_gateway.py`,
   `test_audit_records.py`, `test_principals.py`, `test_openmetadata_projection.py`.
+
+Both enforcement points record their decisions in the closed record: the read gateway by
+[DR-0097](dr-0097-gateway-read-audit.md) and the controlled writer by
+[DR-0098](dr-0098-writer-audit.md), which also makes the record's read mode a read-only field
+and gives the writer declaration its purpose and policy version. (Added to by DR-0098.)
+
 - Revisit if a policy decision point is needed for an enforcement point the kit does not own, if
   an identity provider client or token exchange is added, or if a row or column filter is moved
   into the kit's gateway.

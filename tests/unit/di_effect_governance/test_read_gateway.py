@@ -95,7 +95,11 @@ def test_a_direct_bucket_read_is_refused() -> None:
 
 def test_an_over_reaching_write_is_refused_and_the_writer_is_prefix_only() -> None:
     writer = ControlledWriter(
-        catalog="lake_core", prefix="curated/bars", service_account="service_account:lake-writer"
+        catalog="lake_core",
+        prefix="curated/bars",
+        service_account="service_account:lake-writer",
+        purpose="catalog_publication",
+        policy_version="2026-12-22.1",
     )
     principal = Principal(
         kind="service_account", subject="service_account:lake-writer", team="platform"
@@ -115,7 +119,11 @@ def test_an_over_reaching_write_is_refused_and_the_writer_is_prefix_only() -> No
     with pytest.raises(ValueError):
         writer.admit_write(principal, "curated/bars//part.parquet")
     trailing = ControlledWriter(
-        catalog="lake_core", prefix="curated/bars/", service_account="service_account:lake-writer"
+        catalog="lake_core",
+        prefix="curated/bars/",
+        service_account="service_account:lake-writer",
+        purpose="catalog_publication",
+        policy_version="2026-12-22.1",
     )
     assert trailing.admit_write(principal, "curated/bars/dt=2026-01-02/part.parquet") == (
         "curated/bars/dt=2026-01-02/part.parquet"
