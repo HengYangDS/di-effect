@@ -110,6 +110,6 @@ updated by DR-0102.)
 [DR-0102](dr-0102-kubernetes-team-provisioning.md) applies the projected Kubernetes Namespace
 manifests through kubectl with `apply_kubernetes_namespaces`. (Added to by DR-0102.)
 
-Revisit when a deployment applies the declarations through a native API; when a DolphinDB
-privilege beyond table-level read and write is measured; when Kubernetes RBAC or OpenMetadata
-roles enter; or when the native naming rule needs another form.
+Revisit when a deployment reconciles declarations removed from the policy list; when a
+DolphinDB privilege beyond table-level read and write is measured; when Kubernetes RBAC or
+OpenMetadata roles enter; or when the native naming rule needs another form.

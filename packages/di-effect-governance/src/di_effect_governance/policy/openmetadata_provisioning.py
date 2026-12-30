@@ -10,7 +10,6 @@ Boundary: no team hierarchy, roles, policies or memberships; no connection or to
 # Imports
 # ============================================================================
 
-import re
 from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
@@ -18,8 +17,7 @@ from typing import TYPE_CHECKING
 from attrs import frozen
 
 from di_effect_governance.catalog.openmetadata import openmetadata_answer
-from di_effect_governance.policy.native_owners import NATIVE_NAME_PREFIX
-from di_effect_governance.policy.native_owners import SLUG_MAX_LENGTH
+from di_effect_governance.policy.native_owners import is_native_name
 
 if TYPE_CHECKING:
     import httpx
@@ -35,8 +33,6 @@ __all__ = (
 
 _CREATED = 201
 _EXISTING = 200
-_MAX_NAME = len(NATIVE_NAME_PREFIX) + SLUG_MAX_LENGTH
-_SAFE_NAME = re.compile(rf"{re.escape(NATIVE_NAME_PREFIX)}[a-z0-9]+(?:-[a-z0-9]+)*")
 _TEAM_TYPE = "Group"
 
 
@@ -84,7 +80,7 @@ def _validated(team: Mapping[str, object]) -> dict[str, str]:
     name = team.get("name")
     display_name = team.get("displayName")
     team_type = team.get("teamType")
-    if not isinstance(name, str) or len(name) > _MAX_NAME or not _SAFE_NAME.fullmatch(name):
+    if not isinstance(name, str) or not is_native_name(name):
         raise ValueError(f"unsafe OpenMetadata team name {name!r}")
     if not isinstance(display_name, str) or not display_name.strip():
         raise ValueError(f"team {name!r} has no display name")

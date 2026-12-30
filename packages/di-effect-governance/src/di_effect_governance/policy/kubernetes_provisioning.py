@@ -12,15 +12,13 @@ Boundary: no Kubernetes client, kubeconfig or RBAC; no deletion of namespaces.
 # ============================================================================
 
 import json
-import re
 from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import Protocol
 
 from attrs import frozen
 
-from di_effect_governance.policy.native_owners import NATIVE_NAME_PREFIX
-from di_effect_governance.policy.native_owners import SLUG_MAX_LENGTH
+from di_effect_governance.policy.native_owners import is_native_name
 
 # ============================================================================
 # Types and Constants
@@ -32,8 +30,6 @@ __all__ = (
     "apply_kubernetes_namespaces",
 )
 
-_MAX_NAME = len(NATIVE_NAME_PREFIX) + SLUG_MAX_LENGTH
-_SAFE_NAME = re.compile(rf"{re.escape(NATIVE_NAME_PREFIX)}[a-z0-9]+(?:-[a-z0-9]+)*")
 _ACTIONS = ("created", "configured", "unchanged")
 
 
@@ -59,12 +55,12 @@ class KubernetesProvisioning:
 
 
 def apply_kubernetes_namespaces(
-    kubectl: KubectlRunner, namespaces: Sequence[Mapping[str, object]]
+    kubectl: KubectlRunner, manifests: Sequence[Mapping[str, object]]
 ) -> KubernetesProvisioning:
     """Apply each manifest once; kubectl's word decides created, configured or unchanged."""
-    manifests = tuple(_validated(manifest) for manifest in namespaces)
+    validated = tuple(_validated(manifest) for manifest in manifests)
     buckets: dict[str, list[str]] = {action: [] for action in _ACTIONS}
-    for name, manifest in manifests:
+    for name, manifest in validated:
         action = _action(name, kubectl.apply(manifest))
         buckets[action].append(name)
     return KubernetesProvisioning(
@@ -86,13 +82,18 @@ def _validated(manifest: Mapping[str, object]) -> tuple[str, str]:
     metadata = manifest.get("metadata")
     name = metadata.get("name") if isinstance(metadata, Mapping) else None
     annotations = metadata.get("annotations") if isinstance(metadata, Mapping) else None
-    if not isinstance(name, str) or len(name) > _MAX_NAME or not _SAFE_NAME.fullmatch(name):
+    if not isinstance(name, str) or not is_native_name(name):
         raise ValueError(f"unsafe Namespace name {name!r}")
     if not isinstance(annotations, Mapping) or not all(
         isinstance(key, str) and isinstance(value, str) for key, value in annotations.items()
     ):
         raise ValueError(f"Namespace {name!r} has no string annotations mapping")
-    return name, json.dumps(manifest)
+    canonical = {
+        "apiVersion": "v1",
+        "kind": "Namespace",
+        "metadata": {"name": name, "annotations": dict(annotations)},
+    }
+    return name, json.dumps(canonical)
 
 
 def _action(name: str, output: str) -> str:

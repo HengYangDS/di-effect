@@ -132,6 +132,27 @@ def test_an_unsafe_manifest_is_refused_before_any_apply() -> None:
             "kind": "Namespace",
             "metadata": {"name": "di-team-" + "a" * 40, "annotations": {}},
         },
+        {"apiVersion": "v1", "kind": "Namespace"},
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {"name": "di-team-no-annotations"},
+        },
+        {
+            "apiVersion": "v1beta1",
+            "kind": "Namespace",
+            "metadata": {"name": "di-team-old", "annotations": {}},
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {"name": 7, "annotations": {}},
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {"name": "di-team-" + "a" * 23, "annotations": {}},
+        },
     )
     for manifest in unsafe:
         cluster = _Cluster()
@@ -151,3 +172,82 @@ def test_an_unexpected_kubectl_answer_is_refused() -> None:
 
     with pytest.raises(RuntimeError, match="di-team-quant-team"):
         apply_kubernetes_namespaces(_Runner(), kubernetes_namespaces(_policy())[:1])
+
+
+def test_the_name_length_boundary_is_the_prefix_plus_the_slug_limit() -> None:
+    class _Runner:
+        def apply(self, manifest: str) -> str:
+            name = json.loads(manifest)["metadata"]["name"]
+            return f"namespace/{name} created"
+
+    longest = "di-team-" + "a" * 22
+    manifest = {
+        "apiVersion": "v1",
+        "kind": "Namespace",
+        "metadata": {"name": longest, "annotations": {}},
+    }
+    result = apply_kubernetes_namespaces(_Runner(), (manifest,))
+
+    assert result.created == (longest,)
+
+
+def test_extra_manifest_fields_do_not_reach_kubectl() -> None:
+    class _Runner:
+        def __init__(self) -> None:
+            self.seen: list[dict[str, object]] = []
+
+        def apply(self, manifest: str) -> str:
+            self.seen.append(json.loads(manifest))
+            name = json.loads(manifest)["metadata"]["name"]
+            return f"namespace/{name} created"
+
+    runner = _Runner()
+    manifest = {
+        "apiVersion": "v1",
+        "kind": "Namespace",
+        "metadata": {
+            "name": "di-team-quant",
+            "annotations": {"di-effect/team": "Quant"},
+            "labels": {"extra": "x"},
+        },
+        "spec": {"finalizers": ["kubernetes"]},
+    }
+
+    apply_kubernetes_namespaces(runner, (manifest,))
+
+    assert runner.seen == [
+        {
+            "apiVersion": "v1",
+            "kind": "Namespace",
+            "metadata": {"name": "di-team-quant", "annotations": {"di-effect/team": "Quant"}},
+        }
+    ]
+
+
+def test_an_answer_for_another_namespace_is_refused() -> None:
+    class _Runner:
+        def apply(self, manifest: str) -> str:
+            return "namespace/di-team-other created"
+
+    with pytest.raises(RuntimeError, match="di-team-quant-team"):
+        apply_kubernetes_namespaces(_Runner(), kubernetes_namespaces(_policy())[:1])
+
+
+def test_a_runner_error_midway_keeps_the_namespaces_already_applied() -> None:
+    class _Runner:
+        def __init__(self) -> None:
+            self.seen: list[str] = []
+
+        def apply(self, manifest: str) -> str:
+            name = json.loads(manifest)["metadata"]["name"]
+            self.seen.append(name)
+            if name == "di-team-platform":
+                raise RuntimeError("connection refused")
+            return f"namespace/{name} created"
+
+    runner = _Runner()
+
+    with pytest.raises(RuntimeError, match="connection refused"):
+        apply_kubernetes_namespaces(runner, kubernetes_namespaces(_policy()))
+
+    assert runner.seen == ["di-team-quant-team", "di-team-platform"]

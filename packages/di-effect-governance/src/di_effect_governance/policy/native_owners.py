@@ -43,12 +43,14 @@ __all__ = (
     "DolphinDBGroup",
     "DolphinDBPrivilegeGrant",
     "dolphindb_group_grants",
+    "is_native_name",
     "kubernetes_namespaces",
     "openmetadata_teams",
     "team_slug",
 )
 
 _SLUG_SEPARATOR = re.compile(r"[^a-z0-9]+")
+_NATIVE_NAME = re.compile(rf"{NATIVE_NAME_PREFIX}[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 # ============================================================================
@@ -86,6 +88,15 @@ def team_slug(team: str) -> str:
     if len(slug) > SLUG_MAX_LENGTH:
         raise ValueError(f"team {team!r} yields a slug longer than {SLUG_MAX_LENGTH} characters")
     return slug
+
+
+def is_native_name(name: object) -> bool:
+    """Return whether `name` is a team's native name: the prefix and a slug within the limit."""
+    return (
+        isinstance(name, str)
+        and len(name) <= len(NATIVE_NAME_PREFIX) + SLUG_MAX_LENGTH
+        and _NATIVE_NAME.fullmatch(name) is not None
+    )
 
 
 def kubernetes_namespaces(policy: PolicyList) -> tuple[dict[str, object], ...]:

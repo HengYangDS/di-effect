@@ -34,3 +34,10 @@
 
 - [x] 6.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
+
+## 7. Review fixes
+
+- [x] 7.1 Fix the independent review findings: send only the canonical manifest fields to
+      kubectl, share the native name check as `native_owners.is_native_name`, add the missing
+      refusal boundary and runner-error tests, name the parameter `manifests`, state the
+      `RuntimeError` scenario in the spec delta and update DR-0095's revisit trigger.

@@ -6,7 +6,8 @@
 
 The kit MUST apply the projected Kubernetes Namespace manifests through a kubectl runner: apply
 each manifest once and report the created, configured and unchanged namespaces. It MUST refuse a
-manifest outside its safe set before applying any.
+manifest outside its safe set before applying any, and raise `RuntimeError` when kubectl's
+answer is not a `namespace/<name>` line with one of the three words.
 
 #### Scenario: Namespaces are created and a re-run reports them unchanged
 
@@ -26,3 +27,11 @@ manifest outside its safe set before applying any.
 - THEN each MUST raise `ValueError` with the runner called no time
 - Acceptance:
   tests/unit/di_effect_governance/test_kubernetes_provisioning.py::test_an_unsafe_manifest_is_refused_before_any_apply
+
+#### Scenario: An unexpected kubectl answer raises RuntimeError
+
+- GIVEN a manifest and a runner whose output names another namespace or another word
+- WHEN the manifest is applied
+- THEN the call MUST raise `RuntimeError`
+- Acceptance:
+  tests/unit/di_effect_governance/test_kubernetes_provisioning.py::test_an_unexpected_kubectl_answer_is_refused
