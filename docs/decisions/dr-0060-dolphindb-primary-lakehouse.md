@@ -36,6 +36,7 @@ relations:
       DR-0086,
       DR-0090,
       DR-0094,
+      DR-0096,
     ]
 ---
 
@@ -382,3 +383,11 @@ local cold volume: after setRetentionPolicy(db, 960, 0, 168) alone, at 22:25:10 
 /coldclus24/20261215/gz to the cold volume, and at 22:51:34 UTC purgeOldPartitions dropped
 /coldclus24/20261111/gz; the cold volume held 197,549 bytes afterwards and the remaining rows
 stayed 10,000 per date. (Added to by [DR-0094](dr-0094-dolphindb-tiered-auto-cluster.md).)
+
+The automatic tiered-storage check was observed across two consecutive checks on a single-node
+DolphinDB 3.00.6 server with a local cold volume: after setRetentionPolicy(db, 960, 0, 168)
+alone, the check at 22:48:44 UTC on 2026-12-29 (range 2026.12.12T22 : 2026.12.22T21) moved 240
+partitions to the cold volume in one batch, purgeOldPartitions dropped 218 partitions at
+22:55:11 UTC, and the next check at 22:27:04 UTC on 2026-12-30 (range 2026.12.13T22 : 2026.12.23T21),
+after a server restart at 17:54 UTC, moved 24 partitions; the purge job ran hourly throughout.
+(Added to by [DR-0096](dr-0096-dolphindb-tiered-cadence.md).)
