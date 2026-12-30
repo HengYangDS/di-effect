@@ -313,6 +313,13 @@ the grants issued and the unmapped actions. Group names and resources must match
 `^[A-Za-z0-9_.:/-]+$` and a privilege must be `TABLE_READ` or `TABLE_WRITE`; anything else is
 refused with `ValueError` before any script runs. DR-0100 records the design.
 
+`di_effect_governance.policy.openmetadata_provisioning.apply_openmetadata_teams(client, teams)`
+applies the projected OpenMetadata team payloads through the REST API: it PUTs each payload to
+`/v1/teams` with a client from `openmetadata_client`, a 201 answer is reported as created and
+any other success as existing. A team name must be `di-team-<slug>`, its display name
+non-empty and its team type `Group`; anything else is refused with `ValueError` before any
+request. DR-0101 records the design.
+
 `di_effect_governance.policy.declaration` holds the Git policy list. A `PolicyRule` has a unique
 `rule_id`, a required `team`, a `subject`, one or more `actions` (`discover`, `read`, `write`,
 `export`, `correct`, `approve`, `waive`, `administer`), a `resource`, `conditions` (`purpose`,
