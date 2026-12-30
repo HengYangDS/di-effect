@@ -304,7 +304,7 @@ listing the other actions as unmapped. Teams come from the rules in sorted order
 projections call no native API; the gateway owner's declaration stays the policy list payload
 the gateway service loads. DR-0095 records the design.
 
-`di_effect_governance.policy.native_provisioning.apply_dolphindb_groups(session, groups)` applies
+`di_effect_governance.policy.dolphindb_provisioning.apply_dolphindb_groups(session, groups)` applies
 those DolphinDB declarations through a script runner: the caller passes a connected DolphinDB
 session. It reads `getGroupList()`, creates each missing group once, then re-issues
 every mapped `grant`; grants are idempotent on DolphinDB, so a re-run creates nothing and

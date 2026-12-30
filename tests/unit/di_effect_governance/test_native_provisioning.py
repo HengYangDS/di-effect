@@ -8,11 +8,11 @@ import pytest
 
 from di_effect_governance.policy.declaration import PolicyList
 from di_effect_governance.policy.declaration import PolicyRule
+from di_effect_governance.policy.dolphindb_provisioning import DolphinDBProvisioning
+from di_effect_governance.policy.dolphindb_provisioning import apply_dolphindb_groups
 from di_effect_governance.policy.native_owners import DolphinDBGroup
 from di_effect_governance.policy.native_owners import DolphinDBPrivilegeGrant
 from di_effect_governance.policy.native_owners import dolphindb_group_grants
-from di_effect_governance.policy.native_provisioning import DolphinDBProvisioning
-from di_effect_governance.policy.native_provisioning import apply_dolphindb_groups
 
 # ============================================================================
 # Private Helpers

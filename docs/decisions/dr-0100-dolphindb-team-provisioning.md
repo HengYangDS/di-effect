@@ -30,10 +30,11 @@ exist. RefId:S04001".
 
 ## Decision
 
-**The kit ships `di_effect_governance.policy.native_provisioning.apply_dolphindb_groups`, which
+**The kit ships `di_effect_governance.policy.dolphindb_provisioning.apply_dolphindb_groups`, which
 converges a DolphinDB server to the projected team groups through a caller-supplied script
 runner.**
 
+- **The module is named after its owner.** A second `native_*` module beside `native_owners` would form an undeclared prefix family, which the repository's prefix-family check refuses; `dolphindb_provisioning` names the owner it applies to.
 - **A one-method runner, no client dependency.** `ScriptRunner` is a protocol with
   `run(script) -> object`. The caller passes a connected DolphinDB session; the
   governance package imports no DolphinDB client and adds no extra. The runner is trusted to be

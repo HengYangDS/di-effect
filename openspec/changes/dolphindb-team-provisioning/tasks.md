@@ -34,9 +34,11 @@
 - [x] 6.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
 
-## 6. Review fixes
+## 7. Review fixes
 
-- [x] 6.2 Fix the independent review findings: restore the DR index legend paragraph
+- [x] 7.1 Fix the independent review findings: restore the DR index legend paragraph
       (README), derive the grant privilege set from `DOLPHINDB_PRIVILEGES`, add a created
       group to the present set, prove validation precedes execution with a valid group
       first, and align the live-probe task wording with DR-0100.
+- [x] 7.2 Rename the module to `dolphindb_provisioning` after the proof's repository isolation
+      test refused the undeclared `native_*` prefix family; update DR-0100 and the guide.
