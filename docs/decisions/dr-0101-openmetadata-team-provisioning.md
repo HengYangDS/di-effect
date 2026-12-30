@@ -20,7 +20,8 @@ declarations through a script runner. On 2026-12-30 the owner asked to continue 
 for OpenMetadata. The team API was measured on 2026-12-30 against OpenMetadata 2.1.1 in a
 fresh stack from `tools/openmetadata/docker-compose.openmetadata.yml` with the seeded admin
 account (`build/evidence/openmetadata-team-provisioning/probe_teams_results.json`):
-`PUT /api/v1/teams` with `{"name", "displayName", "teamType": "Group"}` answers 201 with the
+a `PUT` to `/api/v1/teams` with `{"name", "displayName", "teamType": "Group"}` answers 201
+with the
 team under the `Organization` parent and version 0.1; repeating the same PUT answers 200 with
 the same id and version; a PUT whose `displayName` changed answers 200 with version 0.2; a
 payload without `teamType` defaults to `Group`; the server answered 201 to a name with a space.
