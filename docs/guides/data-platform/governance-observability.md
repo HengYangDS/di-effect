@@ -304,6 +304,15 @@ listing the other actions as unmapped. Teams come from the rules in sorted order
 projections call no native API; the gateway owner's declaration stays the policy list payload
 the gateway service loads. DR-0095 records the design.
 
+`di_effect_governance.policy.native_provisioning.apply_dolphindb_groups(session, groups)` applies
+those DolphinDB declarations through a script runner: the caller passes a connected DolphinDB
+session. It reads `getGroupList()`, creates each missing group once, then re-issues
+every mapped `grant`; grants are idempotent on DolphinDB, so a re-run creates nothing and
+grants the same set. It returns a `DolphinDBProvisioning` with the created and existing groups,
+the grants issued and the unmapped actions. Group names and resources must match
+`^[A-Za-z0-9_.:/-]+$` and a privilege must be `TABLE_READ` or `TABLE_WRITE`; anything else is
+refused with `ValueError` before any script runs. DR-0100 records the design.
+
 `di_effect_governance.policy.declaration` holds the Git policy list. A `PolicyRule` has a unique
 `rule_id`, a required `team`, a `subject`, one or more `actions` (`discover`, `read`, `write`,
 `export`, `correct`, `approve`, `waive`, `administer`), a `resource`, `conditions` (`purpose`,

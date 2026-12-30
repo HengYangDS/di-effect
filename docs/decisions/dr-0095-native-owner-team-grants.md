@@ -8,6 +8,7 @@ date: 2026-12-28
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0087
+  updated_by: [DR-0100]
 ---
 
 # DR-0095: The Policy List Projects Its Teams to the Native Owners' Team Declarations
@@ -97,6 +98,10 @@ hyphenated name is accepted, a name of 30 characters is accepted and 31 is refus
 must start with a letter. Facts read: the DR-0075 measurement of DolphinDB table-level read and
 write privileges and of group grants, the DR-0087 team model, and the OpenMetadata v2.1 team
 API reference page at `docs.open-metadata.org/v2.1.x/api-reference/teams-and-users/teams/create`.
+
+[DR-0100](dr-0100-dolphindb-team-provisioning.md) applies the projected DolphinDB groups
+and grants through the DolphinDB API with `apply_dolphindb_groups`; the Kubernetes and
+OpenMetadata declarations stay unapplied. (Added to by DR-0100.)
 
 Revisit when a deployment applies the declarations through a native API; when a DolphinDB
 privilege beyond table-level read and write is measured; when Kubernetes RBAC or OpenMetadata
