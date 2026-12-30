@@ -26,3 +26,10 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
+
+## 6. Review fixes
+
+- [x] 6.1 Fix the independent review findings: install the signal handlers before forking and
+      reset them in the child, reap any exited child with `waitpid(-1)` and signal only live
+      pids, kill and reap already-forked children when a fork fails, and make the test assert
+      the recorded child pids are gone after termination.

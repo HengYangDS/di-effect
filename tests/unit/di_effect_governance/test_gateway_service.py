@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import contextlib
 import json
 import os
 import select
@@ -236,6 +237,7 @@ def test_workers_above_one_serve_requests_from_child_processes(
         stderr=subprocess.PIPE,
         text=True,
     )
+    children: list[int] = []
     try:
         assert process.stdout is not None
         assert process.stderr is not None
@@ -243,7 +245,6 @@ def test_workers_above_one_serve_requests_from_child_processes(
         assert line, process.stderr.read()
         listening = json.loads(line)["listening"]
         deadline = time.monotonic() + 10
-        children: list[int] = []
         while time.monotonic() < deadline:
             children = _children_of(process.pid)
             if len(children) == 2:
@@ -262,11 +263,20 @@ def test_workers_above_one_serve_requests_from_child_processes(
             assert json.loads(response.read()) == {"tables": ["curated.bars"]}
         process.terminate()
         process.wait(timeout=10)
-        deadline = time.monotonic() + 10
-        while time.monotonic() < deadline and _children_of(process.pid):
-            time.sleep(0.1)
-        assert _children_of(process.pid) == []
+        for child in children:
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                try:
+                    os.kill(child, 0)
+                except ProcessLookupError:
+                    break
+                time.sleep(0.1)
+            with pytest.raises(ProcessLookupError):
+                os.kill(child, 0)
     finally:
+        for child in children:
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(child, 9)
         if process.poll() is None:
             process.kill()
             process.wait(timeout=10)

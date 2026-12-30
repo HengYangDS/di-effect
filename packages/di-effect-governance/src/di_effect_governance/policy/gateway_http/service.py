@@ -126,13 +126,6 @@ class GatewayService:
     def _serve_workers(self, server: WSGIServer) -> None:
         """Fork the worker processes onto the bound socket and supervise them."""
         pids: list[int] = []
-        for _ in range(self.workers):
-            pid = os.fork()
-            if pid == 0:
-                with contextlib.suppress(KeyboardInterrupt):
-                    server.serve_forever()
-                os._exit(0)
-            pids.append(pid)
 
         def stop(_signum: int, _frame: object) -> None:
             for child in pids:
@@ -141,12 +134,36 @@ class GatewayService:
 
         previous = {sig: signal.signal(sig, stop) for sig in (signal.SIGINT, signal.SIGTERM)}
         try:
-            for child in pids:
-                with contextlib.suppress(ChildProcessError):
-                    os.waitpid(child, 0)
+            while len(pids) < self.workers:
+                try:
+                    pid = os.fork()
+                except OSError:
+                    stop(0, None)
+                    _reap(pids)
+                    raise
+                if pid == 0:
+                    for sig in previous:
+                        signal.signal(sig, signal.SIG_DFL)
+                    with contextlib.suppress(KeyboardInterrupt):
+                        server.serve_forever()
+                    os._exit(0)
+                pids.append(pid)
+            _reap(pids)
         finally:
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
+
+
+def _reap(pids: list[int]) -> None:
+    """Wait for every listed child, dropping each from the list as it is reaped."""
+    while pids:
+        try:
+            reaped, _status = os.waitpid(-1, 0)
+        except ChildProcessError:
+            pids.clear()
+            return
+        if reaped in pids:
+            pids.remove(reaped)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
