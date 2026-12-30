@@ -228,6 +228,16 @@ token by an Actions v2 `rest_call` target with an execution on the `preaccesstok
 at a local address needs the instance HTTP client deny list relaxed, and Actions v1 (an embedded
 script on the Complement Token flow) works but is sunset in ZITADEL V5.
 
+A human user logs in through the Zitadel authorization code flow (DR-0104): an authorization
+request to the provider's authorization endpoint redirects to the login UI, a session created
+through the session API with the user's login name and password is finalized into an
+authorization code, and the app exchanges the code for an ID token and an access token. When the
+app's access token type is JWT, both tokens are signed by the provider key and carry the same
+audience list, including the project id; the access token carries `jti` and the kind claim from
+the user's metadata through the Actions v2 webhook, while the ID token has no `jti`. The
+gateway verifier therefore requires a non-empty `jti` claim, so an ID token presented as an
+access token is refused.
+
 `di_effect_governance.identity.zitadel_actions.verify_action_signature` verifies an Actions v2
 webhook call before its payload is mapped. The call must carry the `Zitadel-Signature` header
 Zitadel sends (`t=<unix>,v1=<hex>`, as measured by DR-0103): the function recomputes HMAC-SHA256

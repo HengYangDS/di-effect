@@ -4,11 +4,11 @@ Responsibility: verify an OpenID Connect JWT access token against the provider J
 verified claims to one principal.
 Usage: construct `TokenVerifier` with the discovered issuer, the API audience and the JWKS keys,
 then call `principal(token)` or `verify(token)`.
-Boundary: algorithm, signature, issuer, audience and expiry checks plus principal mapping only;
-it fetches no discovery document or key set and makes no authorization decision. Configure
+Boundary: algorithm, signature, issuer, audience, expiry and `jti` checks plus principal mapping
+only; it fetches no discovery document or key set and makes no authorization decision. Configure
 `audience` with the API's project audience, never a login client id: a Zitadel ID token shares
-the issuer, the signing keys and the client-id audience and would otherwise pass as an access
-token.
+the issuer, the signing keys and, for a human login, the project audience, so the required
+`jti` claim is what keeps an ID token from passing as an access token.
 """
 
 # ============================================================================
@@ -34,7 +34,7 @@ from di_effect_governance.runtime.integrations.registry import INTEGRATION_OIDC
 
 __all__ = ("TokenVerificationError", "TokenVerifier", "UnknownSigningKeyError")
 
-_REQUIRED_CLAIMS = ("exp", "iss", "aud")
+_REQUIRED_CLAIMS = ("exp", "iss", "aud", "jti")
 
 
 class TokenVerificationError(ValueError):
@@ -111,6 +111,9 @@ class TokenVerifier:
             raise TokenVerificationError(
                 f"claim {self.contract.subject_claim!r} must be a non-empty string"
             )
+        jti = claims.get("jti")
+        if not isinstance(jti, str) or not jti.strip():
+            raise TokenVerificationError("claim 'jti' must be a non-empty string")
         return claims
 
     def principal(self, token: str) -> Principal:

@@ -142,6 +142,18 @@ def test_leeway_accepts_a_recently_expired_token() -> None:
     assert _verifier(jwk, leeway=60).verify(token)["sub"] == "person-alice"
 
 
+def test_an_id_token_without_a_jti_claim_is_refused() -> None:
+    private, jwk = _key("key-1")
+    verifier = _verifier(jwk)
+    id_like = _token(private, "key-1", jti=None, at_hash="hash", amr=["pwd"], azp="login-client")
+    with pytest.raises(TokenVerificationError, match="jti"):
+        verifier.verify(id_like)
+    with pytest.raises(TokenVerificationError, match="jti"):
+        verifier.verify(_token(private, "key-1", jti=" "))
+    with pytest.raises(TokenVerificationError, match="JWT ID"):
+        verifier.verify(_token(private, "key-1", jti=7))
+
+
 def test_a_rotated_key_set_selects_the_key_by_kid() -> None:
     first_private, first = _key("key-1")
     second_private, second = _key("key-2")

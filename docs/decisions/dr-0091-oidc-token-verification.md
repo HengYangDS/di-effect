@@ -8,7 +8,7 @@ date: 2026-12-27
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0087
-  updated_by: [DR-0092]
+  updated_by: [DR-0092, DR-0104]
 ---
 
 # DR-0091: OIDC Access Tokens Verify Against the Provider JWKS Before the Kit Maps Their Claims
@@ -102,3 +102,8 @@ per cooldown, and serves the read gateway over WSGI. (Added to by DR-0092.)
 Revisit when Zitadel signs access tokens with another algorithm or changes the claim names;
 when key rotation while tokens are in flight or token introspection is built; or when the
 gateway edge service is built.
+
+Human authorization code login is measured by
+[DR-0104](dr-0104-human-authorization-code-login.md): the human ID token carries the project
+audience too, so `TokenVerifier` now requires a non-empty `jti` claim, which Zitadel access
+tokens carry and ID tokens do not. (Added to by DR-0104.)
