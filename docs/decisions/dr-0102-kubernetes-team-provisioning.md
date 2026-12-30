@@ -37,8 +37,8 @@ which applies the projected Namespace manifests through a kubectl runner.**
   ships no kubeconfig handling.
 - **Apply every manifest once and read kubectl's word.** kubectl's apply is idempotent: it
   creates a missing namespace, leaves an identical one unchanged and configures a changed
-  annotation. The output's last line must read "namespace/<name> <action>" with the manifest's
-  name and the action "created", "configured" or "unchanged"; anything else raises
+  annotation. The output's last line must read "namespace/" then the manifest's name then the
+  action "created", "configured" or "unchanged"; anything else raises
   `RuntimeError`. The three actions are reported in `created`, `configured` and `unchanged`,
   in input order.
 - **Safe manifests only, checked before any apply.** Each manifest MUST be a `v1` `Namespace`
