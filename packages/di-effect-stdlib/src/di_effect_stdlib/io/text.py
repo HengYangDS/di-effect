@@ -124,7 +124,7 @@ def reject_utf8_bom(
 
 
 def write_text(
-    path: Path,
+    path: str | Path,
     content: str,
     *,
     encoding: str = DEFAULT_ENCODING,
