@@ -38,7 +38,7 @@ _REQUIRED_CLAIMS = ("exp", "iss", "aud", "jti")
 
 
 class TokenVerificationError(ValueError):
-    """Raised when an access token fails algorithm, signature, issuer, audience or expiry checks."""
+    """Raised when a token fails algorithm, signature, issuer, audience, expiry or jti checks."""
 
 
 class UnknownSigningKeyError(TokenVerificationError):
@@ -80,7 +80,7 @@ class TokenVerifier:
         object.__setattr__(self, "algorithms", tuple(self.algorithms))
 
     def verify(self, token: str) -> dict[str, object]:
-        """Check algorithm, signature, issuer, audience and expiry; return the claims."""
+        """Check algorithm, signature, issuer, audience, expiry and jti; return the claims."""
         jwt = require_governance_dependency(INTEGRATION_OIDC, feature="token_verifier")
         if not isinstance(token, str) or not token.strip():
             raise TokenVerificationError("token must be a non-empty string")

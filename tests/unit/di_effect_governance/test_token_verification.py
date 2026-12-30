@@ -150,7 +150,7 @@ def test_an_id_token_without_a_jti_claim_is_refused() -> None:
         verifier.verify(id_like)
     with pytest.raises(TokenVerificationError, match="jti"):
         verifier.verify(_token(private, "key-1", jti=" "))
-    with pytest.raises(TokenVerificationError, match="JWT ID"):
+    with pytest.raises(TokenVerificationError, match="jti|JWT ID"):
         verifier.verify(_token(private, "key-1", jti=7))
 
 

@@ -26,3 +26,9 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
+
+## 6. Review fixes
+
+- [x] 6.1 Fix the independent review findings: correct the earlier guide paragraph that still
+      named `exp`, `iss` and `aud` and the client-id audience, add `jti` to the verifier
+      docstrings, and widen the non-string `jti` test match.

@@ -265,12 +265,12 @@ before claim mapping. It holds the provider issuer, the API audience, the JWKS k
 algorithms (default RS256), an optional clock leeway and a claim contract. `verify(token)` reads
 the token header, refuses an algorithm outside the allowed list, selects the signing key by its
 `kid` and skips encryption keys, then checks the signature, issuer, audience, expiry and the
-required `exp`, `iss` and `aud` claims and requires the contract's subject claim to be a
+required `exp`, `iss`, `aud` and `jti` claims and requires the contract's subject claim to be a
 non-empty string; `principal(token)` maps the verified claims with `principal_from_claims`.
 Every failure, including a claim set the mapper refuses, raises `TokenVerificationError`, a
-`ValueError`. Configure `audience` with the API's project audience rather than a login client
-id: a Zitadel ID token shares the issuer, keys, `sub` and resourceowner claims and carries the
-client-id audience, so a verifier set to the client id would accept it. The verifier loads
+`ValueError`. Configure `audience` with the API's project audience: a Zitadel ID token shares
+the issuer, keys, `sub`, resourceowner claims and, for a human login, the project audience, so
+the required `jti` claim is what keeps an ID token from being accepted as an access token. The verifier loads
 PyJWT through the `oidc` extra, fetches no discovery document or key set and makes no
 authorization decision; the edge fetches and caches the JWKS. A local Zitadel v4.23.2 probe
 measured its JWKS as RSA RS256 keys and its access token header as RS256 with a matching `kid`
