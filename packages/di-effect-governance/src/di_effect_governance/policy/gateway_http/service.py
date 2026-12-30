@@ -3,10 +3,11 @@
 Responsibility: load a policy list file, build the gateway edge and serve it on a local WSGI
 server.
 Usage: run `python -m di_effect_governance.policy.gateway_http.service --issuer URL --audience AUD
---policy FILE [--audit-db FILE] [--host 127.0.0.1] [--port 8080]`.
+--policy FILE [--audit-db FILE] [--host 127.0.0.1] [--port 8080] [--workers 1]`.
 Boundary: process, argument and policy-file handling only; authentication, admission and the
 audit record stay in `GatewayEdge` and `AgentReadGateway`, and the server is the standard
-library's IPv4-only single-process WSGI server with no TLS termination and no access log.
+library's IPv4-only WSGI server, pre-forked into the given worker count, with no TLS
+termination and no access log.
 """
 
 # ============================================================================
@@ -16,6 +17,8 @@ library's IPv4-only single-process WSGI server with no TLS termination and no ac
 import argparse
 import contextlib
 import json
+import os
+import signal
 import sys
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -55,6 +58,14 @@ class _QuietHandler(WSGIRequestHandler):
         return None
 
 
+def _announce(server: WSGIServer) -> None:
+    """Write the listening address as one JSON line to standard output."""
+    address = server.server_address
+    host = "127.0.0.1" if address[0] == "0.0.0.0" else address[0]  # noqa: S104
+    sys.stdout.write(json.dumps({"listening": f"http://{host}:{address[1]}"}) + "\n")
+    sys.stdout.flush()
+
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -67,9 +78,10 @@ class GatewayService:
     edge: GatewayEdge
     host: str = "127.0.0.1"
     port: int = 8080
+    workers: int = 1
 
     def __attrs_post_init__(self) -> None:
-        """Refuse a blank host or a port outside 0 to 65535."""
+        """Refuse a blank host, a port outside 0 to 65535 or an invalid worker count."""
         if not isinstance(self.host, str) or not self.host.strip():
             raise ValueError("host must be a non-empty string")
         host = self.host.strip()
@@ -82,6 +94,10 @@ class GatewayService:
             or self.port not in _PORT_RANGE
         ):
             raise ValueError("port must be an integer between 0 and 65535")
+        if not isinstance(self.workers, int) or isinstance(self.workers, bool) or self.workers < 1:
+            raise ValueError("workers must be an integer of at least 1")
+        if self.workers > 1 and not hasattr(os, "fork"):
+            raise ValueError("workers above 1 require a platform with os.fork")
 
     @property
     def audit_sink(self) -> AuditSink | None:
@@ -100,13 +116,37 @@ class GatewayService:
     def serve_forever(self) -> None:
         """Print the listening address as one JSON line, then serve requests until interrupted."""
         with self.server() as server:
-            address = server.server_address
-            host = "127.0.0.1" if address[0] == "0.0.0.0" else address[0]  # noqa: S104
-            line = {"listening": f"http://{host}:{address[1]}"}
-            sys.stdout.write(json.dumps(line) + "\n")
-            sys.stdout.flush()
-            with contextlib.suppress(KeyboardInterrupt):
-                server.serve_forever()
+            _announce(server)
+            if self.workers == 1:
+                with contextlib.suppress(KeyboardInterrupt):
+                    server.serve_forever()
+                return
+            self._serve_workers(server)
+
+    def _serve_workers(self, server: WSGIServer) -> None:
+        """Fork the worker processes onto the bound socket and supervise them."""
+        pids: list[int] = []
+        for _ in range(self.workers):
+            pid = os.fork()
+            if pid == 0:
+                with contextlib.suppress(KeyboardInterrupt):
+                    server.serve_forever()
+                os._exit(0)
+            pids.append(pid)
+
+        def stop(_signum: int, _frame: object) -> None:
+            for child in pids:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(child, signal.SIGTERM)
+
+        previous = {sig: signal.signal(sig, stop) for sig in (signal.SIGINT, signal.SIGTERM)}
+        try:
+            for child in pids:
+                with contextlib.suppress(ChildProcessError):
+                    os.waitpid(child, 0)
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -126,6 +166,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--host", default="127.0.0.1", help="listen address")
     parser.add_argument("--port", type=int, default=8080, help="listen port; 0 picks a free port")
+    parser.add_argument(
+        "--workers", type=int, default=1, help="worker processes sharing the bound socket"
+    )
     parser.add_argument("--leeway", type=float, default=0.0, help="token clock leeway in seconds")
     parser.add_argument("--ttl", type=float, default=3600.0, help="JWKS cache lifetime in seconds")
     parser.add_argument(
@@ -159,7 +202,7 @@ def build_service(args: argparse.Namespace) -> GatewayService:
         refresh_cooldown=args.refresh_cooldown,
         timeout=args.timeout,
     )
-    return GatewayService(edge=edge, host=args.host, port=args.port)
+    return GatewayService(edge=edge, host=args.host, port=args.port, workers=args.workers)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

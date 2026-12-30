@@ -276,6 +276,11 @@ authorization decision; the edge fetches and caches the JWKS. A local Zitadel v4
 measured its JWKS as RSA RS256 keys and its access token header as RS256 with a matching `kid`
 (DR-0091).
 
+`GatewayService` takes a worker count through `--workers` (default one; DR-0105). With more than
+one worker the service binds the socket once, prints one listening line, forks that many worker
+processes sharing the socket and terminates them when the service is interrupted or terminated;
+each worker opens its own SQLite connection to the audit store.
+
 `di_effect_governance.policy.gateway_http.edge.GatewayEdge` is the stdlib WSGI edge that calls the
 verifier and the read gateway. A request carries `Authorization: Bearer <token>`; the edge
 builds a `TokenVerifier` from its issuer, audience, algorithms, leeway and claim contract with

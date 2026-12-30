@@ -8,7 +8,7 @@ date: 2026-12-28
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0092
-  updated_by: [DR-0097, DR-0099]
+  updated_by: [DR-0097, DR-0099, DR-0105]
 ---
 
 # DR-0093: The Gateway Service Serves the HTTP Edge as a Runnable Standard-Library WSGI Process
@@ -96,3 +96,7 @@ The service records each served read decision by [DR-0097](dr-0097-gateway-read-
 Revisit when the service is deployed behind a proxy or several workers, when the policy list
 comes from a Git source or another file format, or when audit sink shipping or write
 endpoints enter.
+
+The service pre-forks a configured worker count by
+[DR-0105](dr-0105-gateway-multi-worker.md): `GatewayService.workers` and `--workers` bind the
+socket once, fork that many children sharing it and supervise them. (Added to by DR-0105.)

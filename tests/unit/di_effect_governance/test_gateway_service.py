@@ -5,9 +5,12 @@
 # ============================================================================
 
 import json
+import os
+import select
 import subprocess
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
@@ -200,3 +203,88 @@ def test_main_reports_configuration_errors_as_one_line(
     assert "unknown policy list key" in capsys.readouterr().err
     assert main(_args(provider, tmp_path / "missing.json")) == 2
     assert "No such file" in capsys.readouterr().err
+
+
+def _children_of(pid: int) -> list[int]:
+    """Return the process ids whose parent is the given process id."""
+    table = subprocess.run(
+        ["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True, check=True
+    ).stdout
+    children: list[int] = []
+    for row in table.splitlines():
+        parts = row.split()
+        if len(parts) == 2 and int(parts[1]) == pid:
+            children.append(int(parts[0]))
+    return children
+
+
+def test_workers_above_one_serve_requests_from_child_processes(
+    provider: _Provider, tmp_path: Path
+) -> None:
+    if not hasattr(os, "fork"):
+        pytest.skip("workers above one need os.fork")
+    private, jwk = _key("key-1")
+    provider.keys = [jwk]
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "di_effect_governance.policy.gateway_http.service",
+            *_args(provider, _policy_file(tmp_path), "--port", "0", "--workers", "2"),
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert process.stdout is not None
+        assert process.stderr is not None
+        line = process.stdout.readline()
+        assert line, process.stderr.read()
+        listening = json.loads(line)["listening"]
+        deadline = time.monotonic() + 10
+        children: list[int] = []
+        while time.monotonic() < deadline:
+            children = _children_of(process.pid)
+            if len(children) == 2:
+                break
+            time.sleep(0.1)
+        assert len(children) == 2
+        assert not select.select([process.stdout], [], [], 0.3)[0], (
+            "a second listening line printed"
+        )
+        request = urllib.request.Request(
+            f"{listening}/tables?purpose=research&candidate=curated.bars",
+            headers={"Authorization": "Bearer " + _token(private, "key-1", provider.base)},
+        )
+        with urllib.request.urlopen(request, timeout=10) as response:
+            assert response.status == 200
+            assert json.loads(response.read()) == {"tables": ["curated.bars"]}
+        process.terminate()
+        process.wait(timeout=10)
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline and _children_of(process.pid):
+            time.sleep(0.1)
+        assert _children_of(process.pid) == []
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait(timeout=10)
+        process.stdout.close()
+        process.stderr.close()
+
+
+def test_invalid_worker_counts_are_refused(
+    provider: _Provider, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service = build_service(parse_args(_args(provider, _policy_file(tmp_path))))
+    for bad in (0, -1, True, "2", 1.5):
+        with pytest.raises((ValueError, TypeError)):
+            GatewayService(edge=service.edge, workers=bad)  # type: ignore[arg-type]
+    assert GatewayService(edge=service.edge, workers=2).workers == 2
+    monkeypatch.delattr(os, "fork", raising=False)
+    with pytest.raises(ValueError, match="os.fork"):
+        GatewayService(edge=service.edge, workers=2)
+    assert parse_args(_args(provider, _policy_file(tmp_path))).workers == 1
+    with pytest.raises(ValueError, match="workers"):
+        build_service(parse_args(_args(provider, _policy_file(tmp_path), "--workers", "0")))
