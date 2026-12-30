@@ -18,6 +18,7 @@ from typing import Protocol
 
 from attrs import frozen
 
+from di_effect_governance.policy.native_owners import DOLPHINDB_PRIVILEGES
 from di_effect_governance.policy.native_owners import DolphinDBGroup
 from di_effect_governance.policy.native_owners import DolphinDBPrivilegeGrant
 
@@ -25,7 +26,7 @@ from di_effect_governance.policy.native_owners import DolphinDBPrivilegeGrant
 # Types and Constants
 # ============================================================================
 
-DOLPHINDB_GRANT_PRIVILEGES = frozenset({"TABLE_READ", "TABLE_WRITE"})
+DOLPHINDB_GRANT_PRIVILEGES = frozenset(DOLPHINDB_PRIVILEGES.values())
 
 __all__ = (
     "DOLPHINDB_GRANT_PRIVILEGES",
@@ -75,6 +76,7 @@ def apply_dolphindb_groups(
             existing.append(group.name)
             continue
         session.run(f'createGroup("{group.name}")')
+        present.add(group.name)
         created.append(group.name)
     granted: list[DolphinDBPrivilegeGrant] = []
     for group in groups:

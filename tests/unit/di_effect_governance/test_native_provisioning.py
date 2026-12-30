@@ -126,3 +126,8 @@ def test_an_unsafe_literal_is_refused_before_any_script_runs() -> None:
         with pytest.raises(ValueError):
             apply_dolphindb_groups(server, (group,))
         assert server.scripts == []
+    safe = DolphinDBGroup(name="di-team-safe", team="safe", privileges=(), unmapped=())
+    server = _Server()
+    with pytest.raises(ValueError):
+        apply_dolphindb_groups(server, (safe, unsafe[1]))
+    assert server.scripts == []

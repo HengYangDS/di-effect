@@ -20,8 +20,8 @@
 ## 4. Live probe
 
 - [x] 4.1 Run `apply_dolphindb_groups` through a real DolphinDB 3.00.6 session in a fresh
-      container: two teams, one re-run, a member reading the granted table and a refused
-      write after the privilege is absent. Done when the results are saved under
+      container: two teams, one re-run, a member of the read-only group reading the table and
+      refused a write, and a member of the read and write group appending. Done when the results are saved under
       `build/evidence/dolphindb-team-provisioning/` and the container is removed.
 
 ## 5. Documentation
@@ -33,3 +33,10 @@
 
 - [x] 6.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
+
+## 6. Review fixes
+
+- [x] 6.2 Fix the independent review findings: restore the DR index legend paragraph
+      (README), derive the grant privilege set from `DOLPHINDB_PRIVILEGES`, add a created
+      group to the present set, prove validation precedes execution with a valid group
+      first, and align the live-probe task wording with DR-0100.

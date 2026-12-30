@@ -113,3 +113,5 @@ See also: the Docs Registry contract at `docs/governance/docs-registry.md`, whic
 | [DR-0098: The Controlled Writer Records Each Write Decision in the Closed Audit Record](dr-0098-writer-audit.md)                                                                  | Accepted                                                | 2026-12-30 |
 | [DR-0099: The Audit Record's Durable Store Is an Append-Only SQLite Database](dr-0099-audit-store.md)                                                                             | Accepted                                                | 2026-12-30 |
 | [DR-0100: The Projected DolphinDB Groups and Grants Are Applied Through the DolphinDB API](dr-0100-dolphindb-team-provisioning.md)                                                | Accepted                                                | 2026-12-30 |
+
+Accepted: in force. Superseded: a later record replaced it whole. Deprecated: no longer in force, with no successor. Rejected: a ruling not to adopt, in force. A record that updates another replaces or adds to a marked part of it.
