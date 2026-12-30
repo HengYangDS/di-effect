@@ -7,8 +7,7 @@ decision_status: accepted
 date: 2026-12-31
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
-  updates: DR-0093
-  updated_by: []
+  updates: [DR-0093, DR-0105]
 ---
 
 # DR-0107: The Gateway Service Terminates TLS with a Certificate and Key
@@ -41,6 +40,10 @@ configuration error line.**
   it as one line with exit status 2 like the other configuration errors.
 - **Verify nothing about the certificate.** The service does not check the certificate's
   subject, validity dates or chain; that stays with the caller who provides it.
+- **Handshake limit.** The standard library server performs the TLS handshake inside its
+  single-threaded accept loop with no handshake timeout, so a client that connects and never
+  sends a ClientHello stalls one worker until the connection closes; a threading server stays
+  out of scope.
 
 ## Alternatives Rejected
 

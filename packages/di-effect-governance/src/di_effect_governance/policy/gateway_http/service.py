@@ -25,6 +25,7 @@ import sys
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 from typing import cast
 from wsgiref.simple_server import WSGIRequestHandler
 from wsgiref.simple_server import WSGIServer
@@ -59,6 +60,13 @@ class _QuietHandler(WSGIRequestHandler):
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002, ARG002
         return None
 
+    def get_environ(self) -> dict[str, Any]:
+        """Mark the WSGI environment as HTTPS when the connection is a TLS socket."""
+        environ: dict[str, Any] = super().get_environ()
+        if isinstance(self.connection, ssl.SSLSocket):
+            environ["HTTPS"] = "on"
+        return environ
+
 
 def _announce(server: WSGIServer, scheme: str) -> None:
     """Write the listening address as one JSON line to standard output."""
@@ -76,12 +84,15 @@ def _tls_context(cert: str, key: str) -> ssl.SSLContext:
 
 
 def _tls_paths(cert: object, key: object) -> tuple[str | None, str | None]:
-    """Refuse one TLS path without the other and a blank path."""
+    """Refuse one TLS path without the other and a blank path; return stripped strings."""
     if cert is None and key is None:
         return None, None
     if cert is None or key is None:
         raise ValueError("tls certificate and key must be given together")
-    if not isinstance(cert, str) or not cert.strip() or not isinstance(key, str) or not key.strip():
+    if not isinstance(cert, str) or not isinstance(key, str):
+        raise TypeError("tls certificate and key must be strings")
+    cert, key = cert.strip(), key.strip()
+    if not cert or not key:
         raise ValueError("tls certificate and key must be non-empty paths")
     return cert, key
 
@@ -103,7 +114,7 @@ class GatewayService:
     tls_key: str | None = None
 
     def __attrs_post_init__(self) -> None:
-        """Refuse a blank host, a port outside 0 to 65535 or an invalid worker count."""
+        """Refuse a blank host, an invalid port, worker count or TLS path pair."""
         if not isinstance(self.host, str) or not self.host.strip():
             raise ValueError("host must be a non-empty string")
         host = self.host.strip()
@@ -250,15 +261,16 @@ def build_service(args: argparse.Namespace) -> GatewayService:
         refresh_cooldown=args.refresh_cooldown,
         timeout=args.timeout,
     )
-    if args.tls_cert is not None and args.tls_key is not None:
-        _tls_context(args.tls_cert, args.tls_key)
+    cert, key = _tls_paths(args.tls_cert, args.tls_key)
+    if cert is not None and key is not None:
+        _tls_context(cert, key)
     return GatewayService(
         edge=edge,
         host=args.host,
         port=args.port,
         workers=args.workers,
-        tls_cert=args.tls_cert,
-        tls_key=args.tls_key,
+        tls_cert=cert,
+        tls_key=key,
     )
 
 

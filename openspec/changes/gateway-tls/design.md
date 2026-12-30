@@ -43,6 +43,10 @@ installed Skill or library is needed.
   a restart.
 - A client must trust the certificate; the tests use a self-signed certificate and disable
   verification on the client side only.
+- The standard library server performs the TLS handshake inside its single-threaded accept
+  loop and sets no handshake timeout, so a client that opens a connection and never sends a
+  ClientHello stalls one worker until the connection closes; a threading server stays out of
+  scope.
 
 ## Migration Plan
 

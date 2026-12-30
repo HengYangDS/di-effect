@@ -336,6 +336,7 @@ def _self_signed(tmp_path: Path) -> tuple[str, str]:
 
 def test_tls_serves_https_requests(provider: _Provider, tmp_path: Path) -> None:
     cert, key = _self_signed(tmp_path)
+    workers = ["--workers", "2"] if hasattr(os, "fork") else []
     process = subprocess.Popen(
         [
             sys.executable,
@@ -350,6 +351,7 @@ def test_tls_serves_https_requests(provider: _Provider, tmp_path: Path) -> None:
                 cert,
                 "--tls-key",
                 key,
+                *workers,
             ),
         ],
         stdout=subprocess.PIPE,
@@ -363,6 +365,11 @@ def test_tls_serves_https_requests(provider: _Provider, tmp_path: Path) -> None:
         assert line, process.stderr.read()
         listening = json.loads(line)["listening"]
         assert listening.startswith("https://")
+        if workers:
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline and len(_children_of(process.pid)) != 2:
+                time.sleep(0.1)
+            assert len(_children_of(process.pid)) == 2
         context = ssl.create_default_context()
         context.check_hostname = False
         context.verify_mode = ssl.CERT_NONE

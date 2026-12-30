@@ -25,3 +25,10 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
+
+## 6. Review fixes
+
+- [x] 6.1 Fix the independent review findings: record the handshake timeout limit in the design
+      and DR-0107, run the TLS test with two workers, strip and validate TLS paths before
+      loading the certificate, mark the WSGI environment `HTTPS` on a TLS socket, list both
+      updated records in DR-0107 and state the blank-path refusal in the spec delta.

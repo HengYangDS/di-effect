@@ -7,7 +7,8 @@
 The gateway service MUST accept a certificate path and a key path (or neither) and, when both
 are set, wrap its bound listening socket in a TLS server context, announce the listening line
 with `https`, and report an unreadable certificate or key as one configuration error line with
-exit status 2. It MUST refuse a certificate without a key or a key without a certificate.
+exit status 2. It MUST refuse a certificate without a key, a key without a certificate and a
+blank path.
 
 #### Scenario: HTTPS serves the gateway over a TLS socket
 
