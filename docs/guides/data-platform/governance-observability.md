@@ -232,7 +232,7 @@ script on the Complement Token flow) works but is sunset in ZITADEL V5.
 webhook call before its payload is mapped. The call must carry the `Zitadel-Signature` header
 Zitadel sends (`t=<unix>,v1=<hex>`, as measured by DR-0103): the function recomputes HMAC-SHA256
 keyed with the target signing key over the timestamp, a dot and the raw request body, accepts a
-matching `v1` part whose timestamp is within 300 seconds by default, and raises
+matching `v1` part whose timestamp is no more than 300 seconds old by default, and raises
 `ActionSignatureError` for a missing, malformed, stale or mismatched header.
 
 Zitadel is the first-phase OIDC provider, run as a separate, unmodified service reached only over

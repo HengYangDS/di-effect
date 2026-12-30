@@ -57,7 +57,9 @@ def verify_action_signature(
         raise TypeError("payload must be bytes")
     if not isinstance(header, str):
         raise TypeError("signature header must be a string")
-    if not isinstance(signing_key, str) or not signing_key.strip():
+    if not isinstance(signing_key, str):
+        raise TypeError("signing key must be a string")
+    if not signing_key.strip():
         raise ActionSignatureError("signing key must be a non-empty string")
     if tolerance < 0:
         raise ActionSignatureError("tolerance must not be negative")
@@ -121,13 +123,13 @@ def _signature_parts(header: str) -> tuple[int, list[bytes]]:
         if not separator or "=" in value:
             raise ActionSignatureError("signature header has a malformed part")
         if key == "t":
-            if not value.isdigit():
+            if not (value.isascii() and value.isdigit()):
                 raise ActionSignatureError("signature timestamp is not an integer")
             timestamp = int(value)
         elif key == "v1":
             try:
                 signatures.append(binascii.unhexlify(value))
-            except binascii.Error:
+            except binascii.Error, ValueError:
                 continue
     if timestamp is None:
         raise ActionSignatureError("signature header has no timestamp")

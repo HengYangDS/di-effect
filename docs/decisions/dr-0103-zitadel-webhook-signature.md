@@ -43,10 +43,12 @@ does not carry a matching `v1` part for a fresh timestamp.**
   timestamp exactly at the tolerance is accepted, matching Zitadel's `time.Since(t) > tolerance`
   test.
 - **Refusal.** Every refusal raises `ActionSignatureError(ValueError)` with the reason: a
-  missing header, a malformed part, no timestamp, a non-numeric timestamp, no `v1` part, a
-  timestamp outside the tolerance, a signature that does not match, a blank signing key and a
-  negative tolerance. A payload that is not bytes or a header that is not a string raises
-  `TypeError`.
+  missing header, a malformed part, no timestamp, a timestamp that is not ASCII digits, no
+  usable `v1` part, a timestamp outside the tolerance, a signature that does not match, a blank
+  signing key and a negative tolerance. A signing key or header that is not a string or a
+  payload that is not bytes raises `TypeError`. A v1 part that is not hex, including a non-ASCII
+  one, is skipped as Zitadel skips it, and a future timestamp with a matching signature is
+  accepted, as Zitadel accepts it.
 - **Boundary.** The function is pure: the webhook service that reads the request, finds the
   header by a case-insensitive name match and passes the raw body is a later change; JWT and
   JWE payload types, signing-key rotation and owner configuration stay out of this record.

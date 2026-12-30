@@ -26,3 +26,10 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
+
+## 6. Review fixes
+
+- [x] 6.1 Fix the independent review findings: refuse a non-ASCII `v1` and a non-ASCII-digit
+      timestamp with `ActionSignatureError`, raise `TypeError` for a non-string signing key,
+      add tests for those inputs, for a header whose only `v1` part is non-hex, and for an
+      accepted future timestamp, and align design, spec delta, DR-0103 and the guide wording.

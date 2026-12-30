@@ -36,10 +36,12 @@ is not hex, and refuses a timestamp more than 300 seconds old.
 - **Time bound.** A header without a numeric `t` is refused. A timestamp older than `tolerance`
   seconds before `now` is refused; exactly at the tolerance is accepted, matching Zitadel's
   `time.Since(t) > tolerance` test.
-- **Refusals.** A blank signing key, a non-string header, a non-bytes payload, a negative
-  tolerance, a missing header, a header without any usable `v1`, a malformed pair, an
-  out-of-tolerance timestamp and a signature for another key or body each raise
-  `ActionSignatureError`; the messages name the reason. Comparison uses `hmac.compare_digest`.
+- **Refusals.** A blank signing key, a negative tolerance, a missing header, a header without
+  any usable `v1`, a malformed pair, a non-ASCII or non-numeric timestamp, an out-of-tolerance
+  timestamp and a signature for another key or body each raise `ActionSignatureError`; the
+  messages name the reason. A signing key, header or payload of the wrong type raises
+  `TypeError`. Comparison uses `hmac.compare_digest`. A future timestamp with a matching
+  signature is accepted, as Zitadel's validator accepts it.
 
 ## Survey
 

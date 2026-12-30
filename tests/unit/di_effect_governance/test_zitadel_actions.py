@@ -107,6 +107,10 @@ def test_a_correctly_signed_call_is_accepted() -> None:
     assert verify_action_signature(BODY, with_unknown, KEY, now=NOW) is None
     second = f"t={timestamp},v1={'0' * 64},v1={signature}"
     assert verify_action_signature(BODY, second, KEY, now=NOW) is None
+    non_ascii = f"t={timestamp},v1={signature},v1=éé"
+    assert verify_action_signature(BODY, non_ascii, KEY, now=NOW) is None
+    future = int(NOW) + 120
+    assert verify_action_signature(BODY, _header(future, BODY), KEY, now=NOW) is None
 
 
 def test_a_tampered_wrongly_keyed_or_stale_call_is_refused() -> None:
@@ -122,6 +126,10 @@ def test_a_tampered_wrongly_keyed_or_stale_call_is_refused() -> None:
         (BODY, f"t={timestamp},v1", KEY, "malformed"),
         (BODY, f"t={timestamp},v1={signature}=x", KEY, "malformed"),
         (BODY, f"t=abc,v1={signature}", KEY, "not an integer"),
+        (BODY, f"t=\u00b2,v1={signature}", KEY, "not an integer"),
+        (BODY, f"t=\u0662,v1={signature}", KEY, "not an integer"),
+        (BODY, f"t={timestamp},v1=nothex", KEY, "no v1"),
+        (BODY, f"t={timestamp},v1=éé", KEY, "no v1"),
         (BODY, f"t={timestamp},v1={'0' * 64}", KEY, "does not match"),
     ]
     for body, header, key, message in cases:
@@ -139,6 +147,8 @@ def test_a_timestamp_at_the_tolerance_is_accepted() -> None:
 def test_invalid_signature_inputs_are_refused() -> None:
     with pytest.raises(ActionSignatureError, match="signing key"):
         verify_action_signature(BODY, _header(int(NOW), BODY), " ", now=NOW)
+    with pytest.raises(TypeError, match="signing key"):
+        verify_action_signature(BODY, _header(int(NOW), BODY), 1, now=NOW)  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="header"):
         verify_action_signature(BODY, 1, KEY, now=NOW)  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="bytes"):
