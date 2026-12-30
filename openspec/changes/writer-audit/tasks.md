@@ -29,3 +29,9 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
+
+## 6. Review fixes
+
+- [x] 6.1 Close the independent review findings. Done when a non-read record with a read mode
+      is refused, a non-string action still raises `ValueError`, DR-0098 names the log failure
+      on a deny, and the writer records through one small method.

@@ -151,10 +151,7 @@ class AuditEvent:
         """Validate the closed record."""
         if self.decision not in DECISIONS:
             raise ValueError(f"decision must be one of {', '.join(DECISIONS)}")
-        if self.read_mode is not None and self.read_mode not in READ_MODES:
-            raise ValueError(f"read_mode must be one of {', '.join(READ_MODES)}")
-        if self.read_mode is None and self.action.strip() == "read":
-            raise ValueError("a read record requires a read_mode")
+        _validate_read_mode(self.action, self.read_mode)
         pins = tuple(self.input_pins)
         if any(not isinstance(pin, PinRef) for pin in pins):
             raise TypeError("input_pins must be PinRef entries")
@@ -391,6 +388,17 @@ class AuditLog:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _validate_read_mode(action: object, read_mode: str | None) -> None:
+    """Refuse an invalid mode, a read without one and a non-read record with one."""
+    if read_mode is not None and read_mode not in READ_MODES:
+        raise ValueError(f"read_mode must be one of {', '.join(READ_MODES)}")
+    is_read = isinstance(action, str) and action.strip() == "read"
+    if is_read and read_mode is None:
+        raise ValueError("a read record requires a read_mode")
+    if not is_read and read_mode is not None:
+        raise ValueError("only a read record carries a read_mode")
 
 
 def _text(value: object, name: str) -> str:

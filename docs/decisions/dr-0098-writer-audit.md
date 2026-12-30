@@ -47,9 +47,12 @@ read audit.
   segment raises `ValueError` as a refused request, not a decision.
 - **Shared building and the fail-closed rule.** One private `_record_decision` in
   `policy.gateway` builds and appends the record for the gateway and the writer. A failed
-  append raises and the write is not admitted, as on the read path.
-- **Unchanged surfaces.** The prefix and service-account rule, the exception types and the
-  returned path keep their contract.
+  append raises and the write is not admitted, as on the read path; on a refused write that
+  means the log's error (such as `OSError`) reaches the caller instead of `AccessDeniedError`,
+  and no record and no admission result.
+- **Unchanged surfaces.** The prefix and service-account rule and the returned path keep their
+  contract; the exception on a deny is `AccessDeniedError` unless its audit record cannot be
+  appended, which is the fail-closed rule above.
 
 ## Alternatives Rejected
 

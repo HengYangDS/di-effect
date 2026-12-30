@@ -86,37 +86,22 @@ class ControlledWriter:
         """Admit a write only from the writer's service account inside the declared prefix."""
         path = _normalize_path(target, "target")
         if principal.kind != "service_account" or principal.subject != self.service_account:
-            _record_decision(
-                self.audit,
-                principal,
-                action="write",
-                resource_type="catalog",
-                purpose=self.purpose,
-                policy_version=self.policy_version,
-                decision="deny",
-                dataset_id=self.catalog,
-                physical_binding=path,
-                reason_code="not_writer_account",
-            )
+            self._record(principal, path, "deny", "not_writer_account")
             raise AccessDeniedError(
                 f"only the controlled writer service account may write catalog {self.catalog}"
             )
         if not (path == self.prefix or path.startswith(f"{self.prefix}/")):
-            _record_decision(
-                self.audit,
-                principal,
-                action="write",
-                resource_type="catalog",
-                purpose=self.purpose,
-                policy_version=self.policy_version,
-                decision="deny",
-                dataset_id=self.catalog,
-                physical_binding=path,
-                reason_code="outside_prefix",
-            )
+            self._record(principal, path, "deny", "outside_prefix")
             raise AccessDeniedError(
                 f"write target {path!r} is outside the prefix {self.prefix!r} of {self.catalog}"
             )
+        self._record(principal, path, "allow")
+        return path
+
+    def _record(
+        self, principal: Principal, path: str, decision: str, reason_code: str | None = None
+    ) -> None:
+        """Record one write decision in the audit log, when the writer has one."""
         _record_decision(
             self.audit,
             principal,
@@ -124,11 +109,11 @@ class ControlledWriter:
             resource_type="catalog",
             purpose=self.purpose,
             policy_version=self.policy_version,
-            decision="allow",
+            decision=decision,
             dataset_id=self.catalog,
             physical_binding=path,
+            reason_code=reason_code,
         )
-        return path
 
 
 @frozen

@@ -116,6 +116,10 @@ def test_a_read_mode_belongs_to_a_read_record() -> None:
     write = _record(action="write", read_mode=None, dataset_id="lake_core")
     assert write.read_mode is None
     assert write.to_payload()["read_mode"] is None
+    with pytest.raises(ValueError, match="read_mode"):
+        _record(action="write", read_mode="final")
+    with pytest.raises(ValueError):
+        _record(action=None, read_mode=None)
 
 
 def test_an_audit_record_carries_the_team() -> None:
