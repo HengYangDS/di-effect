@@ -2024,20 +2024,19 @@ refuse the read, which the gateway edge answers with 503 `audit_unavailable`.
 
 ### Requirement: The gateway service audits its served reads
 
-`build_service` MUST give the gateway an audit log and, with `--audit-log FILE`, append one JSON
-line per record to FILE; `GatewayService.audit_log` MUST return that log. Without a file the
-log MUST hold the records in memory; with a file the file IS the log and the log holds no
-record in memory.
+`build_service` MUST give the gateway an audit sink and, with `--audit-db FILE`, build the
+append-only SQLite store; `GatewayService.audit_sink` MUST return the sink. Without a file the
+sink MUST hold the records in memory.
 
 #### Scenario: The service records each served read decision in memory or in the audit file
 
-- GIVEN a gateway service built with `--audit-log FILE`, a second one without it and a signed
+- GIVEN a gateway service built with `--audit-db FILE`, a second one without it and a signed
   bearer token
 - WHEN an admitted read and a refused read are served by the first and a read by the second
-- THEN FILE MUST hold one JSON line per record of the first and its log no in-memory record,
-  and the second service's log MUST hold its read's record in memory
+- THEN the SQLite audit store at FILE MUST hold one allow and one deny record of the first,
+  and the second service's in-memory sink MUST hold its read's record
 - Acceptance:
-  tests/unit/di_effect_governance/test_gateway_audit.py::test_the_service_records_each_served_read_decision_and_appends_it_to_the_audit_file
+  tests/unit/di_effect_governance/test_audit_store.py::test_the_service_records_each_served_read_decision_in_the_audit_store
 
 ### Requirement: The controlled writer records each write decision in the audit log
 
@@ -2074,3 +2073,19 @@ nothing, and a failed log write MUST refuse the write.
   refuse the write with the log's error
 - Acceptance:
   tests/unit/di_effect_governance/test_writer_audit.py::test_a_malformed_target_records_nothing_and_a_failed_log_write_refuses_the_write
+
+### Requirement: The audit record's durable store is an append-only SQLite database
+
+The kit MUST provide an audit store backed by one SQLite database file: one row per closed
+`AuditEvent`, the pin vector and obligations as JSON, and `find` over subject, team, actor,
+purpose, policy version, read mode and the pin vector. The database MUST refuse every update
+and delete, and a failed write MUST raise `OSError`.
+
+#### Scenario: Records are stored, found and cannot be rewritten
+
+- GIVEN an audit store file with one admitted read, one refused read and one write record
+- WHEN each record is stored and then filtered
+- THEN each MUST be found by its own filters in insertion order, an update or delete MUST be
+  refused by the database and a failed write MUST raise `OSError`
+- Acceptance:
+  tests/unit/di_effect_governance/test_audit_store.py::test_records_are_stored_found_and_cannot_be_rewritten
