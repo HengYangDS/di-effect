@@ -35,10 +35,11 @@ which PUTs the projected team payloads to `/v1/teams` through an `httpx.Client`.
   governance package gains no extra and builds no connection.
 - **PUT every payload.** PUT creates a missing team (201) and updates an existing one by name
   (200), so a re-run converges without a read. A 201 answer is reported in `created`, any
-  other success in `existing`, in input order.
+  a 200 answer in `existing`, in input order; any other status raises `RuntimeError`.
 - **Safe payloads only, checked before any request.** The server accepted a name with a space
   on 2.1.1, so the kit enforces the projected form itself: `name` MUST match
-  `^di-team-[a-z0-9]+(?:-[a-z0-9]+)*$`, `displayName` MUST be a non-empty string and
+  `^di-team-[a-z0-9]+(?:-[a-z0-9]+)*$` and hold at most the prefix plus `SLUG_MAX_LENGTH`
+  characters, `displayName` MUST be a non-empty string and
   `teamType` MUST be `Group`. Anything else is refused with `ValueError` before the first
   request.
 - **A refusal raises.** A status of 400 or above raises `RuntimeError` with the server's

@@ -130,7 +130,7 @@ def register_openmetadata_table(
     owner = entry.asset.owner
     owners = (_owner_reference(client, owner),) if owner else ()
     request = build_openmetadata_table_request(entry, schema_fqn=schema_fqn, owners=owners)
-    return _answer(client.put("/v1/tables", json=request))
+    return openmetadata_answer(client.put("/v1/tables", json=request))
 
 
 # ============================================================================
@@ -182,13 +182,13 @@ def _owner_reference(client: httpx.Client, name: str) -> dict[str, str]:
         response = client.get(path + quote(name, safe=""))
         if response.status_code == _NOT_FOUND:
             continue
-        found = _answer(response)
+        found = openmetadata_answer(response)
         return {"id": str(found["id"]), "type": kind}
     message = f"OpenMetadata has no user or team named {name!r}"
     raise ValueError(message)
 
 
-def _answer(response: httpx.Response) -> Mapping[str, object]:
+def openmetadata_answer(response: httpx.Response) -> Mapping[str, object]:
     """Return a response's JSON object, or raise with the server's message."""
     if response.status_code >= _HTTP_ERROR:
         request = response.request

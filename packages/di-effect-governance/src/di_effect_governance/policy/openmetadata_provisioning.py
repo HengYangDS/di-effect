@@ -17,7 +17,9 @@ from typing import TYPE_CHECKING
 
 from attrs import frozen
 
-from di_effect_governance.catalog.openmetadata import _answer
+from di_effect_governance.catalog.openmetadata import openmetadata_answer
+from di_effect_governance.policy.native_owners import NATIVE_NAME_PREFIX
+from di_effect_governance.policy.native_owners import SLUG_MAX_LENGTH
 
 if TYPE_CHECKING:
     import httpx
@@ -32,7 +34,9 @@ __all__ = (
 )
 
 _CREATED = 201
-_SAFE_NAME = re.compile(r"di-team-[a-z0-9]+(?:-[a-z0-9]+)*")
+_EXISTING = 200
+_MAX_NAME = len(NATIVE_NAME_PREFIX) + SLUG_MAX_LENGTH
+_SAFE_NAME = re.compile(rf"{re.escape(NATIVE_NAME_PREFIX)}[a-z0-9]+(?:-[a-z0-9]+)*")
 _TEAM_TYPE = "Group"
 
 
@@ -52,18 +56,21 @@ class OpenMetadataProvisioning:
 def apply_openmetadata_teams(
     client: httpx.Client, teams: Sequence[Mapping[str, object]]
 ) -> OpenMetadataProvisioning:
-    """PUT each team payload to `/v1/teams`; a 201 answer is created, any other as existing."""
+    """PUT each team payload to `/v1/teams`; 201 is created, 200 is existing."""
     payloads = tuple(_validated(team) for team in teams)
     created: list[str] = []
     existing: list[str] = []
     for payload in payloads:
         response = client.put("/v1/teams", json=payload)
-        _answer(response)
+        openmetadata_answer(response)
         name = str(payload["name"])
         if response.status_code == _CREATED:
             created.append(name)
-        else:
+        elif response.status_code == _EXISTING:
             existing.append(name)
+        else:
+            message = f"OpenMetadata answered {response.status_code} to PUT /v1/teams for {name!r}"
+            raise RuntimeError(message)
     return OpenMetadataProvisioning(created=tuple(created), existing=tuple(existing))
 
 
@@ -77,7 +84,7 @@ def _validated(team: Mapping[str, object]) -> dict[str, str]:
     name = team.get("name")
     display_name = team.get("displayName")
     team_type = team.get("teamType")
-    if not isinstance(name, str) or not _SAFE_NAME.fullmatch(name):
+    if not isinstance(name, str) or len(name) > _MAX_NAME or not _SAFE_NAME.fullmatch(name):
         raise ValueError(f"unsafe OpenMetadata team name {name!r}")
     if not isinstance(display_name, str) or not display_name.strip():
         raise ValueError(f"team {name!r} has no display name")

@@ -33,3 +33,10 @@
 
 - [x] 6.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
+
+## 7. Review fixes
+
+- [x] 7.1 Fix the independent review findings: make the catalog answer helper public as
+      `openmetadata_answer`, derive the name check from `NATIVE_NAME_PREFIX` and
+      `SLUG_MAX_LENGTH`, accept only 200 and 201, and add the mid-list refusal, length,
+      missing-key, unexpected-status and second-run body tests.

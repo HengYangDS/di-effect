@@ -100,7 +100,10 @@ def test_teams_are_created_and_a_rerun_reports_them_as_existing() -> None:
         created=(),
         existing=("di-team-quant-team", "di-team-platform"),
     )
-    assert len(seen) == 2
+    assert [json.loads(request.content) for request in seen] == [
+        {"name": "di-team-quant-team", "displayName": "Quant Team", "teamType": "Group"},
+        {"name": "di-team-platform", "displayName": "platform", "teamType": "Group"},
+    ]
 
 
 def test_an_unsafe_payload_is_refused_before_any_request() -> None:
@@ -108,8 +111,11 @@ def test_an_unsafe_payload_is_refused_before_any_request() -> None:
     unsafe = (
         {"name": "di-team-bad name", "displayName": "Bad", "teamType": "Group"},
         {"name": "Bad Name", "displayName": "Bad", "teamType": "Group"},
+        {"name": "di-team-" + "a" * 40, "displayName": "Long", "teamType": "Group"},
         {"name": "di-team-empty", "displayName": "  ", "teamType": "Group"},
         {"name": "di-team-department", "displayName": "Dep", "teamType": "Department"},
+        {"name": None, "displayName": "None", "teamType": "Group"},
+        {"name": "di-team-no-display", "teamType": "Group"},
     )
     for payload in unsafe:
         client, seen = _server(lambda request: httpx.Response(201, json={}))
@@ -129,4 +135,35 @@ def test_a_refused_team_raises_with_the_servers_message() -> None:
     teams = ({"name": "di-team-quant-team", "displayName": "Quant Team", "teamType": "Group"},)
 
     with pytest.raises(RuntimeError, match="Team name is invalid"):
+        apply_openmetadata_teams(client, teams)
+
+
+def test_a_refusal_midway_keeps_the_teams_already_applied() -> None:
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        name = json.loads(request.content)["name"]
+        seen.append(name)
+        if name == "di-team-second":
+            return httpx.Response(400, json={"code": 400, "message": "Invalid team"})
+        return httpx.Response(201, json={"name": name})
+
+    client, _ = _server(handler)
+    teams = (
+        {"name": "di-team-first", "displayName": "First", "teamType": "Group"},
+        {"name": "di-team-second", "displayName": "Second", "teamType": "Group"},
+        {"name": "di-team-third", "displayName": "Third", "teamType": "Group"},
+    )
+
+    with pytest.raises(RuntimeError, match="Invalid team"):
+        apply_openmetadata_teams(client, teams)
+
+    assert seen == ["di-team-first", "di-team-second"]
+
+
+def test_an_unexpected_success_status_is_refused() -> None:
+    client, _ = _server(lambda request: httpx.Response(302, headers={"Location": "/elsewhere"}))
+    teams = ({"name": "di-team-quant", "displayName": "Quant", "teamType": "Group"},)
+
+    with pytest.raises(RuntimeError, match="302"):
         apply_openmetadata_teams(client, teams)
