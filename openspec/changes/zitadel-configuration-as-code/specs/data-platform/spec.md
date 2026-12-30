@@ -32,7 +32,7 @@ on an unexpected answer.
 
 #### Scenario: An unexpected answer raises RuntimeError
 
-- GIVEN a mock transport whose search or create answers with a server error status
+- GIVEN a mock transport whose search answers with a server error status
 - WHEN the configuration is applied
 - THEN the call MUST raise `RuntimeError` naming the step and status
 - Acceptance:

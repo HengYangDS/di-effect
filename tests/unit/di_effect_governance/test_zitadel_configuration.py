@@ -37,11 +37,22 @@ def _client(
 
 
 def _zitadel() -> tuple[Callable[[httpx.Request], httpx.Response], dict[str, object]]:
-    state: dict[str, object] = {"orgs": set(), "project": False, "app": False, "target": False}
+    state: dict[str, object] = {
+        "orgs": set(),
+        "project": False,
+        "app": False,
+        "target": False,
+        "creates": [],
+        "searches": [],
+    }
 
     def handler(request: httpx.Request) -> httpx.Response:
         path = request.url.path
         body = json.loads(request.content or b"{}")
+        if path.endswith(("_search", "/search")):
+            state["searches"].append((path, body))
+        elif request.method == "POST":
+            state["creates"].append((path, body))
         if path == "/admin/v1/orgs/_search":
             name = body["queries"][0]["nameQuery"]["name"]
             found = [{"id": f"o-{name}"}] if name in state["orgs"] else []
@@ -99,6 +110,47 @@ def test_first_application_creates_and_a_repeat_finds_the_resources() -> None:
     handler, state = _zitadel()
     client, seen = _client(handler)
     first = apply_zitadel_configuration(client, **_declaration())
+    assert state["creates"] == [
+        ("/management/v1/orgs", {"name": "team-a", "description": "team-a"}),
+        ("/management/v1/orgs", {"name": "team-b", "description": "team-b"}),
+        ("/management/v1/projects", {"name": "di-effect"}),
+        (
+            f"/management/v1/projects/{PROJECT_ID}/apps/oidc",
+            {
+                "name": "di-effect-gateway",
+                "redirectUris": ["https://gw.test/callback"],
+                "responseTypes": ["OIDC_RESPONSE_TYPE_CODE"],
+                "grantTypes": ["OIDC_GRANT_TYPE_AUTHORIZATION_CODE"],
+                "appType": "OIDC_APP_TYPE_WEB",
+                "authMethodType": "OIDC_AUTH_METHOD_TYPE_BASIC",
+                "version": "OIDC_VERSION_1_0",
+                "accessTokenType": "OIDC_TOKEN_TYPE_JWT",
+            },
+        ),
+        (
+            "/v2/actions/targets",
+            {
+                "name": "di-effect-claims",
+                "restCall": {"interruptOnError": True},
+                "endpoint": "https://claims.test/webhook",
+                "timeout": "10s",
+                "payloadType": "PAYLOAD_TYPE_JSON",
+            },
+        ),
+    ]
+    assert (
+        "/v2/actions/targets/search",
+        {
+            "filters": [
+                {
+                    "targetNameFilter": {
+                        "targetName": "di-effect-claims",
+                        "method": "TEXT_FILTER_METHOD_EQUALS",
+                    }
+                }
+            ]
+        },
+    ) in state["searches"]
     assert first == ZitadelConfiguration(
         created=(
             "organization:team-a",
@@ -110,7 +162,12 @@ def test_first_application_creates_and_a_repeat_finds_the_resources() -> None:
         existing=(),
         execution_targets=(TARGET_ID,),
     )
-    assert state == {"orgs": {"team-a", "team-b"}, "project": True, "app": True, "target": True}
+    assert {key: state[key] for key in ("orgs", "project", "app", "target")} == {
+        "orgs": {"team-a", "team-b"},
+        "project": True,
+        "app": True,
+        "target": True,
+    }
     puts = [request for request in seen if request.method == "PUT"]
     assert [json.loads(request.content) for request in puts] == [
         {"condition": {"function": {"name": "preaccesstoken"}}, "targets": [TARGET_ID]}
@@ -120,6 +177,7 @@ def test_first_application_creates_and_a_repeat_finds_the_resources() -> None:
     ]
     assert len(creates_first) == 5
     seen.clear()
+    state["creates"] = []
     second = apply_zitadel_configuration(client, **_declaration())
     assert second == ZitadelConfiguration(
         created=(),
@@ -132,7 +190,11 @@ def test_first_application_creates_and_a_repeat_finds_the_resources() -> None:
         ),
         execution_targets=(TARGET_ID,),
     )
-    assert [request for request in seen if request.method == "PUT"]
+    assert state["creates"] == []
+    puts_second = [json.loads(request.content) for request in seen if request.method == "PUT"]
+    assert puts_second == [
+        {"condition": {"function": {"name": "preaccesstoken"}}, "targets": [TARGET_ID]}
+    ]
     assert [
         request for request in seen if request.method == "POST" and not _is_search(request)
     ] == []
@@ -141,19 +203,34 @@ def test_first_application_creates_and_a_repeat_finds_the_resources() -> None:
 def test_an_invalid_declaration_is_refused_before_any_request() -> None:
     handler, _ = _zitadel()
     client, seen = _client(handler)
-    bad_cases: list[dict[str, object]] = [
+    bad_values: list[dict[str, object]] = [
         {"organizations": [" "]},
         {"organizations": ["team-a\n"]},
         {"project": ""},
+        {"project": "di-effect "},
         {"app": ZitadelApp(name="app", redirect_uris=())},
         {"app": ZitadelApp(name="app", redirect_uris=("ftp://x",))},
+        {"app": ZitadelApp(name="app", redirect_uris=("https://x\n",))},
         {"target": ZitadelTarget(name="t", endpoint="not-a-url")},
+        {"target": ZitadelTarget(name="t", endpoint="https://x\n")},
         {"target": ZitadelTarget(name="t", endpoint="https://x", timeout="")},
         {"execution": ZitadelExecution(function="preaccesstoken", target="another")},
         {"execution": ZitadelExecution(function=" ", target="di-effect-claims")},
     ]
-    for bad in bad_cases:
+    for bad in bad_values:
         with pytest.raises(ValueError):
+            apply_zitadel_configuration(client, **(_declaration() | bad))
+    bad_types: list[dict[str, object]] = [
+        {"project": 123},
+        {"organizations": [123]},
+        {"app": ZitadelApp(name=123, redirect_uris=("https://x",))},
+        {"target": ZitadelTarget(name=123, endpoint="https://x")},
+        {"target": ZitadelTarget(name="t", endpoint="https://x", timeout=5)},
+        {"target": ZitadelTarget(name="t", endpoint="https://x", interrupt_on_error=1)},
+        {"execution": ZitadelExecution(function="preaccesstoken", target=123)},
+    ]
+    for bad in bad_types:
+        with pytest.raises(TypeError):
             apply_zitadel_configuration(client, **(_declaration() | bad))
     assert seen == []
 

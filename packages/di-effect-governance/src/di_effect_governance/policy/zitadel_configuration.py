@@ -37,7 +37,7 @@ _OK = 200
 _MAX_NAME = 200
 _NAME_METHOD = "TEXT_QUERY_METHOD_EQUALS"
 _TARGET_METHOD = "TEXT_FILTER_METHOD_EQUALS"
-_URL = re.compile(r"^https?://\S+$")
+_URL = re.compile(r"https?://\S+\Z")
 _JWT_ACCESS = "OIDC_TOKEN_TYPE_JWT"
 
 
@@ -140,35 +140,47 @@ def apply_zitadel_configuration(
 
 
 def _name(value: object, label: str) -> str:
-    if not isinstance(value, str) or not value or value != value.strip():
+    if not isinstance(value, str):
+        raise TypeError(f"{label} name must be a string")
+    if not value or value != value.strip():
         raise ValueError(f"{label} name must be a non-empty string without edge spaces")
     if len(value) > _MAX_NAME or any(not char.isprintable() for char in value):
         raise ValueError(f"{label} name must be at most {_MAX_NAME} printable characters")
     return value
 
 
+def _text(value: object, label: str) -> str:
+    if not isinstance(value, str):
+        raise TypeError(f"{label} must be a string")
+    if not value.strip():
+        raise ValueError(f"{label} must be a non-empty string")
+    return value
+
+
 def _validate_app(app: ZitadelApp) -> None:
     _name(app.name, "app")
-    if not app.redirect_uris or not all(
-        isinstance(uri, str) and _URL.match(uri) for uri in app.redirect_uris
-    ):
-        raise ValueError("every app redirect URI must be an http or https URL")
-    if not app.grant_types or not all(
-        isinstance(item, str) and item.strip() for item in app.grant_types
-    ):
-        raise ValueError("every app grant type must be a non-empty string")
-    if not isinstance(app.access_token_type, str) or not app.access_token_type.strip():
-        raise ValueError("app access token type must be a non-empty string")
+    if not app.redirect_uris:
+        raise ValueError("at least one app redirect URI is required")
+    for uri in app.redirect_uris:
+        if not isinstance(uri, str):
+            raise TypeError("every app redirect URI must be a string")
+        if not _URL.match(uri):
+            raise ValueError("every app redirect URI must be an http or https URL")
+    if not app.grant_types:
+        raise ValueError("at least one app grant type is required")
+    for item in app.grant_types:
+        _text(item, "every app grant type")
+    _text(app.access_token_type, "app access token type")
 
 
 def _validate_target(target: ZitadelTarget) -> None:
     _name(target.name, "target")
-    if not isinstance(target.endpoint, str) or not _URL.match(target.endpoint):
+    if not isinstance(target.endpoint, str):
+        raise TypeError("target endpoint must be a string")
+    if not _URL.match(target.endpoint):
         raise ValueError("target endpoint must be an http or https URL")
-    if not isinstance(target.timeout, str) or not target.timeout.strip():
-        raise ValueError("target timeout must be a non-empty string")
-    if not isinstance(target.payload_type, str) or not target.payload_type.strip():
-        raise ValueError("target payload type must be a non-empty string")
+    _text(target.timeout, "target timeout")
+    _text(target.payload_type, "target payload type")
     if not isinstance(target.interrupt_on_error, bool):
         raise TypeError("target interrupt_on_error must be a boolean")
 
@@ -178,6 +190,8 @@ def _validate_execution(execution: ZitadelExecution, target_name: str) -> None:
         raise TypeError("execution function must be a string")
     if not execution.function.strip():
         raise ValueError("execution function must be a non-empty string")
+    if not isinstance(execution.target, str):
+        raise TypeError("execution target must be a string")
     if execution.target != target_name:
         raise ValueError("execution target must be the declared target's name")
 
@@ -189,7 +203,10 @@ def _organization(name: str) -> dict[str, object]:
 def _answer(response: httpx.Response, step: str) -> dict[str, object]:
     if response.status_code != _OK:
         raise RuntimeError(f"Zitadel {step} answered {response.status_code}: {response.text[:200]}")
-    body = response.json()
+    try:
+        body = response.json()
+    except ValueError as exc:
+        raise TypeError(f"Zitadel {step} answered a non-JSON body") from exc
     if not isinstance(body, dict):
         raise TypeError(f"Zitadel {step} answered a non-object body")
     return body
@@ -218,10 +235,8 @@ def _create(
 
 def _identifier(body: dict[str, object], key: str, step: str) -> str:
     value = body.get(key)
-    if not isinstance(value, str):
-        raise TypeError(f"Zitadel {step} answered a non-string {key}")
-    if not value:
-        raise RuntimeError(f"Zitadel {step} answered no {key}")
+    if not isinstance(value, str) or not value:
+        raise TypeError(f"Zitadel {step} answered no string {key}")
     return value
 
 

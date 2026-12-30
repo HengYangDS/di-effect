@@ -35,10 +35,10 @@ project, app, target, execution)` takes an `httpx.Client` (as the OpenMetadata p
   always set by `PUT`, which is an upsert; the target id comes from the found or created
   target.
 - **Validate before any request.** Every name must be a non-empty string of at most 200
-  characters without control characters; redirect URIs and the target endpoint must be http or
-  https URLs; the timeout and the execution function must be non-empty; the execution's target
-  must equal the declared target's name. An invalid declaration raises `ValueError` before the
-  first request.
+  printable characters without edge spaces; redirect URIs and the target endpoint must be http
+  or https URLs; grant types, timeout, payload type, access token type and execution function
+  must be non-empty; the execution's target must equal the declared target's name. Invalid
+  values raise `ValueError` and wrong types raise `TypeError`, both before the first request.
 - **Unexpected answers raise.** A search or create status outside the accepted set raises
   `RuntimeError` naming the step and status, and a response body of the wrong shape raises
   `TypeError`; the resources already created stay.

@@ -27,3 +27,10 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
+
+## 6. Review fixes
+
+- [x] 6.1 Fix the independent review findings: split wrong-type checks into `TypeError`, anchor
+      the URL pattern at the end of the string, turn a non-JSON body into `TypeError`, treat an
+      empty id as a malformed answer, assert the create payloads and target-search filter in
+      the tests, and align the design and spec wording.
