@@ -287,6 +287,11 @@ one worker the service binds the socket once, prints one listening line, forks t
 processes sharing the socket and terminates them when the service is interrupted or terminated;
 each worker opens its own SQLite connection to the audit store.
 
+The service terminates TLS when `--tls-cert` and `--tls-key` are given (DR-0107): it wraps the
+bound listening socket in a standard library TLS server context, names the listening line with
+`https`, refuses one path without the other and reports an unreadable certificate or key as one
+configuration error line.
+
 `di_effect_governance.policy.gateway_http.edge.GatewayEdge` is the stdlib WSGI edge that calls the
 verifier and the read gateway. A request carries `Authorization: Bearer <token>`; the edge
 builds a `TokenVerifier` from its issuer, audience, algorithms, leeway and claim contract with

@@ -3,11 +3,12 @@
 Responsibility: load a policy list file, build the gateway edge and serve it on a local WSGI
 server.
 Usage: run `python -m di_effect_governance.policy.gateway_http.service --issuer URL --audience AUD
---policy FILE [--audit-db FILE] [--host 127.0.0.1] [--port 8080] [--workers 1]`.
+--policy FILE [--audit-db FILE] [--host 127.0.0.1] [--port 8080] [--workers 1]
+[--tls-cert FILE --tls-key FILE]`.
 Boundary: process, argument and policy-file handling only; authentication, admission and the
 audit record stay in `GatewayEdge` and `AgentReadGateway`, and the server is the standard
-library's IPv4-only WSGI server, pre-forked into the given worker count, with no TLS
-termination and no access log.
+library's IPv4-only WSGI server, pre-forked into the given worker count, with TLS termination
+only when a certificate and key are given and no access log.
 """
 
 # ============================================================================
@@ -19,6 +20,7 @@ import contextlib
 import json
 import os
 import signal
+import ssl
 import sys
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -58,12 +60,30 @@ class _QuietHandler(WSGIRequestHandler):
         return None
 
 
-def _announce(server: WSGIServer) -> None:
+def _announce(server: WSGIServer, scheme: str) -> None:
     """Write the listening address as one JSON line to standard output."""
     address = server.server_address
     host = "127.0.0.1" if address[0] == "0.0.0.0" else address[0]  # noqa: S104
-    sys.stdout.write(json.dumps({"listening": f"http://{host}:{address[1]}"}) + "\n")
+    sys.stdout.write(json.dumps({"listening": f"{scheme}://{host}:{address[1]}"}) + "\n")
     sys.stdout.flush()
+
+
+def _tls_context(cert: str, key: str) -> ssl.SSLContext:
+    """Return a TLS server context loaded with the certificate chain and key."""
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(cert, key)
+    return context
+
+
+def _tls_paths(cert: object, key: object) -> tuple[str | None, str | None]:
+    """Refuse one TLS path without the other and a blank path."""
+    if cert is None and key is None:
+        return None, None
+    if cert is None or key is None:
+        raise ValueError("tls certificate and key must be given together")
+    if not isinstance(cert, str) or not cert.strip() or not isinstance(key, str) or not key.strip():
+        raise ValueError("tls certificate and key must be non-empty paths")
+    return cert, key
 
 
 # ============================================================================
@@ -79,6 +99,8 @@ class GatewayService:
     host: str = "127.0.0.1"
     port: int = 8080
     workers: int = 1
+    tls_cert: str | None = None
+    tls_key: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Refuse a blank host, a port outside 0 to 65535 or an invalid worker count."""
@@ -98,6 +120,9 @@ class GatewayService:
             raise ValueError("workers must be an integer of at least 1")
         if self.workers > 1 and not hasattr(os, "fork"):
             raise ValueError("workers above 1 require a platform with os.fork")
+        cert, key = _tls_paths(self.tls_cert, self.tls_key)
+        object.__setattr__(self, "tls_cert", cert)
+        object.__setattr__(self, "tls_key", key)
 
     @property
     def audit_sink(self) -> AuditSink | None:
@@ -106,17 +131,21 @@ class GatewayService:
 
     def server(self) -> WSGIServer:
         """Return the bound WSGI server; port 0 lets the operating system choose a port."""
-        return make_server(
+        server = make_server(
             self.host,
             self.port,
             cast("WSGIApplication", self.edge),
             handler_class=_QuietHandler,
         )
+        if self.tls_cert is not None and self.tls_key is not None:
+            context = _tls_context(self.tls_cert, self.tls_key)
+            server.socket = context.wrap_socket(server.socket, server_side=True)
+        return server
 
     def serve_forever(self) -> None:
         """Print the listening address as one JSON line, then serve requests until interrupted."""
         with self.server() as server:
-            _announce(server)
+            _announce(server, "https" if self.tls_cert is not None else "http")
             if self.workers == 1:
                 with contextlib.suppress(KeyboardInterrupt):
                     server.serve_forever()
@@ -186,6 +215,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--workers", type=int, default=1, help="worker processes sharing the bound socket"
     )
+    parser.add_argument("--tls-cert", default=None, help="TLS certificate chain PEM file")
+    parser.add_argument("--tls-key", default=None, help="TLS private key PEM file")
     parser.add_argument("--leeway", type=float, default=0.0, help="token clock leeway in seconds")
     parser.add_argument("--ttl", type=float, default=3600.0, help="JWKS cache lifetime in seconds")
     parser.add_argument(
@@ -219,7 +250,16 @@ def build_service(args: argparse.Namespace) -> GatewayService:
         refresh_cooldown=args.refresh_cooldown,
         timeout=args.timeout,
     )
-    return GatewayService(edge=edge, host=args.host, port=args.port, workers=args.workers)
+    if args.tls_cert is not None and args.tls_key is not None:
+        _tls_context(args.tls_cert, args.tls_key)
+    return GatewayService(
+        edge=edge,
+        host=args.host,
+        port=args.port,
+        workers=args.workers,
+        tls_cert=args.tls_cert,
+        tls_key=args.tls_key,
+    )
 
 
 def main(argv: Sequence[str] | None = None) -> int:

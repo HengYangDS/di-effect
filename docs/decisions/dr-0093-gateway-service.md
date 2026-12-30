@@ -8,7 +8,7 @@ date: 2026-12-28
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0092
-  updated_by: [DR-0097, DR-0099, DR-0105]
+  updated_by: [DR-0097, DR-0099, DR-0105, DR-0107]
 ---
 
 # DR-0093: The Gateway Service Serves the HTTP Edge as a Runnable Standard-Library WSGI Process
@@ -100,3 +100,7 @@ endpoints enter.
 The service pre-forks a configured worker count by
 [DR-0105](dr-0105-gateway-multi-worker.md): `GatewayService.workers` and `--workers` bind the
 socket once, fork that many children sharing it and supervise them. (Added to by DR-0105.)
+
+The service terminates TLS when a certificate and key are given by
+[DR-0107](dr-0107-gateway-tls.md): the bound listening socket is wrapped in a standard library
+TLS server context and the listening line names `https`. (Added to by DR-0107.)

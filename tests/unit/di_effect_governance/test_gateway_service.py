@@ -5,9 +5,11 @@
 # ============================================================================
 
 import contextlib
+import datetime as dt
 import json
 import os
 import select
+import ssl
 import subprocess
 import sys
 import threading
@@ -18,6 +20,11 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.x509.oid import NameOID
 
 from di_effect_governance.policy.declaration import PolicyList
 from di_effect_governance.policy.gateway_http.service import GatewayService
@@ -298,3 +305,118 @@ def test_invalid_worker_counts_are_refused(
     assert parse_args(_args(provider, _policy_file(tmp_path))).workers == 1
     with pytest.raises(ValueError, match="workers"):
         build_service(parse_args(_args(provider, _policy_file(tmp_path), "--workers", "0")))
+
+
+def _self_signed(tmp_path: Path) -> tuple[str, str]:
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
+    now = dt.datetime.now(dt.UTC)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - dt.timedelta(minutes=1))
+        .not_valid_after(now + dt.timedelta(days=1))
+        .sign(key, hashes.SHA256())
+    )
+    cert_path = tmp_path / "cert.pem"
+    key_path = tmp_path / "key.pem"
+    cert_path.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
+    return str(cert_path), str(key_path)
+
+
+def test_tls_serves_https_requests(provider: _Provider, tmp_path: Path) -> None:
+    cert, key = _self_signed(tmp_path)
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "di_effect_governance.policy.gateway_http.service",
+            *_args(
+                provider,
+                _policy_file(tmp_path),
+                "--port",
+                "0",
+                "--tls-cert",
+                cert,
+                "--tls-key",
+                key,
+            ),
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert process.stdout is not None
+        assert process.stderr is not None
+        line = process.stdout.readline()
+        assert line, process.stderr.read()
+        listening = json.loads(line)["listening"]
+        assert listening.startswith("https://")
+        context = ssl.create_default_context()
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+        with pytest.raises(urllib.error.HTTPError) as raised:
+            urllib.request.urlopen(
+                listening + "/tables?purpose=research", timeout=10, context=context
+            )
+        assert raised.value.code == 401
+        raised.value.close()
+    finally:
+        process.terminate()
+        process.wait(timeout=10)
+        assert process.stdout is not None
+        assert process.stderr is not None
+        process.stdout.close()
+        process.stderr.close()
+
+
+def test_tls_configuration_errors_are_refused(
+    provider: _Provider, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    service = build_service(parse_args(_args(provider, _policy_file(tmp_path))))
+    with pytest.raises(ValueError, match="together"):
+        GatewayService(edge=service.edge, tls_cert="cert.pem")
+    with pytest.raises(ValueError, match="together"):
+        GatewayService(edge=service.edge, tls_key="key.pem")
+    with pytest.raises(ValueError, match="non-empty"):
+        GatewayService(edge=service.edge, tls_cert=" ", tls_key="key.pem")
+    missing_cert = tmp_path / "missing-cert.pem"
+    missing_key = tmp_path / "missing-key.pem"
+    with pytest.raises(OSError):
+        build_service(
+            parse_args(
+                _args(
+                    provider,
+                    _policy_file(tmp_path),
+                    "--tls-cert",
+                    str(missing_cert),
+                    "--tls-key",
+                    str(missing_key),
+                )
+            )
+        )
+    assert (
+        main(
+            _args(
+                provider,
+                _policy_file(tmp_path),
+                "--tls-cert",
+                str(missing_cert),
+                "--tls-key",
+                str(missing_key),
+            )
+        )
+        == 2
+    )
+    assert "gateway-service:" in capsys.readouterr().err

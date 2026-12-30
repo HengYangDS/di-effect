@@ -8,6 +8,7 @@ date: 2026-12-31
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0093
+  updated_by: [DR-0107]
 ---
 
 # DR-0105: The Gateway Service Pre-Forks a Configured Number of Worker Processes
@@ -66,3 +67,6 @@ terminated service leaves no children; invalid worker counts are refused.
 
 Revisit when a dead worker must be restarted, when TLS termination or a container deployment is
 built, or when a production WSGI server replaces the standard library one.
+
+TLS termination is added by [DR-0107](dr-0107-gateway-tls.md): the pre-forked workers inherit
+the wrapped listening socket. (Added to by DR-0107.)
