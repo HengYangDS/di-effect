@@ -27,3 +27,11 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
+
+## 6. Review and readiness fixes
+
+- [x] 6.1 Close the independent review and readiness findings. Done when a duplicate
+      `event_id` insert-or-replace is refused by a trigger, `synchronous=FULL` is set on every
+      connection, insertion order uses a `seq` column, DR-0093 names DR-0099 as an update, the
+      test closes its connection, the store types cleanly and DR-0099 names no command-like
+      inline text.

@@ -10,6 +10,7 @@ import threading
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -100,13 +101,18 @@ def test_records_are_stored_found_and_cannot_be_rewritten(tmp_path: Path) -> Non
     assert store.find(actor="person:alice") == (allow,)
     assert store.find(team="platform") == (write,)
     assert AuditStore(path).find(team="platform") == (write,)
-    with sqlite3.connect(path) as connection:
-        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
-            connection.execute(
-                "UPDATE audit_events SET subject = 'x' WHERE event_id = ?", ("evt-write",)
-            )
-        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
-            connection.execute("DELETE FROM audit_events WHERE event_id = ?", ("evt-write",))
+    with closing(sqlite3.connect(path)) as connection:
+        for statement in (
+            "UPDATE audit_events SET subject = 'x' WHERE event_id = 'evt-write'",
+            "DELETE FROM audit_events WHERE event_id = 'evt-write'",
+            (
+                "INSERT OR REPLACE INTO audit_events (event_id, subject, team, purpose, "
+                "action, resource_type, decision, policy_version) VALUES "
+                "('evt-write', 'x', 'quant', 'research', 'read', 'table', 'allow', 'v1')"
+            ),
+        ):
+            with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+                connection.execute(statement)
     path.chmod(0o444)
     try:
         with pytest.raises(OSError):

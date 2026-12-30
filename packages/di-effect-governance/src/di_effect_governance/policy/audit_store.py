@@ -17,6 +17,7 @@ import sqlite3
 from collections.abc import Sequence
 from contextlib import closing
 from pathlib import Path
+from typing import Any
 
 from attrs import fields
 
@@ -36,7 +37,7 @@ _INTEGER_FIELDS = frozenset({"output_snapshot"})
 def _column_type(name: str) -> str:
     """Return the SQL column type of one closed-record field."""
     if name == "event_id":
-        return "TEXT PRIMARY KEY"
+        return "TEXT NOT NULL UNIQUE"
     if name in _INTEGER_FIELDS:
         return "INTEGER"
     return "TEXT"
@@ -45,11 +46,16 @@ def _column_type(name: str) -> str:
 _COLUMNS = ", ".join(f'"{name}"' for name in _FIELDS)
 _PLACEHOLDERS = ", ".join("?" for _ in _FIELDS)
 _CREATE_TABLE = (
-    "CREATE TABLE IF NOT EXISTS audit_events ("
+    'CREATE TABLE IF NOT EXISTS audit_events ("seq" INTEGER PRIMARY KEY AUTOINCREMENT, '
     + ", ".join(f'"{name}" {_column_type(name)}' for name in _FIELDS)
     + ")"
 )
 _CREATE_TRIGGERS = (
+    (
+        "CREATE TRIGGER IF NOT EXISTS audit_events_no_replace BEFORE INSERT ON audit_events "
+        "WHEN EXISTS (SELECT 1 FROM audit_events WHERE event_id = NEW.event_id) "
+        "BEGIN SELECT RAISE(ABORT, 'the audit store is append-only'); END"
+    ),
     (
         "CREATE TRIGGER IF NOT EXISTS audit_events_no_update BEFORE UPDATE ON audit_events "
         "BEGIN SELECT RAISE(ABORT, 'the audit store is append-only'); END"
@@ -68,8 +74,10 @@ _CREATE_TRIGGERS = (
 class AuditStore:
     """Append-only SQLite audit store: one row per closed ``AuditEvent``.
 
-    The database refuses every update and delete through triggers; a failed write raises
-    ``OSError`` so the caller refuses the audited action. Each call opens its own connection.
+    A ``seq`` autoincrement column keeps insertion order. Triggers refuse an update, a delete
+    and an insert whose ``event_id`` is already stored, so a stored record cannot be replaced.
+    A failed write raises ``OSError`` so the caller refuses the audited action. Each call opens
+    its own connection with ``synchronous=FULL``.
     """
 
     def __init__(self, path: Path | str) -> None:
@@ -78,7 +86,6 @@ class AuditStore:
         try:
             with closing(self._connect()) as connection, connection:
                 connection.execute("PRAGMA journal_mode=WAL")
-                connection.execute("PRAGMA synchronous=FULL")
                 connection.execute(_CREATE_TABLE)
                 for trigger in _CREATE_TRIGGERS:
                     connection.execute(trigger)
@@ -130,7 +137,7 @@ class AuditStore:
         try:
             with closing(self._connect()) as connection:
                 rows = connection.execute(
-                    f"SELECT {_COLUMNS} FROM audit_events{where} ORDER BY rowid",  # noqa: S608
+                    f'SELECT {_COLUMNS} FROM audit_events{where} ORDER BY "seq"',  # noqa: S608
                     parameters,
                 ).fetchall()
         except sqlite3.Error as exc:
@@ -144,6 +151,8 @@ class AuditStore:
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self._path, timeout=5.0)
         connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA synchronous=FULL")
+        connection.execute("PRAGMA busy_timeout=5000")
         return connection
 
     @staticmethod
@@ -158,7 +167,7 @@ class AuditStore:
 
     @staticmethod
     def _event(row: sqlite3.Row) -> AuditEvent:
-        values: dict[str, object] = {}
+        values: dict[str, Any] = {}
         for name in _FIELDS:
             raw = row[name]
             if name == "input_pins":
@@ -167,4 +176,4 @@ class AuditStore:
                 values[name] = tuple(json.loads(raw))
             else:
                 values[name] = raw
-        return AuditEvent(**values)  # type: ignore[arg-type]
+        return AuditEvent(**values)

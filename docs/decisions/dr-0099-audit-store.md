@@ -7,7 +7,7 @@ decision_status: accepted
 date: 2026-12-30
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
-  updates: DR-0097
+  updates: [DR-0093, DR-0097]
 ---
 
 # DR-0099: The Audit Record's Durable Store Is an Append-Only SQLite Database
@@ -29,14 +29,16 @@ through one sink interface.**
 - **Store.** `di_effect_governance.policy.audit_store.AuditStore(path)` creates the database,
   the `audit_events` table and its triggers when missing. The table has one column per
   `AuditEvent` field, derived from the record's attributes rather than listed by hand:
-  `event_id` is the primary key, `output_snapshot` is an integer, `input_pins` and
-  `obligations` are JSON text, and the other fields are text. `record(event)` inserts one row;
-  `find` takes the same filters as `find_audit_records` (subject, team, actor, purpose, policy
-  version, read mode and the whole pin vector) and returns the closed records in insertion
-  order. Each call opens its own connection; the database runs in WAL mode with
-  `synchronous=FULL` and a five-second busy timeout.
-- **Append-only.** `BEFORE UPDATE` and `BEFORE DELETE` triggers on `audit_events` raise an
-  abort, so the application cannot rewrite or remove a stored record.
+  a `seq` INTEGER PRIMARY KEY AUTOINCREMENT column comes first and `event_id` is unique,
+  `output_snapshot` is an integer, `input_pins` and `obligations` are JSON text, and the other
+  fields are text. `record(event)` inserts one row; `find` takes the same filters as
+  `find_audit_records` (subject, team, actor, purpose, policy version, read mode and the whole
+  pin vector) and returns the closed records in insertion order by `seq`. Each call opens its
+  own connection with `synchronous=FULL`, a five-second busy timeout, and the database runs in
+  WAL mode.
+- **Append-only.** Three triggers on `audit_events` raise an abort: a before-update trigger, a
+  before-delete trigger and a before-insert trigger that fires when the new row's `event_id`
+  is already stored, so even an insert-or-replace cannot rewrite a stored record.
 - **One error type.** A SQLite error during construction, insert or query is raised as
   `OSError`, so the gateway edge keeps answering 503 `audit_unavailable` and the controlled
   writer still refuses the write on a failed append.
@@ -64,10 +66,10 @@ through one sink interface.**
 
 ## Consequences and Boundary
 
-DR-0097 is updated in part: it lists DR-0099 under `relations.updated_by`, and the passage
-DR-0099 adds under Evidence and Revisit carries "(Added to by DR-0099.)" with its link; the
-rest of DR-0097 stays in force, including the record fields, the fail-closed rule and the 503
-answer. The Change `audit-store` adds the store, the sink interface, the `--audit-db` option,
+DR-0093 and DR-0097 are updated in part: each lists DR-0099 under `relations.updated_by`, and
+the passage DR-0099 adds under Evidence and Revisit carries "(Added to by DR-0099.)" with its
+link; the rest of both records stays in force, including the record fields, the fail-closed
+rule and the 503 answer. The Change `audit-store` adds the store, the sink interface, the `--audit-db` option,
 its tests, the data-platform requirement and the guide text. Out of scope and unproved:
 shipping records to an external audit owner; retention periods and signing; several writer
 processes; records without a principal, such as `/tables` discovery or unauthenticated
@@ -79,8 +81,9 @@ Read on 2026-12-30 from the unit tests in
 `tests/unit/di_effect_governance/test_audit_store.py`: three records (an allowed read, a denied
 read and a write) are found by team, subject, actor, policy version, read mode and the whole
 pin vector, in insertion order, and the same file read through a new `AuditStore` returns them;
-an `UPDATE` and a `DELETE` executed directly on the database raise with the append-only
-message; a record written to a read-only database file raises `OSError`, as does constructing
+an update, a delete and an insert-or-replace executed directly on the database raise with the
+append-only message; a record written to a read-only database file raises `OSError`, as does
+constructing
 a store in a missing directory; and a `GatewayService` built with `--audit-db FILE` records one
 allow and one deny for two served HTTP requests in the database, while a service built without
 it keeps its record in memory. Facts read: `policy/audit.py` (`AuditEvent`, `AuditSink`,
