@@ -20,14 +20,24 @@ from attrs import frozen
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_governance.identity.principals import Principal
+from di_effect_governance.policy.audit import READ_MODES
+from di_effect_governance.policy.audit import AuditLog
+from di_effect_governance.policy.audit import build_audit_record
 from di_effect_governance.policy.declaration import PolicyList
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-READ_MODES = ("final", "provisional", "as_of", "pinned", "audit")
-_DIRECT_PATH_SCHEMES = ("s3://", "gs://", "oss://", "abfs://", "abfss://", "file://", "/")
+_DIRECT_PATH_SCHEMES = (
+    "s3://",
+    "gs://",
+    "oss://",
+    "abfs://",
+    "abfss://",
+    "file://",
+    "/",
+)
 
 # ============================================================================
 # Public API
@@ -83,10 +93,14 @@ class ControlledWriter:
 
 @frozen
 class AgentReadGateway:
-    """The minimal gateway between a reader and the lake's tables."""
+    """The minimal gateway between a reader and the lake's tables.
+
+    With an ``audit`` log it records one closed audit record for every read decision.
+    """
 
     policy: PolicyList
     at: datetime | None = None
+    audit: AuditLog | None = None
 
     def visible_tables(
         self,
@@ -119,37 +133,99 @@ class AgentReadGateway:
         read_mode: str = "final",
         direct_bucket_uri: str | None = None,
     ) -> GatewayRead:
-        """Admit one read of a table; a direct bucket read is always refused."""
-        if direct_bucket_uri is not None:
-            raise AccessDeniedError(
-                "a direct bucket read is refused; read through the gateway with a reader identity"
-            )
+        """Admit one read of a table; a direct bucket read is always refused and audited."""
         if read_mode not in READ_MODES:
             raise ValueError(
                 f"read_mode must be one of {', '.join(READ_MODES)} (got {read_mode!r})"
             )
         name = normalize_non_empty_str(table, field="table").strip()
         wanted_purpose = normalize_non_empty_str(purpose, field="purpose").strip()
-        allowed = any(
-            _rule_admits(
-                rule,
+        if direct_bucket_uri is not None:
+            self._record(
                 principal,
+                table=name,
                 purpose=wanted_purpose,
-                actions=("read",),
-                at=self._at(),
+                read_mode=read_mode,
+                decision="deny",
+                reason_code="direct_bucket_read",
             )
-            and rule.resource == name
-            for rule in self.policy.rules
+            raise AccessDeniedError(
+                "a direct bucket read is refused; read through the gateway with a reader identity"
+            )
+        matched = next(
+            (
+                rule
+                for rule in self.policy.rules
+                if _rule_admits(
+                    rule,
+                    principal,
+                    purpose=wanted_purpose,
+                    actions=("read",),
+                    at=self._at(),
+                )
+                and rule.resource == name
+            ),
+            None,
         )
-        if not allowed:
+        if matched is None:
+            self._record(
+                principal,
+                table=name,
+                purpose=wanted_purpose,
+                read_mode=read_mode,
+                decision="deny",
+                reason_code="access_denied",
+            )
             raise AccessDeniedError(
                 f"{principal.subject} may not read {name} for purpose {wanted_purpose!r}"
             )
+        self._record(
+            principal,
+            table=name,
+            purpose=wanted_purpose,
+            read_mode=read_mode,
+            decision="allow",
+            matched_rule_id=matched.rule_id,
+        )
         return GatewayRead(
             table=name,
             read_mode=read_mode,
             purpose=wanted_purpose,
             policy_version=self.policy.version,
+        )
+
+    def _record(
+        self,
+        principal: Principal,
+        *,
+        table: str,
+        purpose: str,
+        read_mode: str,
+        decision: str,
+        matched_rule_id: str | None = None,
+        reason_code: str | None = None,
+    ) -> None:
+        """Record one closed read decision in the audit log, when the gateway has one."""
+        if self.audit is None:
+            return
+        self.audit.record(
+            build_audit_record(
+                subject=principal.subject,
+                team=principal.team,
+                actor=principal.actor,
+                acting_on_behalf_of=principal.on_behalf_of,
+                auth_method=principal.auth_method,
+                purpose=purpose,
+                policy_version=self.policy.version,
+                read_mode=read_mode,
+                input_pins=(),
+                action="read",
+                resource_type="table",
+                dataset_id=table,
+                decision=decision,
+                matched_rule_id=matched_rule_id,
+                reason_code=reason_code,
+            )
         )
 
     def _at(self) -> datetime:

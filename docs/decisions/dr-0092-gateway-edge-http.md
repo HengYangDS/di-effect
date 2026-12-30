@@ -8,7 +8,7 @@ date: 2026-12-28
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0091
-  updated_by: [DR-0093]
+  updated_by: [DR-0093, DR-0097]
 ---
 
 # DR-0092: The Gateway Edge Verifies Bearer Tokens Against a Cached Provider Key Set and Serves the Read Gateway
@@ -110,6 +110,11 @@ The edge is served as a runnable local process by [DR-0093](dr-0093-gateway-serv
 `GatewayService` loads a policy list file and binds `GatewayEdge` to the standard library WSGI
 server, measured against a real Zitadel instance. (Added to by DR-0093.)
 
+The gateway records each read decision in the closed audit record by
+[DR-0097](dr-0097-gateway-read-audit.md): `AgentReadGateway` takes an optional `AuditLog` and
+records one `allow` or `deny` record per `read()`, and `GatewayService` always gives it one
+and can append the records to a JSON-lines file. (Added to by DR-0097.)
+
 Revisit when the edge is deployed behind a real server or proxy, when key rotation needs a
-per-key cache, when token introspection or write endpoints enter, or when audit logging is
+per-key cache, when token introspection or write endpoints enter, or when an external audit sink is
 added.

@@ -8,6 +8,7 @@ date: 2026-12-28
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0092
+  updated_by: [DR-0097]
 ---
 
 # DR-0093: The Gateway Service Serves the HTTP Edge as a Runnable Standard-Library WSGI Process
@@ -87,6 +88,10 @@ configuration is refused. The live probe is
 `build/evidence/gateway-service/probe_gateway_http/service.py` with `probe-results.json`; its
 Zitadel containers, network and secret files were removed after the run.
 
+The service records each served read decision by [DR-0097](dr-0097-gateway-read-audit.md): it
+gives its gateway an `AuditLog`, exposes it as `GatewayService.audit_log`, and with
+`--audit-log FILE` appends one JSON line per record. (Added to by DR-0097.)
+
 Revisit when the service is deployed behind a proxy or several workers, when the policy list
-comes from a Git source or another file format, or when audit logging or write endpoints
-enter.
+comes from a Git source or another file format, or when audit sink shipping or write
+endpoints enter.

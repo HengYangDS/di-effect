@@ -3,10 +3,10 @@
 Responsibility: load a policy list file, build the gateway edge and serve it on a local WSGI
 server.
 Usage: run `python -m di_effect_governance.policy.gateway_http.service --issuer URL --audience AUD
---policy FILE [--host 127.0.0.1] [--port 8080]`.
-Boundary: process, argument and policy-file handling only; authentication and admission stay
-in `GatewayEdge` and `AgentReadGateway`, and the server is the standard library's IPv4-only
-single-process WSGI server with no TLS termination and no access log.
+--policy FILE [--audit-log FILE] [--host 127.0.0.1] [--port 8080]`.
+Boundary: process, argument and policy-file handling only; authentication, admission and the
+audit record stay in `GatewayEdge` and `AgentReadGateway`, and the server is the standard
+library's IPv4-only single-process WSGI server with no TLS termination and no access log.
 """
 
 # ============================================================================
@@ -28,6 +28,7 @@ from wsgiref.types import WSGIApplication
 
 from attrs import frozen
 
+from di_effect_governance.policy.audit import AuditLog
 from di_effect_governance.policy.declaration import PolicyList
 from di_effect_governance.policy.gateway import AgentReadGateway
 from di_effect_governance.policy.gateway_http.edge import GatewayEdge
@@ -80,10 +81,18 @@ class GatewayService:
         ):
             raise ValueError("port must be an integer between 0 and 65535")
 
+    @property
+    def audit_log(self) -> AuditLog | None:
+        """Return the audit log the gateway records its read decisions in."""
+        return self.edge.gateway.audit
+
     def server(self) -> WSGIServer:
         """Return the bound WSGI server; port 0 lets the operating system choose a port."""
         return make_server(
-            self.host, self.port, cast("WSGIApplication", self.edge), handler_class=_QuietHandler
+            self.host,
+            self.port,
+            cast("WSGIApplication", self.edge),
+            handler_class=_QuietHandler,
         )
 
     def serve_forever(self) -> None:
@@ -107,6 +116,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--issuer", required=True, help="OIDC issuer URL")
     parser.add_argument("--audience", required=True, help="API audience the access tokens carry")
     parser.add_argument("--policy", required=True, type=Path, help="JSON policy list file")
+    parser.add_argument(
+        "--audit-log",
+        type=Path,
+        default=None,
+        help="append one JSON line per read decision to this file",
+    )
     parser.add_argument("--host", default="127.0.0.1", help="listen address")
     parser.add_argument("--port", type=int, default=8080, help="listen port; 0 picks a free port")
     parser.add_argument("--leeway", type=float, default=0.0, help="token clock leeway in seconds")
@@ -134,7 +149,7 @@ def build_service(args: argparse.Namespace) -> GatewayService:
     edge = GatewayEdge(
         issuer=args.issuer,
         audience=args.audience,
-        gateway=AgentReadGateway(policy),
+        gateway=AgentReadGateway(policy, audit=AuditLog(path=args.audit_log)),
         leeway=args.leeway,
         ttl=args.ttl,
         refresh_cooldown=args.refresh_cooldown,

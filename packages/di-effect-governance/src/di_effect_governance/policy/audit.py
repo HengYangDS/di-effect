@@ -3,25 +3,28 @@
 Responsibility: normalize the minimal audit record and the legacy audit payload for governance.
 Usage: use the closed ``AuditEvent`` for the append-only audit schema and the filters that find
 events by subject, actor, purpose, policy version, read mode and pin vector.
-Boundary: builds and filters records only; does not emit to audit sinks and holds no raw row values.
+Boundary: builds, filters and keeps an append-only log of records; does not ship them to an
+external audit sink and holds no raw row values.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import json
+import threading
 import uuid
 from collections.abc import Mapping
 from collections.abc import Sequence
 from datetime import UTC
 from datetime import datetime
+from pathlib import Path
 
 from attrs import field
 from attrs import frozen
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_governance.catalog.assets import DataAssetRef
-from di_effect_governance.policy.gateway import READ_MODES
 from di_effect_stdlib.runtime.time import utc_now
 
 # ============================================================================
@@ -29,6 +32,7 @@ from di_effect_stdlib.runtime.time import utc_now
 # ============================================================================
 
 DECISIONS = ("allow", "deny")
+READ_MODES = ("final", "provisional", "as_of", "pinned", "audit")
 
 # ============================================================================
 # Public API
@@ -154,7 +158,9 @@ class AuditEvent:
         if len(set(pins)) != len(pins):
             raise ValueError("input_pins must not repeat a pin")
         object.__setattr__(
-            self, "input_pins", tuple(sorted(pins, key=lambda pin: (pin.catalog, pin.snapshot_id)))
+            self,
+            "input_pins",
+            tuple(sorted(pins, key=lambda pin: (pin.catalog, pin.snapshot_id))),
         )
         obligations = tuple(self.obligations)
         if any(not isinstance(item, str) or not item.strip() for item in obligations):
@@ -318,6 +324,59 @@ def find_audit_records(
         and _matches(read_mode, record.read_mode)
         and (wanted_pins is None or record.input_pins == wanted_pins)
     )
+
+
+class AuditLog:
+    """Append-only log of closed audit records, optionally mirrored to a JSON-lines file.
+
+    A record is kept only after the file append, if any, has succeeded: a failed append raises
+    and leaves no record, so a caller can refuse the audited action.
+    """
+
+    def __init__(self, path: Path | None = None) -> None:
+        """Keep records in memory and, when given a path, append each one to that file."""
+        self._path = path
+        self._records: list[AuditEvent] = []
+        self._lock = threading.Lock()
+
+    def record(self, event: AuditEvent) -> None:
+        """Append one record, or raise when its JSON line cannot be written."""
+        line = json.dumps(event.to_payload(), sort_keys=True) + "\n"
+        with self._lock:
+            if self._path is not None:
+                with self._path.open("a", encoding="utf-8") as stream:
+                    stream.write(line)
+                    stream.flush()
+            self._records.append(event)
+
+    @property
+    def records(self) -> tuple[AuditEvent, ...]:
+        """Return the records kept so far, oldest first."""
+        with self._lock:
+            return tuple(self._records)
+
+    def find(
+        self,
+        *,
+        subject: str | None = None,
+        team: str | None = None,
+        actor: str | None = None,
+        purpose: str | None = None,
+        policy_version: str | None = None,
+        read_mode: str | None = None,
+        pins: Sequence[PinRef] | None = None,
+    ) -> tuple[AuditEvent, ...]:
+        """Return the records matching every given filter."""
+        return find_audit_records(
+            self.records,
+            subject=subject,
+            team=team,
+            actor=actor,
+            purpose=purpose,
+            policy_version=policy_version,
+            read_mode=read_mode,
+            pins=pins,
+        )
 
 
 # ============================================================================

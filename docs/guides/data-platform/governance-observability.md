@@ -283,11 +283,13 @@ di_effect_governance.policy.gateway_http.service --issuer URL --audience AUD --p
 JSON policy list file shaped like `PolicyList.to_payload()` (with `--host`, `--port`,
 `--leeway`, `--ttl`, `--refresh-cooldown` and `--timeout` optional), binds the edge and prints
 one JSON line with the listening URL before serving. `PolicyList.from_payload` and
-`PolicyRule.from_payload` read that file and refuse unknown keys. The service adds no TLS,
-worker count or request logging; token checks and the read decision stay in `GatewayEdge` and
-`AgentReadGateway`. DR-0093 records the design and a live Zitadel v4.23.2 run: a real access
-token was listed and admitted for an allowed table, denied with 403 for another, and missing or
-tampered tokens got 401.
+`PolicyRule.from_payload` read that file and refuse unknown keys. The service gives its gateway
+an `AuditLog`, returned as `GatewayService.audit_log`, so every served read decision is
+recorded; with `--audit-log FILE` it appends one JSON line per record to FILE. The service adds
+no TLS, worker count or request logging; token checks and the read decision stay in
+`GatewayEdge` and `AgentReadGateway`. DR-0093 records the design and a live Zitadel v4.23.2
+run: a real access token was listed and admitted for an allowed table, denied with 403 for
+another, and missing or tampered tokens got 401.
 
 `di_effect_governance.policy.native_owners` projects the policy list's teams to the native
 team declarations of the Kubernetes, OpenMetadata and DolphinDB owners. `team_slug` lowercases a
@@ -326,6 +328,13 @@ subject means any principal of the rule's team, and there is no wildcard team.
   write, a path outside the prefix, or a path with an empty, `.` or `..` segment raises
   `AccessDeniedError` (a `ValueError` for a malformed path). A trailing slash on the prefix is
   dropped.
+- `AgentReadGateway(policy_list, at=None, audit=None)` records one `AuditEvent` per read
+  decision in the `AuditLog` it is given and records nothing without one. An admitted read is
+  `allow` with the principal's subject, team, actor, acting-on-behalf-of and auth method, the
+  table, read mode, purpose, policy version and the admitting rule id; a refused read is
+  `deny` with reason code `direct_bucket_read` or `access_denied`. The gateway checks the read
+  mode, table and purpose first, so a malformed request raises `ValueError` and records
+  nothing; a failed log write refuses the read. DR-0097 records the design.
 
 `di_effect_governance.policy.audit` holds the closed `AuditEvent` record: subject, team, actor,
 acting-on-behalf-of, authentication method, action, resource type, dataset id, physical binding,
@@ -334,7 +343,9 @@ alias and version, run id, pipeline IR hash, code version, parameters digest, in
 environment, region, decision, policy version, matched rule, obligations, result, reason code,
 approval id and exception id. It has a fixed field set and no free-form payload, so raw row values
 cannot enter it. `find_audit_records` filters by subject, team, actor, purpose, policy version,
-read mode and the whole pin vector. The legacy `build_audit_event` payload stays.
+read mode and the whole pin vector. `AuditLog(path=None)` is an append-only, thread-safe log of
+`AuditEvent` records that filters through `find_audit_records`; with a path it also appends one
+JSON line per record and flushes. The legacy `build_audit_event` payload stays.
 
 The OpenMetadata table request carries attributes (owners, tags, tier and domain) and refuses
 policy rule metadata keys such as `rules` or `conditions`.
