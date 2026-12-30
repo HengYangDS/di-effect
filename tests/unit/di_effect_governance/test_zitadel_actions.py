@@ -5,11 +5,15 @@
 # ============================================================================
 
 import base64
+import hashlib
+import hmac
 
 import pytest
 
 from di_effect_governance.identity.claims import ClaimContract
+from di_effect_governance.identity.zitadel_actions import ActionSignatureError
 from di_effect_governance.identity.zitadel_actions import action_claims_response
+from di_effect_governance.identity.zitadel_actions import verify_action_signature
 
 KIND = "urn:di-effect:principal_kind"
 ACTOR = "urn:di-effect:actor"
@@ -80,3 +84,64 @@ def test_invalid_payloads_are_refused() -> None:
         action_claims_response(_payload([_entry(KIND, " ")]))
     with pytest.raises(ValueError, match="duplicate"):
         action_claims_response(_payload([_entry(KIND, "person"), _entry(KIND, "agent")]))
+
+
+KEY = "target-signing-key"
+BODY = b'{"function":"function/preaccesstoken","user_metadata":[]}'
+NOW = 1_800_000_000.0
+
+
+def _signature(timestamp: int, body: bytes, key: str = KEY) -> str:
+    return hmac.new(key.encode(), f"{timestamp}.".encode() + body, hashlib.sha256).hexdigest()
+
+
+def _header(timestamp: int, body: bytes, key: str = KEY) -> str:
+    return f"t={timestamp},v1={_signature(timestamp, body, key)}"
+
+
+def test_a_correctly_signed_call_is_accepted() -> None:
+    timestamp = int(NOW) - 10
+    signature = _signature(timestamp, BODY)
+    assert verify_action_signature(BODY, _header(timestamp, BODY), KEY, now=NOW) is None
+    with_unknown = f"t={timestamp},v0=ignored,v1=nothex,v1={signature}"
+    assert verify_action_signature(BODY, with_unknown, KEY, now=NOW) is None
+    second = f"t={timestamp},v1={'0' * 64},v1={signature}"
+    assert verify_action_signature(BODY, second, KEY, now=NOW) is None
+
+
+def test_a_tampered_wrongly_keyed_or_stale_call_is_refused() -> None:
+    timestamp = int(NOW) - 10
+    signature = _signature(timestamp, BODY)
+    cases = [
+        (BODY + b" ", _header(timestamp, BODY), KEY, "does not match"),
+        (BODY, _header(timestamp, BODY), "another-key", "does not match"),
+        (BODY, _header(int(NOW) - 301, BODY), KEY, "tolerance"),
+        (BODY, "", KEY, "missing"),
+        (BODY, f"t={timestamp}", KEY, "no v1"),
+        (BODY, f"v1={signature}", KEY, "no timestamp"),
+        (BODY, f"t={timestamp},v1", KEY, "malformed"),
+        (BODY, f"t={timestamp},v1={signature}=x", KEY, "malformed"),
+        (BODY, f"t=abc,v1={signature}", KEY, "not an integer"),
+        (BODY, f"t={timestamp},v1={'0' * 64}", KEY, "does not match"),
+    ]
+    for body, header, key, message in cases:
+        with pytest.raises(ActionSignatureError, match=message):
+            verify_action_signature(body, header, key, now=NOW)
+
+
+def test_a_timestamp_at_the_tolerance_is_accepted() -> None:
+    at_boundary = int(NOW) - 300
+    verify_action_signature(BODY, _header(at_boundary, BODY), KEY, now=NOW)
+    with pytest.raises(ActionSignatureError, match="tolerance"):
+        verify_action_signature(BODY, _header(at_boundary - 1, BODY), KEY, now=NOW)
+
+
+def test_invalid_signature_inputs_are_refused() -> None:
+    with pytest.raises(ActionSignatureError, match="signing key"):
+        verify_action_signature(BODY, _header(int(NOW), BODY), " ", now=NOW)
+    with pytest.raises(TypeError, match="header"):
+        verify_action_signature(BODY, 1, KEY, now=NOW)  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="bytes"):
+        verify_action_signature("text", _header(int(NOW), BODY), KEY, now=NOW)  # type: ignore[arg-type]
+    with pytest.raises(ActionSignatureError, match="tolerance"):
+        verify_action_signature(BODY, _header(int(NOW), BODY), KEY, now=NOW, tolerance=-1)

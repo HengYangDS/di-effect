@@ -8,6 +8,7 @@ date: 2026-12-27
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0087
+  updated_by: [DR-0103]
 ---
 
 # DR-0088: Zitadel Organizations, User Metadata and Actions v2 Claim Mapping Measured
@@ -85,3 +86,8 @@ service proto and the test-actor Actions v2 runbook.
 
 Revisit when Zitadel changes the Actions v2 payload or response shape; when the signature check
 or webhook service is built; when human login is measured; or when the provider is replaced.
+
+The Actions v2 webhook signature is verified with
+[DR-0103](dr-0103-zitadel-webhook-signature.md): `verify_action_signature` accepts the call
+only when a `v1` part of the `Zitadel-Signature` header equals HMAC-SHA256 over the timestamp, a
+dot and the raw body under the target signing key within the tolerance. (Added to by DR-0103.)

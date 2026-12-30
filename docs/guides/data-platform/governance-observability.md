@@ -228,6 +228,13 @@ token by an Actions v2 `rest_call` target with an execution on the `preaccesstok
 at a local address needs the instance HTTP client deny list relaxed, and Actions v1 (an embedded
 script on the Complement Token flow) works but is sunset in ZITADEL V5.
 
+`di_effect_governance.identity.zitadel_actions.verify_action_signature` verifies an Actions v2
+webhook call before its payload is mapped. The call must carry the `Zitadel-Signature` header
+Zitadel sends (`t=<unix>,v1=<hex>`, as measured by DR-0103): the function recomputes HMAC-SHA256
+keyed with the target signing key over the timestamp, a dot and the raw request body, accepts a
+matching `v1` part whose timestamp is within 300 seconds by default, and raises
+`ActionSignatureError` for a missing, malformed, stale or mismatched header.
+
 Zitadel is the first-phase OIDC provider, run as a separate, unmodified service reached only over
 HTTP; DR-0087 records the provider, the Organization-per-team model and the AGPL boundary.
 DolphinDB 3.00.6 reaches it through OAuth 2.0 only. A local probe showed that DolphinDB's
