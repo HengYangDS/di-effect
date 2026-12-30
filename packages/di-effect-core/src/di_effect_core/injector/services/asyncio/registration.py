@@ -83,7 +83,21 @@ class AsyncRegistryOps:
                 factory, dep_map = build_ctor_factory_async(self._ctx, factory)
             else:
                 factory, dep_map = build_provider_factory_async(self._ctx, factory, scope=scope)
-            self._ctx._registry.register(key, factory, scope=scope, override=override)
+            self._commit_registration(key, factory, scope, override, dep_map)
+            return dep_key
+
+    def _commit_registration(
+        self,
+        key: keys.DepKey,
+        factory: Callable[..., object],
+        scope: Scope,
+        override: bool,
+        dep_map: Mapping[str, object] | None,
+    ) -> None:
+        """Register the key and its graph edges, restoring the registry when that fails."""
+        previous = self._ctx._registry.get(key, resolve_alias=False)
+        self._ctx._registry.register(key, factory, scope=scope, override=override)
+        try:
             reg = self._ctx._registry.get(key, resolve_alias=False)
             if reg is None:
                 raise DependencyNotFoundError(
@@ -107,10 +121,17 @@ class AsyncRegistryOps:
                     )
             version = self._ctx._registry.get_global_version()
             self._ctx._scope.update_version(version)
-            self._ctx._graph = graph
-            self._ctx._graph_version = graph.get_version()
-            self._ctx._version = version
-            return dep_key
+        except Exception:
+            if previous is None:
+                self._ctx._registry.unregister(key)
+            else:
+                self._ctx._registry.register(
+                    key, previous.factory, scope=previous.scope, override=True
+                )
+            raise
+        self._ctx._graph = graph
+        self._ctx._graph_version = graph.get_version()
+        self._ctx._version = version
 
     def alias(
         self,

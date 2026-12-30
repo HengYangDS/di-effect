@@ -84,5 +84,7 @@ class DolphinDbSessionReusePool:
         session = self._pool.acquire(timeout=timeout)
         try:
             yield session
-        finally:
-            self._pool.release(session)
+        except BaseException:
+            self._pool.discard(session)
+            raise
+        self._pool.release(session)

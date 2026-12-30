@@ -59,10 +59,10 @@ def run_dolphindb_inline(
     inputs = _inputs(params, data)
     if not inputs:
         return session.run(script)
-    session.upload(inputs)
     try:
+        session.upload(inputs)
         result = session.run(script)
-    except Exception as error:
+    except BaseException as error:
         try:
             _remove(session, inputs)
         except Exception as cleanup:  # noqa: BLE001 - the script's error is the one raised

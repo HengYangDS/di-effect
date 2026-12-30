@@ -77,6 +77,9 @@ async def get_or_create_singleton_async(
     except Exception as exc:
         fail_waiter(waiter, exc)
         raise
+    except BaseException as exc:
+        fail_waiter(waiter, exc)
+        raise
     else:
         waiter.set_result(instance)
         return instance
@@ -124,6 +127,9 @@ async def get_or_create_scoped_async(
         fail_waiter(waiter, exc)
         raise
     except Exception as exc:
+        fail_waiter(waiter, exc)
+        raise
+    except BaseException as exc:
         fail_waiter(waiter, exc)
         raise
     else:

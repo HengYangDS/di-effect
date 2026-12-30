@@ -12,6 +12,9 @@ Boundary: Does not perform ingestion or storage.
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
+from datetime import UTC
+from datetime import datetime
+from datetime import timedelta
 
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.cdc.events.normalize import normalize_cdc_events
@@ -193,7 +196,6 @@ def _fuse_cdc_rows(
 
 
 def _to_ts(value: int) -> str:
-    """Convert an integer timestamp token to an ISO string."""
-    hour = value // 60
-    minute = value % 60
-    return f"2026-01-01T{hour:02d}:{minute:02d}:00"
+    """Convert an integer minute token to an ISO string."""
+    moment = datetime(2026, 1, 1, tzinfo=UTC) + timedelta(minutes=value)
+    return moment.strftime("%Y-%m-%dT%H:%M:%S")

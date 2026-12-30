@@ -66,7 +66,7 @@ class NameKey:
     """Explicit name-based dependency key."""
 
     canonical: str = attrs.field()
-    display: str | None = attrs.field(default=None)
+    display: str | None = attrs.field(default=None, eq=False)
 
     def __attrs_post_init__(self) -> None:
         """Normalize canonical and display names."""

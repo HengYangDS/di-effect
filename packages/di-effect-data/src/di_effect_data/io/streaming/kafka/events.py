@@ -69,7 +69,9 @@ def _format_kafka_timestamp(timestamp_ms: object | None) -> str | None:
     if not isinstance(timestamp_ms, (int, float)):
         return None
     formatted = datetime.fromtimestamp(float(timestamp_ms) / 1000.0, tz=UTC)
-    return formatted.strftime("%Y-%m-%dT%H:%M:%S")
+    seconds = formatted.strftime("%Y-%m-%dT%H:%M:%S")
+    milliseconds = formatted.microsecond // 1000
+    return f"{seconds}.{milliseconds:03d}" if milliseconds else seconds
 
 
 def _event_from_message(message: object, *, value_format: str) -> _Event:
@@ -90,6 +92,12 @@ def _event_from_message(message: object, *, value_format: str) -> _Event:
     # The broker timestamp is the recorded arrival time when the payload carries none.
     if not event.get("ingest_ts") and formatted is not None:
         event["ingest_ts"] = formatted
+
+    partition = getattr(message, "partition", None)
+    offset = getattr(message, "offset", None)
+    if event.get("source_seq") is None and isinstance(offset, int):
+        base = partition if isinstance(partition, int) else 0
+        event["source_seq"] = base * 1_000_000_000_000 + offset
 
     for attr, key_name in (
         ("topic", "kafka.topic"),

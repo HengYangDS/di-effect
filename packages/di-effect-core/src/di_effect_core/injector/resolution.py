@@ -159,6 +159,7 @@ def comp_key(
     """Build comp key."""
     return (
         getattr(computation, "_fn", computation),
+        getattr(computation, "effect", None),
         registry_token,
         registry_version,
         graph_token,

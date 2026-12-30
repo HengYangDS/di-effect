@@ -57,7 +57,7 @@ def run_pipeline_with_io(
         meta = step.metadata.to_dict()
         if SOURCE_TYPE_KEY in meta:
             data = io_manager.read(meta)
-            store[_step_output_key(step)] = data
+            _store_outputs(store, step, data)
             results[step.name] = data
             continue
         if SINK_TYPE_KEY in meta:
@@ -80,7 +80,7 @@ def run_pipeline_with_io(
         else:
             result = step.fn(*inputs)
         if step.outputs or step.inputs:
-            store[_step_output_key(step)] = result
+            _store_outputs(store, step, result)
         results[step.name] = result
 
     return PipelineIOResult(results=results, datasets=store)
@@ -91,10 +91,13 @@ def run_pipeline_with_io(
 # ============================================================================
 
 
-def _step_output_key(step: StepSpec) -> str:
+def _store_outputs(store: dict[str, object], step: StepSpec, value: object) -> None:
+    """Store a step result under every declared output name, or its step name."""
     if step.outputs:
-        return step.outputs[0]
-    return step.name
+        for output in step.outputs:
+            store[output] = value
+    else:
+        store[step.name] = value
 
 
 def _ensure_inputs(

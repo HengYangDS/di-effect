@@ -129,8 +129,15 @@ def dolphindb_group_grants(policy: PolicyList) -> tuple[DolphinDBGroup, ...]:
 
 
 def _teams(policy: PolicyList) -> tuple[str, ...]:
-    """Return the policy list's teams in sorted order."""
-    return tuple(sorted({rule.team for rule in policy.rules}))
+    """Return the policy list's teams in sorted order; refuse a shared native slug."""
+    teams = tuple(sorted({rule.team for rule in policy.rules}))
+    seen: dict[str, str] = {}
+    for team in teams:
+        slug = team_slug(team)
+        if slug in seen:
+            raise ValueError(f"teams {seen[slug]!r} and {team!r} share the native slug {slug!r}")
+        seen[slug] = team
+    return teams
 
 
 def _native_name(team: str) -> str:

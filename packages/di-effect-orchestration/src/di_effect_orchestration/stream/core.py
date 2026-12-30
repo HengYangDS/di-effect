@@ -63,10 +63,14 @@ class StreamContext:
             correlation_id = normalize_non_empty_str(self.correlation_id, field="correlation_id")
             object.__setattr__(self, "correlation_id", correlation_id)
         if self.partition is not None and (
-            not isinstance(self.partition, int) or self.partition < 0
+            isinstance(self.partition, bool)
+            or not isinstance(self.partition, int)
+            or self.partition < 0
         ):
             raise ValueError("partition must be a non-negative int")
-        if self.offset is not None and (not isinstance(self.offset, int) or self.offset < 0):
+        if self.offset is not None and (
+            isinstance(self.offset, bool) or not isinstance(self.offset, int) or self.offset < 0
+        ):
             raise ValueError("offset must be a non-negative int")
 
 

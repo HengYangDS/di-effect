@@ -9,6 +9,7 @@ Boundary: No source reads or connection lifecycle ownership beyond one operation
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import Protocol
@@ -85,6 +86,46 @@ class _DuckDbConnectionFactory(Protocol):
         ...
 
 
+def _column_defs(rows: Sequence[Mapping[str, object]]) -> list[tuple[str, str]]:
+    """Return each column and its type; refuse rows that do not share one key set."""
+    first_keys = set(rows[0].keys())
+    for row in rows[1:]:
+        if set(row.keys()) != first_keys:
+            raise ValueError("duckdb sink rows must share one set of keys")
+    column_defs: list[tuple[str, str]] = []
+    for column in rows[0]:
+        name = str(column)
+        normalize_identifier(name, field=SINK_COLUMNS_KEY)
+        column_defs.append((name, _column_type(rows, name)))
+    return column_defs
+
+
+def _in_transaction(
+    conn: _DuckDbConnection, *, transactional: bool, write: Callable[[], None]
+) -> None:
+    """Run write inside one explicit transaction when asked, rolling back on failure."""
+    if not transactional:
+        write()
+        return
+    conn.execute("BEGIN")
+    try:
+        write()
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    conn.execute("COMMIT")
+
+
+def _column_type(rows: Sequence[Mapping[str, object]], column: str) -> str:
+    """Infer one column type across every row; NULLs yield and int widens to REAL."""
+    types = {sqlite_type(row.get(column)) for row in rows if row.get(column) is not None}
+    if not types or types == {"INTEGER"}:
+        return "INTEGER" if types else "TEXT"
+    if types <= {"INTEGER", "REAL"}:
+        return "REAL"
+    return "TEXT"
+
+
 def _write_duckdb_rows(
     database: str,
     *,
@@ -100,10 +141,8 @@ def _write_duckdb_rows(
         raise ValueError(message)
     if not rows:
         return 0
-    columns = [str(column) for column in rows[0]]
-    for column in columns:
-        normalize_identifier(column, field=SINK_COLUMNS_KEY)
-    column_defs = [(column, sqlite_type(rows[0][column])) for column in columns]
+    column_defs = _column_defs(rows)
+    columns = [column for column, _ in column_defs]
     insert_sql = build_insert_sql(
         table,
         columns,
@@ -114,7 +153,9 @@ def _write_duckdb_rows(
     require_callable(factory, message="duckdb connection factory is not callable")
     connection_factory_typed = cast("_DuckDbConnectionFactory", factory)
     conn = connection_factory_typed(database, module=module)
-    try:
+    values = [[row.get(column) for column in columns] for row in rows]
+
+    def write() -> None:
         if mode == "overwrite":
             conn.execute(
                 build_drop_table_sql(
@@ -131,13 +172,15 @@ def _write_duckdb_rows(
                 quote_identifiers=True,
             )
         )
-        values = [[row.get(column) for column in columns] for row in rows]
         executemany = getattr(conn, "executemany", None)
         if callable(executemany):
             executemany(insert_sql, values)
         else:
             for row in values:
                 conn.execute(insert_sql, row)
+
+    try:
+        _in_transaction(conn, transactional=mode == "overwrite", write=write)
     finally:
         closer = getattr(conn, "close", None)
         if callable(closer):

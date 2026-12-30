@@ -73,6 +73,37 @@ How to read this file:
   longer reports one of their teardowns' failures and drops the rest: every retired cache is cleaned
   up, and their failures reach the caller the way one scope's do. 0.5.0 dropped them and raised them
   again at a later close.
+- A read gateway refuses a rule whose conditions carry a key it cannot evaluate (`environment`,
+  `region`, `classification`, `licence`) instead of ignoring the key and admitting the read.
+- Two teams whose names yield the same native slug are refused by the native-owner projections
+  instead of sharing one DolphinDB group or Kubernetes namespace.
+- The DolphinDB OAuth bridge refuses redirects, so credentials are not forwarded to another
+  host, and refuses a malformed or oversized request body.
+- Resource URIs and `resources init-pack --type` refuse path traversal out of the packs root.
+- A failed dependency registration leaves the injector registry unchanged; the plan cache key
+  includes the computation's effect; the global cache is keyed by injector identity; async
+  request-scope instances are shared by the whole task tree; `NameKey` equality ignores
+  `display`; `safe_encode` reports only ancestor cycles; `di.plan.run` error events cover every
+  exception; async scope waiters are released on any `BaseException`.
+- The CDC fusion converts minute tokens past 24 hours; the DuckDB sink infers column types across
+  every row and refuses mismatched key sets; overwrite runs in one transaction; the single-file
+  checkpoint store serialises concurrent writers; Kafka events carry a sequence from partition and
+  offset and keep milliseconds; CSV type inference keeps leading zeros; `require_positive_int`
+  refuses non-integers; raw landing checks order-key uniqueness; multi-output steps store every
+  output; a dataset with no producer takes its consuming pipeline's metadata.
+- SQLAlchemy `fetch_sql` uses the transaction connection; the Postgres event store rolls back on
+  failure; the gateway edge refreshes keys outside the state lock; FTP validates its path before
+  connecting; a failed DolphinDB session is discarded from the pool; a failed upload removes
+  the uploaded variables.
+- An explicit empty environment mapping no longer falls back to the host environment; an empty
+  environment variable keeps the config default; a dotenv key without a value is skipped; file
+  writes are atomic; `doctor` `-` output is raw and the plugins cache works under `--json`;
+  date-only strings cast to midnight on both parser paths; `StreamContext` refuses booleans.
+
+### Security
+
+- The Redis cache stores JSON values instead of pickles and clears only keys under its own
+  prefix; the HTTP governance surfaces refuse redirects and bound request bodies.
 
 ---
 

@@ -9,9 +9,12 @@ Boundary: Local filesystem I/O only; no remote service access.
 # Imports
 # ============================================================================
 
+import fcntl
 import os
 import tempfile
+from collections.abc import Generator
 from collections.abc import Mapping
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import quote
 
@@ -56,9 +59,9 @@ class FileCheckpointStore(CheckpointStore):
         payload = require_checkpoint_mapping(checkpoint, message="checkpoint must be a mapping")
         normalized_key = normalize_non_empty_str(key, field="key")
         if self._path.suffix:
-            entries = load_json_mapping(self._path) if self._path.exists() else {}
-            entries[normalized_key] = dict(payload)
-            _write_atomic(self._path, entries)
+            with _exclusive_lock(self._path) as entries:
+                entries[normalized_key] = dict(payload)
+                _write_atomic(self._path, entries)
             return
         _write_atomic(_key_path(self._path, normalized_key), payload)
 
@@ -71,6 +74,21 @@ class FileCheckpointStore(CheckpointStore):
 def _key_path(root: Path, key: str) -> Path:
     """Return the checkpoint file path for one key in a directory store."""
     return root / f"{quote(key, safe='')}.json"
+
+
+@contextmanager
+def _exclusive_lock(path: Path) -> Generator[dict[str, object]]:
+    """Lock the store's directory across processes and yield its loaded entries."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor = os.open(str(path.parent), os.O_RDONLY)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        try:
+            yield dict(load_json_mapping(path)) if path.exists() else {}
+        finally:
+            fcntl.flock(descriptor, fcntl.LOCK_UN)
+    finally:
+        os.close(descriptor)
 
 
 def _write_atomic(path: Path, payload: Mapping[str, object]) -> None:

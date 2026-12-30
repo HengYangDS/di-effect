@@ -146,8 +146,13 @@ async def test_redis_cache_basic_operations(monkeypatch: pytest.MonkeyPatch) -> 
         async def setex(self, key: object, ttl: object, value: object) -> None:
             self.store[key] = value
 
-        async def delete(self, key: object) -> None:
-            self.store.pop(key, None)
+        async def delete(self, *keys: object) -> None:
+            for key in keys:
+                self.store.pop(key, None)
+
+        async def scan_iter(self, match: object = None) -> object:
+            for key in list(self.store):
+                yield key
 
         async def flushdb(self) -> None:
             self.store.clear()
@@ -255,8 +260,13 @@ async def test_hybrid_cache_with_l2(monkeypatch: pytest.MonkeyPatch) -> None:
             self.set_calls.append(ttl)
             self.store[key] = value
 
-        async def delete(self, key: object) -> None:
-            self.store.pop(key, None)
+        async def delete(self, *keys: object) -> None:
+            for key in keys:
+                self.store.pop(key, None)
+
+        async def scan_iter(self, match: object = None) -> object:
+            for key in list(self.store):
+                yield key
 
         async def clear(self) -> None:
             self.store.clear()
@@ -319,8 +329,13 @@ async def test_redis_cache_cached_skips_errors(monkeypatch: pytest.MonkeyPatch) 
         async def setex(self, key: object, ttl: object, value: object) -> None:
             self.store[key] = value
 
-        async def delete(self, key: object) -> None:
-            self.store.pop(key, None)
+        async def delete(self, *keys: object) -> None:
+            for key in keys:
+                self.store.pop(key, None)
+
+        async def scan_iter(self, match: object = None) -> object:
+            for key in list(self.store):
+                yield key
 
         async def flushdb(self) -> None:
             self.store.clear()
@@ -388,8 +403,13 @@ async def test_hybrid_cache_l2_hit_copies_remaining_ttl_into_l1(
         async def set(self, key: object, value: object, ttl: object = None) -> None:
             self.store[key] = value
 
-        async def delete(self, key: object) -> None:
-            self.store.pop(key, None)
+        async def delete(self, *keys: object) -> None:
+            for key in keys:
+                self.store.pop(key, None)
+
+        async def scan_iter(self, match: object = None) -> object:
+            for key in list(self.store):
+                yield key
 
         async def clear(self) -> None:
             self.store.clear()

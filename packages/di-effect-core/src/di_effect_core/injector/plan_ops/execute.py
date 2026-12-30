@@ -42,15 +42,6 @@ if TYPE_CHECKING:
 # Types and Constants
 # ============================================================================
 
-_PLAN_HOOK_EXCEPTIONS = (
-    AttributeError,
-    ContractError,
-    KeyError,
-    LookupError,
-    RuntimeError,
-    TypeError,
-    ValueError,
-)
 
 # ============================================================================
 # Public API
@@ -130,7 +121,7 @@ def execute_plan(
             plan.computation,
             lambda: _run_execution_plan(injector, plan, overrides),
         )
-    except _PLAN_HOOK_EXCEPTIONS as exc:
+    except Exception as exc:
         duration_ms = (time.perf_counter() - start) * 1000
         injector.hooks.emit_event(
             plan_event(

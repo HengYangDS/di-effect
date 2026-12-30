@@ -46,4 +46,4 @@ def load_env_file(
         raise ConfigError("Failed to read .env file", path=path) from exc
     except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
         raise ConfigError("Failed to parse .env file", path=path) from exc
-    return {key: value for key, value in values.items() if key}
+    return {key: value for key, value in values.items() if key and value is not None}

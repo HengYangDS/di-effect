@@ -9,6 +9,8 @@ Boundary: No format parsing or validation.
 # Imports
 # ============================================================================
 
+import os
+import tempfile
 from collections.abc import Iterable
 from pathlib import Path
 from types import TracebackType
@@ -129,16 +131,24 @@ def write_text(
     newline: str = "\n",
     ensure_parent: bool = False,
 ) -> None:
-    """Write text to path."""
+    """Write text to path through a sibling temporary file and replace."""
     reject_utf8_bom(content, encoding=encoding, source=path)
-    with open_text(
-        path,
-        mode="w",
-        encoding=encoding,
-        newline=newline,
-        ensure_parent=ensure_parent,
-    ) as handle:
-        handle.write(content)
+    target = Path(path)
+    if ensure_parent:
+        target.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        dir=str(target.parent), prefix=f".{target.name}.", suffix=".tmp"
+    )
+    temporary_path = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding=encoding, newline=newline) as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        temporary_path.replace(target)
+    except BaseException:
+        temporary_path.unlink(missing_ok=True)
+        raise
 
 
 # ============================================================================

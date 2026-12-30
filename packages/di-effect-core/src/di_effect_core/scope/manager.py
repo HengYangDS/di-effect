@@ -172,7 +172,9 @@ class ScopeManager:
                     if isinstance(entered, ScopeContext) and self._registry_version is not None:
                         bound = entered.bind_version(self._registry_version)
                         if self.current() is entered:
-                            scope_active.REQUEST_SCOPE_CONTEXT_VAR.set(bound)
+                            request_binding = scope_active.REQUEST_SCOPE_CONTEXT_VAR.get()
+                            if request_binding is not None:
+                                request_binding.scope = bound
                         session = scope_active.SESSION_SCOPE_BINDING_VAR.get()
                         if session is not None and session.scope is entered:
                             session.scope = bound
@@ -204,7 +206,10 @@ class ScopeManager:
     @staticmethod
     def current() -> ScopeContext | None:
         """Return the current request scope context, if any."""
-        return scope_active.REQUEST_SCOPE_CONTEXT_VAR.get()
+        binding = scope_active.REQUEST_SCOPE_CONTEXT_VAR.get()
+        if binding is None:
+            return None
+        return binding.scope
 
     @staticmethod
     def current_session() -> ScopeContext | None:
@@ -398,7 +403,8 @@ class ScopeManager:
         if lifetime == Scope.SINGLETON:
             return self._singleton_teardown
         if lifetime == Scope.REQUEST:
-            context = scope_active.REQUEST_SCOPE_CONTEXT_VAR.get()
+            binding = scope_active.REQUEST_SCOPE_CONTEXT_VAR.get()
+            context = None if binding is None else binding.scope
         else:
             binding = scope_active.SESSION_SCOPE_BINDING_VAR.get()
             context = None if binding is None else binding.scope
@@ -451,9 +457,9 @@ class ScopeManager:
         if snapshot is None:
             return
         if lifetime in (None, Scope.REQUEST):
-            context = scope_active.REQUEST_SCOPE_CONTEXT_VAR.get()
-            if context is not None:
-                scope_active.REQUEST_SCOPE_CONTEXT_VAR.set(context.bind_version(snapshot))
+            request_binding = scope_active.REQUEST_SCOPE_CONTEXT_VAR.get()
+            if request_binding is not None:
+                request_binding.scope = request_binding.scope.bind_version(snapshot)
         if lifetime in (None, Scope.SESSION):
             session = scope_active.SESSION_SCOPE_BINDING_VAR.get()
             if session is not None:

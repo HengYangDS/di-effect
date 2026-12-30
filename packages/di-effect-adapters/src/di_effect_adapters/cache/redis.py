@@ -9,7 +9,7 @@ Boundary: No orchestration or non-Redis provider logic.
 # Imports
 # ============================================================================
 
-import pickle  # nosec B403
+import json
 import time
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -119,25 +119,32 @@ class RedisCache(AsyncCacheBase):
         self.redis: DynamicValue = redis.Redis(
             host=settings.host, port=settings.port, db=settings.db, **kwargs
         )
+        self._prefix = "di-effect:"
+
+    def _key(self, key: str) -> str:
+        """Return the Redis key of one cache entry under this cache's prefix."""
+        return f"{self._prefix}{key}"
 
     async def get(self, key: str) -> object | None:
-        """Get value from cache."""
-        value = await self.redis.get(key)
+        """Get a JSON value from cache."""
+        value = await self.redis.get(self._key(key))
         if value is None:
             return None
-        return pickle.loads(value)  # nosec B301  # noqa: S301
+        if isinstance(value, bytes):
+            value = value.decode("utf-8")
+        return json.loads(value)
 
     async def set(self, key: str, value: object, ttl: int | None = None) -> None:
-        """Set value in cache."""
-        serialized = pickle.dumps(value)  # nosec B301
+        """Set a JSON-serializable value in cache."""
+        serialized = json.dumps(value)
         if ttl:
-            await self.redis.setex(key, ttl, serialized)
+            await self.redis.setex(self._key(key), ttl, serialized)
         else:
-            await self.redis.set(key, serialized)
+            await self.redis.set(self._key(key), serialized)
 
     async def ttl(self, key: str) -> int | None:
         """Return remaining lifetime in seconds, 0 when gone, None when no expiry."""
-        remaining = await self.redis.ttl(key)
+        remaining = await self.redis.ttl(self._key(key))
         if remaining is None:
             return 0
         remaining_int = int(remaining)
@@ -147,11 +154,13 @@ class RedisCache(AsyncCacheBase):
 
     async def delete(self, key: str) -> None:
         """Delete key from cache."""
-        await self.redis.delete(key)
+        await self.redis.delete(self._key(key))
 
     async def clear(self) -> None:
-        """Clear all keys in the current database."""
-        await self.redis.flushdb()
+        """Delete this cache's keys without touching other users of the database."""
+        keys = [key async for key in self.redis.scan_iter(match=f"{self._prefix}*")]
+        if keys:
+            await self.redis.delete(*keys)
 
 
 class HybridCache(AsyncCacheBase):

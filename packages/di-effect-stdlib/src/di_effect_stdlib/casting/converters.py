@@ -321,9 +321,11 @@ def _to_datetime(value: object, opts: dict[str, object]) -> dt.datetime:
         return dt.datetime.fromtimestamp(value, tz=tz)
     if isinstance(value, str):
         result = _get_isoparse()(strip_or_raise(value, "datetime"))
-        if not isinstance(result, dt.datetime):
-            raise TypeError(f"Expected datetime, got {type(result).__name__}")
-        return result
+        if isinstance(result, dt.datetime):
+            return result
+        if isinstance(result, dt.date):
+            return dt.datetime.combine(result, dt.time())
+        raise TypeError(f"Expected datetime, got {type(result).__name__}")
     raise make_cast_type_error(value, "datetime")
 
 

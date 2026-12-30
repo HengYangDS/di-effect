@@ -14,6 +14,8 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from typing import cast
 
+import attrs
+
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.runtime.session import SessionScopeBinding
@@ -22,8 +24,16 @@ from di_effect_core.scope.runtime.session import SessionScopeBinding
 # Types and Constants
 # ============================================================================
 
+
+@attrs.mutable
+class RequestScopeBinding:
+    """Mutable request binding shared across the asyncio task tree."""
+
+    scope: ScopeContext
+
+
 REQUEST_SCOPE_CONTEXT_VAR = cast(
-    "contextvars.ContextVar[ScopeContext | None]",
+    "contextvars.ContextVar[RequestScopeBinding | None]",
     contextvars.ContextVar(
         "_request_scope",
         default=None,
@@ -68,13 +78,14 @@ def current_session_scope_id() -> object | None:
 @contextmanager
 def enter_request_scope_context(**bindings: object) -> Generator[ScopeContext]:
     """Enter a request scope context seeded with bindings."""
-    parent = REQUEST_SCOPE_CONTEXT_VAR.get()
+    parent_binding = REQUEST_SCOPE_CONTEXT_VAR.get()
+    parent = None if parent_binding is None else parent_binding.scope
     scope_context = ScopeContext(_parent=parent)
 
     for key, value in bindings.items():
         scope_context = scope_context.set(NameKey(key), value)
 
-    token = REQUEST_SCOPE_CONTEXT_VAR.set(scope_context)
+    token = REQUEST_SCOPE_CONTEXT_VAR.set(RequestScopeBinding(scope_context))
     request_id_token = _REQUEST_SCOPE_ID_VAR.set(object())
     try:
         yield scope_context

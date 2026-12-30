@@ -24,8 +24,6 @@ from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Sequence
 from http import HTTPStatus
-from typing import Any
-from typing import Protocol
 
 from attrs import field
 from attrs import frozen
@@ -39,36 +37,17 @@ from di_effect_governance.identity.token_verification import TokenVerifier
 from di_effect_governance.identity.token_verification import UnknownSigningKeyError
 from di_effect_governance.policy.gateway import AccessDeniedError
 from di_effect_governance.policy.gateway import AgentReadGateway
+from di_effect_governance.policy.gateway_http._wsgi import MAX_BODY_BYTES as _MAX_BODY_BYTES
+from di_effect_governance.policy.gateway_http._wsgi import NO_REDIRECT_OPENER as _OPENER
+from di_effect_governance.policy.gateway_http._wsgi import Environ as _Environ
+from di_effect_governance.policy.gateway_http._wsgi import StartResponse as _StartResponse
+from di_effect_governance.policy.gateway_http._wsgi import respond_json as _respond
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 __all__ = ("GatewayEdge",)
-
-_Environ = dict[str, Any]
-_ExcInfo = tuple[object, object, object] | None
-_Write = Callable[[bytes], object]
-_MAX_BODY_BYTES = 1_048_576
-
-
-class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Refuse redirects so a provider fetch cannot leave the URL discovery named."""
-
-    def redirect_request(self, *_args: object, **_kwargs: object) -> None:
-        return None
-
-
-_OPENER = urllib.request.build_opener(_NoRedirectHandler())
-
-
-class _StartResponse(Protocol):
-    """WSGI start_response callback shape."""
-
-    def __call__(
-        self, status: str, headers: list[tuple[str, str]], exc_info: _ExcInfo = None
-    ) -> _Write:
-        """Start one WSGI response and return an optional body writer."""
 
 
 class _UnauthorizedError(Exception):
@@ -102,6 +81,7 @@ class GatewayEdge:
     _verifier: TokenVerifier | None = field(init=False, default=None)
     _fetched_at: float = field(init=False, default=0.0)
     _attempted_at: float | None = field(init=False, default=None)
+    _refreshing: bool = field(init=False, default=False)
 
     def __attrs_post_init__(self) -> None:
         """Refuse an issuer or audience that could not reach or find the provider."""
@@ -277,35 +257,57 @@ class GatewayEdge:
             raise _ProviderUnavailableError from None
 
     def _current_verifier(self) -> TokenVerifier:
-        """Return the verifier for the cached key set, reloading it when expired."""
+        """Return the verifier for the cached key set, refreshing it without the state lock."""
         with self._lock:
             now = self.clock()
             if self._verifier is not None and now - self._fetched_at < self.ttl:
                 return self._verifier
-            if self._attempted_at is None or now - self._attempted_at >= self.refresh_cooldown:
-                try:
-                    self._load_keys(now)
-                except _ProviderUnavailableError:
-                    if self._verifier is None:
-                        raise
+            starter = self._begin_refresh_locked(now)
             verifier = self._verifier
+        if not starter:
             if verifier is None:
                 raise _ProviderUnavailableError
             return verifier
+        try:
+            self._load_keys(self.clock())
+        except _ProviderUnavailableError:
+            with self._lock:
+                object.__setattr__(self, "_refreshing", False)
+            if verifier is None:
+                raise
+            return verifier
+        with self._lock:
+            object.__setattr__(self, "_refreshing", False)
+            refreshed = self._verifier
+        if refreshed is None:
+            raise _ProviderUnavailableError
+        return refreshed
 
     def _refresh_for_rotation(self, stale: TokenVerifier) -> bool:
         """Reload the key set for an unknown token key id, at most once per cooldown."""
         with self._lock:
             if self._verifier is not stale:
                 return True
-            now = self.clock()
-            if self._attempted_at is not None and now - self._attempted_at < self.refresh_cooldown:
+            if not self._begin_refresh_locked(self.clock()):
                 return False
-            try:
-                self._load_keys(now)
-            except _ProviderUnavailableError:
-                return False
-            return True
+        try:
+            self._load_keys(self.clock())
+        except _ProviderUnavailableError:
+            with self._lock:
+                object.__setattr__(self, "_refreshing", False)
+            return False
+        with self._lock:
+            object.__setattr__(self, "_refreshing", False)
+        return True
+
+    def _begin_refresh_locked(self, now: float) -> bool:
+        """Mark this caller as the one refreshing the keys; the state lock is held."""
+        if self._refreshing:
+            return False
+        if self._attempted_at is not None and now - self._attempted_at < self.refresh_cooldown:
+            return False
+        object.__setattr__(self, "_refreshing", True)
+        return True
 
     def _load_keys(self, now: float) -> None:
         """Fetch discovery and JWKS and replace the verifier, or raise provider unavailable."""
@@ -390,24 +392,3 @@ def _bearer(environ: _Environ) -> str:
     if scheme.lower() != "bearer" or not token:
         raise _UnauthorizedError
     return token
-
-
-def _respond(
-    start_response: _StartResponse,
-    status: HTTPStatus | int,
-    payload: object,
-    headers: Sequence[tuple[str, str]] = (),
-) -> Iterable[bytes]:
-    body = json.dumps(payload).encode("utf-8")
-    code = int(status)
-    try:
-        reason = HTTPStatus(code).phrase
-    except ValueError:
-        reason = ""
-    response_headers = [
-        ("Content-Type", "application/json"),
-        ("Content-Length", str(len(body))),
-        *headers,
-    ]
-    start_response(f"{code} {reason}".strip(), response_headers)
-    return (body,)

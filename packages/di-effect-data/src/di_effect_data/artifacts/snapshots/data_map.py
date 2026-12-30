@@ -51,12 +51,15 @@ def build_data_map_snapshot(  # noqa: C901
     lineage = []
     dataset_ids = set()
     producers: dict[str, PipelineSpec] = {}
+    consumers: dict[str, PipelineSpec] = {}
     for spec in specs:
         for step in spec.ordered_steps():
             dataset_ids.update(step.inputs)
             dataset_ids.update(step.outputs)
             for dataset_id in step.outputs:
                 producers.setdefault(dataset_id, spec)
+            for dataset_id in step.inputs:
+                consumers.setdefault(dataset_id, spec)
         lineage.extend(_collect_lineage_edges(spec, release_version=release_version))
     lineage = _sorted_lineage_entries(lineage)
 
@@ -64,8 +67,8 @@ def build_data_map_snapshot(  # noqa: C901
     datasets: list[dict[str, object]] = []
     for dataset_id in sorted(dataset_ids):
         override = mapping_payload(overrides.get(dataset_id, {}))
-        spec = producers.get(dataset_id) or specs[0]
-        pipeline_meta = mapping_payload(spec.metadata or {})
+        spec = producers.get(dataset_id) or consumers.get(dataset_id)
+        pipeline_meta = mapping_payload(spec.metadata or {}) if spec is not None else {}
         owner = (
             override.get("owner")
             or pipeline_meta.get("catalog.owner")
@@ -81,7 +84,7 @@ def build_data_map_snapshot(  # noqa: C901
             or pipeline_meta.get("governance.region")
         )
         schema = mapping_payload(override.get("schema"))
-        if not schema:
+        if not schema and spec is not None:
             schema = mapping_payload(_dataset_schema_from_steps(dataset_id, spec.ordered_steps()))
         if not schema:
             schema = {"name": "unknown", "version": "unknown"}

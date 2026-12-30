@@ -52,12 +52,15 @@ def plugins_command(
     cache_ctx = plugins.resolve_plugins_cache_context()
     fingerprint = plugins.compute_plugins_fingerprint() if cache_ctx else None
     if strict and cache_ctx and fingerprint and plugins.plugins_cache_hit(cache_ctx, fingerprint):
-        rich_print(
-            render_report_payload(
-                "Plugin Inspection",
-                [section_payload("Result", body=["CLI plugins cache hit; skipping."])],
+        if json_output:
+            emit_json({"plugins": [], "cache": "hit"})
+        else:
+            rich_print(
+                render_report_payload(
+                    "Plugin Inspection",
+                    [section_payload("Result", body=["CLI plugins cache hit; skipping."])],
+                )
             )
-        )
         return 0
     infos = plugins.inspect_plugins(reserved=RESERVED_COMMANDS)
     payload = [info.to_dict(verbose=verbose or strict) for info in infos]
@@ -69,12 +72,12 @@ def plugins_command(
     failed = int(bool(strict and failures))
     if strict:
         plugins.write_plugin_snapshot(payload)
+    if cache_ctx and fingerprint:
+        plugins.update_plugins_cache(cache_ctx, fingerprint, ok=not failures)
     if json_output:
         emit_json({"plugins": payload})
         return failed
     rich_print(_render_plugins_report(payload, verbose=verbose, failures=failures))
-    if cache_ctx and fingerprint:
-        plugins.update_plugins_cache(cache_ctx, fingerprint, ok=not failures)
     if failed:
         rich_print(
             render_report_payload(

@@ -76,15 +76,10 @@ class SqlAlchemyExecutor:
         normalized_sql = normalize_non_empty_str(sql, field="sql")
         normalized_params = self._normalize_params(params)
         text = self._resolve_text()
+        if self.connection is not None:
+            return _fetch_rows(self.connection.execute(text(normalized_sql), normalized_params))
         with self.engine.connect() as connection:
-            result = connection.execute(text(normalized_sql), normalized_params)
-            fetchall = getattr(result, "fetchall", None)
-            if callable(fetchall):
-                return fetchall()
-            all_rows = getattr(result, "all", None)
-            if callable(all_rows):
-                return all_rows()
-        raise AttributeError("sqlalchemy result fetch method not found")
+            return _fetch_rows(connection.execute(text(normalized_sql), normalized_params))
 
     def execute_path(self, path: str, params: Mapping[str, object]) -> object:
         """Execute a SQL file."""
@@ -102,3 +97,14 @@ def create_sqlalchemy_executor(
 ) -> SqlAlchemyExecutor:
     """Create a SQLAlchemy-backed executor."""
     return SqlAlchemyExecutor(engine=engine, module=module)
+
+
+def _fetch_rows(result: object) -> object:
+    """Return every row of one SQLAlchemy result."""
+    fetchall = getattr(result, "fetchall", None)
+    if callable(fetchall):
+        return fetchall()
+    all_rows = getattr(result, "all", None)
+    if callable(all_rows):
+        return all_rows()
+    raise AttributeError("sqlalchemy result fetch method not found")

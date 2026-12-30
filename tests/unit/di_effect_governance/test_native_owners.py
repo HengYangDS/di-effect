@@ -102,24 +102,9 @@ def test_a_team_yielding_an_invalid_slug_is_refused_and_a_collision_stays_visibl
         _rule("alpha", "Quant-One", ("read",)),
         _rule("beta", "quant_one", ("read",)),
     )
-    assert kubernetes_namespaces(policy) == (
-        {
-            "apiVersion": "v1",
-            "kind": "Namespace",
-            "metadata": {
-                "name": "di-team-quant-one",
-                "annotations": {KUBERNETES_TEAM_ANNOTATION: "Quant-One"},
-            },
-        },
-        {
-            "apiVersion": "v1",
-            "kind": "Namespace",
-            "metadata": {
-                "name": "di-team-quant-one",
-                "annotations": {KUBERNETES_TEAM_ANNOTATION: "quant_one"},
-            },
-        },
-    )
+    for projection in (kubernetes_namespaces, openmetadata_teams, dolphindb_group_grants):
+        with pytest.raises(ValueError, match="slug"):
+            projection(policy)
 
 
 def test_a_policy_list_without_rules_yields_no_declarations() -> None:

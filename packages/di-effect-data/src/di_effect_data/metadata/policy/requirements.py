@@ -64,5 +64,5 @@ def require_positive_int(
     if key in metadata:
         value = metadata.get(key)
         int_value = as_int_value(value)
-        if int_value is not None and int_value <= 0:
+        if int_value is None or int_value <= 0:
             issues.append(issue(level=LEVEL_ERROR, message=message, key=key))

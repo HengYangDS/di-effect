@@ -130,6 +130,15 @@ class ResourcePool:
         if close_now:
             _close_resource(resource, self._close)
 
+    def discard(self, resource: object) -> None:
+        """Close a resource instead of returning it to the pool."""
+        if resource is None:
+            return
+        with self._condition:
+            self._in_use = max(0, self._in_use - 1)
+            self._condition.notify()
+        _close_resource(resource, self._close)
+
     def close(self) -> None:
         """Close the pool and release all resources."""
         with self._condition:

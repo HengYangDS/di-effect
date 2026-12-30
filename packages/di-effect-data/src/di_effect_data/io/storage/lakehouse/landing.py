@@ -34,6 +34,7 @@ from di_effect_data.io.storage.lakehouse.dataset import LakeDataset
 from di_effect_data.io.storage.lakehouse.dataset import LakeError
 from di_effect_data.io.storage.lakehouse.dataset import plain_identifier
 from di_effect_data.io.storage.lakehouse.dataset import require_namespace
+from di_effect_data.io.storage.lakehouse.encoding import check_order_key
 from di_effect_data.io.storage.lakehouse.encoding import duckdb_converted_sql
 from di_effect_data.io.storage.lakehouse.encoding import duckdb_stamp
 from di_effect_data.io.storage.lakehouse.export import DEFAULT_EXPIRY
@@ -205,6 +206,7 @@ def _land_day(
     with registered(connection, data, prefix="_lakehouse_raw") as name:
         converted = duckdb_converted_sql(dataset, direction="to_lake", prefix=f"{name}.")
         rows = f"(SELECT {converted} FROM {name})"  # noqa: S608
+        check_order_key(connection, dataset, rows, day=day)
         stamp = duckdb_stamp(connection, dataset, rows)
         if stamp.rows == 0:
             raise LakeError(f"{label}: the landing holds no rows")

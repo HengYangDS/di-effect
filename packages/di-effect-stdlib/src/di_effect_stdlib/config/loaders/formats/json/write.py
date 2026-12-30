@@ -12,6 +12,7 @@ from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
 from di_effect_stdlib.io.text import open_text
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Public API
@@ -44,6 +45,9 @@ def write_json_document(  # noqa: PLR0913
         )
         + "\n"
     )
+    if mode in ("w", ""):
+        write_text(path, text, encoding=encoding, newline=newline, ensure_parent=ensure_parent)
+        return
     with open_text(
         path,
         mode=mode,
@@ -80,6 +84,9 @@ def write_json_mapping(  # noqa: PLR0913
         )
         + "\n"
     )
+    if mode in ("w", ""):
+        write_text(path, text, encoding=encoding, newline=newline, ensure_parent=ensure_parent)
+        return
     with open_text(
         path,
         mode=mode,

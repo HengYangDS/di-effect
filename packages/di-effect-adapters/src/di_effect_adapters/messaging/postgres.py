@@ -25,6 +25,7 @@ from di_effect_adapters.database.sql.execution.dbapi import close_cursor
 from di_effect_adapters.database.sql.execution.dbapi import commit_connection
 from di_effect_adapters.database.sql.execution.dbapi import dbapi_connection
 from di_effect_adapters.database.sql.execution.dbapi import open_dbapi_cursor
+from di_effect_adapters.database.sql.execution.dbapi import rollback_connection
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.dependencies import require_adapter_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_POSTGRES
@@ -162,6 +163,9 @@ def _append_stored_event(
             _event_insert_params(event),
         )
         commit_connection(connection)
+    except BaseException:
+        rollback_connection(connection)
+        raise
     finally:
         close_cursor(cursor)
 
@@ -177,6 +181,9 @@ def _list_stored_events(
     try:
         _execute_event_select(cursor, table=table, event_type=event_type)
         rows = cursor.fetchall()
+    except BaseException:
+        rollback_connection(connection)
+        raise
     finally:
         close_cursor(cursor)
     return tuple(_event_from_row(row) for row in rows)

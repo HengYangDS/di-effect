@@ -294,39 +294,43 @@ def _get_encoder(obj_type: type) -> _EncoderFunc | None:
 
 def _encode_collection(obj: object, seen: set[int], max_size: int, depth: int = 0) -> object:
     """Encode a collection with size limits, cycle detection, and depth guard."""
-    seen.add(id(obj))
-    next_depth = depth + 1
+    obj_id = id(obj)
+    seen.add(obj_id)
+    try:
+        next_depth = depth + 1
 
-    if isinstance(obj, Mapping):
-        mapping = cast("Mapping[object, object]", obj)
-        res_dict = {}
-        for i, (k, v) in enumerate(mapping.items()):
+        if isinstance(obj, Mapping):
+            mapping = cast("Mapping[object, object]", obj)
+            res_dict = {}
+            for i, (k, v) in enumerate(mapping.items()):
+                if i >= max_size:
+                    break
+                res_dict[str(k)] = safe_encode(
+                    v, _seen=seen, _max_collection_size=max_size, _depth=next_depth
+                )
+            return res_dict
+
+        res_list = []
+        is_truncated = False
+        for i, item in enumerate(cast("Iterable[object]", obj)):
             if i >= max_size:
+                is_truncated = True
                 break
-            res_dict[str(k)] = safe_encode(
-                v, _seen=seen, _max_collection_size=max_size, _depth=next_depth
+            res_list.append(
+                safe_encode(item, _seen=seen, _max_collection_size=max_size, _depth=next_depth)
             )
-        return res_dict
 
-    res_list = []
-    is_truncated = False
-    for i, item in enumerate(cast("Iterable[object]", obj)):
-        if i >= max_size:
-            is_truncated = True
-            break
-        res_list.append(
-            safe_encode(item, _seen=seen, _max_collection_size=max_size, _depth=next_depth)
-        )
+        if is_truncated:
+            total: object
+            try:
+                total = len(cast("Sized", obj))
+            except _ACCESS_EXCEPTIONS:
+                total = "unknown"
+            res_list.append(f"... (truncated, {total} items total)")
 
-    if is_truncated:
-        total: object
-        try:
-            total = len(cast("Sized", obj))
-        except _ACCESS_EXCEPTIONS:
-            total = "unknown"
-        res_list.append(f"... (truncated, {total} items total)")
-
-    return res_list
+        return res_list
+    finally:
+        seen.discard(obj_id)
 
 
 def _safe_getattr(obj: object, name: str, fallback: object = None) -> object:

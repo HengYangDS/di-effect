@@ -9,6 +9,8 @@ Boundary: TOML mapping semantics only.
 # Imports
 # ============================================================================
 
+import os
+import tempfile
 from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
@@ -110,7 +112,19 @@ def _write_toml_text_file(
     rendered_content = content if newline == "\n" else content.replace("\n", newline)
     payload = rendered_content.encode(encoding)
     if not append_mode:
-        file_path.write_bytes(payload)
+        descriptor, temporary_name = tempfile.mkstemp(
+            dir=str(file_path.parent), prefix=f".{file_path.name}.", suffix=".tmp"
+        )
+        temporary_path = Path(temporary_name)
+        try:
+            with os.fdopen(descriptor, "wb") as handle:
+                handle.write(payload)
+                handle.flush()
+                os.fsync(handle.fileno())
+            temporary_path.replace(file_path)
+        except BaseException:
+            temporary_path.unlink(missing_ok=True)
+            raise
         return
     with file_path.open("ab") as handle:
         handle.write(payload)

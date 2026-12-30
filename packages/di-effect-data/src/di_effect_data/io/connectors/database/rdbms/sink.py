@@ -122,6 +122,15 @@ def _execute_batch(
                 scoped_execute(insert_sql, row)
         return
     if delete_sql is not None:
-        execute_sql(delete_sql)
+        execute_sql("BEGIN")
+        try:
+            execute_sql(delete_sql)
+            for row in rows:
+                execute_sql(insert_sql, row)
+        except BaseException:
+            execute_sql("ROLLBACK")
+            raise
+        execute_sql("COMMIT")
+        return
     for row in rows:
         execute_sql(insert_sql, row)

@@ -53,7 +53,7 @@ def resolve_env_key(
     environ: Mapping[str, str] | None = None,
 ) -> str | None:
     """Resolve an environment variable key with optional case folding."""
-    env = environ or os.environ
+    env = os.environ if environ is None else environ
     if key in env:
         return key
     if not case_insensitive:
@@ -74,7 +74,7 @@ def get_env_raw(
     environ: Mapping[str, str] | None = None,
 ) -> str | None:
     """Return raw environment variable value."""
-    env = environ or os.environ
+    env = os.environ if environ is None else environ
     resolved = resolve_env_key(
         key,
         case_insensitive=case_insensitive,

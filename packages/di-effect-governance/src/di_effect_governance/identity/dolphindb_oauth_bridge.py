@@ -13,13 +13,16 @@ Boundary: HTTP forwarding only; it makes no authorization decision and logs no r
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable
 from collections.abc import Iterable
 from http import HTTPStatus
-from typing import Any
-from typing import Protocol
 
 from attrs import frozen
+
+from di_effect_governance.policy.gateway_http._wsgi import MAX_BODY_BYTES
+from di_effect_governance.policy.gateway_http._wsgi import NO_REDIRECT_OPENER
+from di_effect_governance.policy.gateway_http._wsgi import Environ as _Environ
+from di_effect_governance.policy.gateway_http._wsgi import StartResponse as _StartResponse
+from di_effect_governance.policy.gateway_http._wsgi import respond_bytes as _respond
 
 # ============================================================================
 # Types and Constants
@@ -28,20 +31,6 @@ from attrs import frozen
 __all__ = ("DEFAULT_DOLPHINDB_SCOPE", "DolphinDBOAuthBridge")
 
 DEFAULT_DOLPHINDB_SCOPE = "openid profile urn:zitadel:iam:user:resourceowner"
-
-_Environ = dict[str, Any]
-_ExcInfo = tuple[object, object, object] | None
-_Write = Callable[[bytes], object]
-
-
-class _StartResponse(Protocol):
-    """WSGI start_response callback shape."""
-
-    def __call__(
-        self, status: str, headers: list[tuple[str, str]], exc_info: _ExcInfo = None
-    ) -> _Write:
-        """Start one WSGI response and return an optional body writer."""
-
 
 # ============================================================================
 # Public API
@@ -75,7 +64,16 @@ class DolphinDBOAuthBridge:
 
     def _token(self, environ: _Environ, start_response: _StartResponse) -> Iterable[bytes]:
         """Forward a token request, adding the configured scope when the request has none."""
-        length = int(environ.get("CONTENT_LENGTH") or 0)
+        try:
+            length = int(environ.get("CONTENT_LENGTH") or 0)
+        except TypeError, ValueError:
+            return _respond(start_response, HTTPStatus.BAD_REQUEST, b'{"error":"invalid_request"}')
+        if length < 0:
+            return _respond(start_response, HTTPStatus.BAD_REQUEST, b'{"error":"invalid_request"}')
+        if length > MAX_BODY_BYTES:
+            return _respond(
+                start_response, HTTPStatus.CONTENT_TOO_LARGE, b'{"error":"payload_too_large"}'
+            )
         body = environ["wsgi.input"].read(length).decode("utf-8")
         fields = urllib.parse.parse_qsl(body, keep_blank_values=True)
         if not any(name == "scope" and value.strip() for name, value in fields):
@@ -123,22 +121,6 @@ class DolphinDBOAuthBridge:
 # ============================================================================
 
 
-def _respond(
-    start_response: _StartResponse,
-    status: HTTPStatus | int,
-    body: bytes,
-    content_type: str = "application/json",
-) -> Iterable[bytes]:
-    code = int(status)
-    try:
-        reason = HTTPStatus(code).phrase
-    except ValueError:
-        reason = ""
-    headers = [("Content-Type", content_type), ("Content-Length", str(len(body)))]
-    start_response(f"{code} {reason}".strip(), headers)
-    return (body,)
-
-
 def _http_url(url: str) -> str:
     """Refuse any URL that is not HTTP or HTTPS before opening it."""
     if urllib.parse.urlparse(url).scheme not in ("http", "https"):
@@ -149,7 +131,7 @@ def _http_url(url: str) -> str:
 def _upstream(request: urllib.request.Request, timeout: float) -> tuple[int, str, bytes] | None:
     """Send one upstream request and return status, content type and body, or None on failure."""
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
+        with NO_REDIRECT_OPENER.open(request, timeout=timeout) as response:
             return response.status, response.headers.get_content_type(), response.read()
     except urllib.error.HTTPError as error:
         try:

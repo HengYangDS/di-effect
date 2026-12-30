@@ -94,6 +94,9 @@ def _resolve_ftp_client(  # noqa: C901
     password_value = str(password) if password else None
     timeout = params.get("timeout_s")
     passive = params.get("passive")
+    path = parsed.path.lstrip("/")
+    if not path:
+        raise ValueError("ftp uri must include a path")
     ftp_cls: object = ftp_class
     if ftp_cls is None:
         import ftplib  # nosec B402
@@ -118,9 +121,6 @@ def _resolve_ftp_client(  # noqa: C901
         setter = getattr(ftp, "set_pasv", None)
         if callable(setter):
             setter(bool(passive))
-    path = parsed.path.lstrip("/")
-    if not path:
-        raise ValueError("ftp uri must include a path")
     return ftp, path
 
 

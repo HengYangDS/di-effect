@@ -97,8 +97,11 @@ def _write_sqlite_rows(
     )
     conn = create_sqlite_connection(database)
     cursor = None
+    transactional = mode == "overwrite"
     try:
         cursor = conn.cursor()
+        if transactional:
+            cursor.execute("BEGIN")
         if mode == "overwrite":
             cursor.execute(
                 build_drop_table_sql(
@@ -118,6 +121,10 @@ def _write_sqlite_rows(
         values = [[row.get(column) for column in columns] for row in rows]
         cursor.executemany(insert_sql, values)
         conn.commit()
+    except BaseException:
+        if transactional:
+            conn.rollback()
+        raise
     finally:
         if cursor is not None:
             cursor.close()

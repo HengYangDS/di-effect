@@ -11,7 +11,6 @@ Boundary: Does not parse or validate payloads.
 
 from pathlib import Path
 
-from di_effect_cli.console import rich_print
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.presentation import write_stdout
 
@@ -23,7 +22,7 @@ from di_effect_stdlib.presentation import write_stdout
 def write_output(path: str, payload: str) -> None:
     """Write formatted output to stdout or a file."""
     if path == "-":
-        rich_print(payload)
+        write_stdout(payload)
         return
     write_text(Path(path).resolve(), payload, encoding="utf-8", ensure_parent=True)
 

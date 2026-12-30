@@ -270,8 +270,7 @@ def test_cast_edge_cases_internal_helpers(monkeypatch: pytest.MonkeyPatch) -> No
         return dt.date(2024, 1, 2)
 
     monkeypatch.setattr(converters_module, "_get_isoparse", lambda: fake_isoparse)
-    with pytest.raises(TypeError):
-        casting_module.cast("2024-01-02", dt.datetime)
+    assert casting_module.cast("2024-01-02", dt.datetime) == dt.datetime(2024, 1, 2)
     assert converters_module._to_date(dt.date(2024, 1, 3)) == dt.date(2024, 1, 3)
     assert casting_module.cast(dt.datetime(2024, 1, 4, 1, 2, 3), dt.date) == dt.date(2024, 1, 4)
     assert casting_module.cast("2024-01-05", dt.date) == dt.date(2024, 1, 2)

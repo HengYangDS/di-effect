@@ -27,9 +27,7 @@ def get_scoped_instance(current_var: contextvars.ContextVar, dep_key: DepKey) ->
     current_scope = current_var.get()
     if current_scope is None:
         return _SCOPE_MISSING
-    if current_var is SESSION_SCOPE_BINDING_VAR:
-        return current_scope.scope._get_raw(dep_key)  # pylint: disable=protected-access
-    return current_scope._get_raw(dep_key)  # pylint: disable=protected-access
+    return current_scope.scope._get_raw(dep_key)  # pylint: disable=protected-access
 
 
 def get_raw_request_instance(dep_key: DepKey) -> object:
@@ -52,10 +50,7 @@ def set_scoped_instance(
     current_scope = current_var.get()
     if current_scope is None:
         raise InvalidScopeError(error_message)
-    if current_var is SESSION_SCOPE_BINDING_VAR:
-        current_scope.scope = current_scope.scope.set(dep_key, instance, version_owned=True)
-        return
-    current_var.set(current_scope.set(dep_key, instance, version_owned=True))
+    current_scope.scope = current_scope.scope.set(dep_key, instance, version_owned=True)
 
 
 def require_active_scope(current_var: contextvars.ContextVar, error_message: str) -> None:

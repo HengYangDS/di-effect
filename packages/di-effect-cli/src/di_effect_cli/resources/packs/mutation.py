@@ -147,6 +147,10 @@ def run_resource_init_pack(root: Path, request: PackInitRequest) -> int:
         "template",
     ]
     for resource_type in types:
+        if resource_type in (".", "..") or any(sep in resource_type for sep in ("/", "\\")):
+            emit_line(f"ERROR: resource type must be one path component: {resource_type!r}")
+            return 1
+    for resource_type in types:
         (pack_dir / resource_type).mkdir(parents=True, exist_ok=True)
     registry_path = resolve_under_root(root, request.registry)
     registry_rel = Path(os.path.relpath(registry_path, pack_dir)).as_posix()

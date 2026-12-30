@@ -84,6 +84,9 @@ def _infer_scalar(value: object) -> object:
     text = value.strip()
     if text == "":
         return value
+    digits = text.lstrip("+-")
+    if "_" in text or (len(digits) > 1 and digits.startswith("0") and digits[1].isdigit()):
+        return value
     with suppress(ValueError):
         return int(text)
     with suppress(ValueError):

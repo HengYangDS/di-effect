@@ -79,8 +79,7 @@ def test_cast_temporal_paths(monkeypatch: pytest.MonkeyPatch) -> None:
         return lambda _value: dt.date(2020, 1, 1)
 
     monkeypatch.setattr(converters_module, "_get_isoparse", fake_isoparse)
-    with pytest.raises(TypeError):
-        cast("2020-01-01", dt.datetime)
+    assert cast("2020-01-01", dt.datetime) == dt.datetime(2020, 1, 1)
 
     date_value = cast("2020-01-02", dt.date)
     assert isinstance(date_value, dt.date)

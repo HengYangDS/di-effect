@@ -110,6 +110,8 @@ def parse_resource_uri(value: str) -> ResourceUri:
     if len(parts) < _MIN_URI_PARTS:
         raise ValueError("resource uri must include pack/type/path segments")
     pack = parts[0]
+    if pack in (".", "..") or any(sep in pack for sep in ("/", "\\")) or org in (".", ".."):
+        raise ValueError("resource uri pack and org must be single path names")
     resource_type = _normalize_type(parts[1])
     remainder = parts[2:]
     name, version = _split_name_version(remainder[-1])
@@ -241,7 +243,7 @@ class ResourceResolver:
             raise FileNotFoundError(f"pack root not found: {uri.pack}")
         rel = build_resource_relpath_from_uri(uri)
         path = root / rel
-        if not path.exists():
+        if not path.exists() or not path.resolve().is_relative_to(root.resolve()):
             raise FileNotFoundError(f"resource path not found: {path}")
         return path
 
@@ -284,7 +286,7 @@ class ResourceResolver:
         candidates.extend(self.config.extra_packs_roots)
         for root in candidates:
             candidate = root / pack
-            if candidate.exists():
+            if candidate.exists() and candidate.resolve().is_relative_to(root.resolve()):
                 return candidate
         return None
 

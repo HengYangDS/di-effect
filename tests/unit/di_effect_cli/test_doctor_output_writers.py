@@ -27,7 +27,7 @@ def test_write_output_to_stdout(monkeypatch: pytest.MonkeyPatch) -> None:
     def _fake_print(payload: object) -> None:
         calls.append(payload)
 
-    monkeypatch.setattr(output_writers, "rich_print", _fake_print)
+    monkeypatch.setattr(output_writers, "write_stdout", _fake_print)
     output_writers.write_output("-", "hi")
     assert calls == ["hi"]
 

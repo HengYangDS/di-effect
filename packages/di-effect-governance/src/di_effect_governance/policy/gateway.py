@@ -261,6 +261,8 @@ def _rule_admits(
 ) -> bool:
     """Return whether a rule admits the principal's team, subject, purpose and action."""
     conditions = getattr(rule, "conditions", {})
+    if any(key not in _EVALUATED_CONDITIONS for key in conditions):
+        return False
     return (
         getattr(rule, "team", "") == principal.team
         and _subject_matches(getattr(rule, "subject", ""), principal)
@@ -268,6 +270,9 @@ def _rule_admits(
         and _purpose_allowed(conditions, purpose)
         and _not_expired(conditions, at)
     )
+
+
+_EVALUATED_CONDITIONS = frozenset(("purpose", "expires_at"))
 
 
 def _not_expired(conditions: Mapping[str, object], at: datetime) -> bool:

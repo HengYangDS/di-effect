@@ -69,6 +69,13 @@ def commit_connection(connection: object) -> None:
         commit()
 
 
+def rollback_connection(connection: object) -> None:
+    """Roll back when the connection supports rollback semantics."""
+    rollback = getattr(connection, "rollback", None)
+    if callable(rollback):
+        rollback()
+
+
 def close_cursor(cursor: object) -> None:
     """Close a cursor when the driver exposes close semantics."""
     close = getattr(cursor, "close", None)
