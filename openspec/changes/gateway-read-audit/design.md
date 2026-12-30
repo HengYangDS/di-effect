@@ -41,11 +41,13 @@ scope.
   before deciding, so a `ValueError` (400 at the edge) is a refused request, not a decision.
   The direct bucket refusal now follows that validation, so a direct bucket request with an
   invalid read mode raises the `ValueError` instead of `AccessDeniedError`.
-- **The log is the sink boundary and fails closed.** `AuditLog(path=None)` keeps records in a
-  thread-safe tuple and finds them through `find_audit_records`; with a `path` it also appends
-  one JSON line per record (`AuditEvent.to_payload()`) and flushes. When that append fails,
-  the error propagates and the read is not admitted: a read whose audit record cannot be kept
-  is refused.
+- **The log is the sink boundary and fails closed.** `AuditLog(path=None)` is thread-safe.
+  Without a path it keeps records in memory and finds them through `find_audit_records`. With
+  a path the file is the log: it appends one JSON line per record (`AuditEvent.to_payload()`)
+  and keeps nothing in memory, so a long-running service does not grow with every read. A
+  failed append raises, leaves no record and truncates a partly written line back. The error
+  propagates: the read is not admitted, and `GatewayEdge` answers 503
+  `{"error": "audit_unavailable"}`.
 - **The service always audits.** `build_service` gives the gateway an `AuditLog`, with the
   file from `--audit-log FILE` when given, and exposes it as `GatewayService.audit_log`. The
   WSGI handler stays single-threaded and quiet: no access log is added.

@@ -29,15 +29,7 @@ from di_effect_governance.policy.declaration import PolicyList
 # Types and Constants
 # ============================================================================
 
-_DIRECT_PATH_SCHEMES = (
-    "s3://",
-    "gs://",
-    "oss://",
-    "abfs://",
-    "abfss://",
-    "file://",
-    "/",
-)
+_DIRECT_PATH_SCHEMES = ("s3://", "gs://", "oss://", "abfs://", "abfss://", "file://", "/")
 
 # ============================================================================
 # Public API

@@ -8,7 +8,7 @@ When `AgentReadGateway` is given an audit log, MUST it record one closed `AuditE
 decision: an admitted read as `allow` with the principal's fields, table, read mode, purpose,
 policy version and admitting rule id, and a refused read as `deny` with its reason code. A
 malformed request MUST raise `ValueError` and record nothing, and a failed log write MUST
-refuse the read.
+refuse the read, which the gateway edge answers with 503 `audit_unavailable`.
 
 #### Scenario: An admitted read is recorded with its identity, purpose, mode, policy version and rule
 
@@ -33,21 +33,26 @@ refuse the read.
 
 - GIVEN an invalid read mode, a blank table and a log whose file cannot be written
 - WHEN the gateway handles each
-- THEN the malformed requests MUST raise `ValueError` with no record and the failed write MUST
-  refuse the read with the log's error
+- THEN the malformed requests MUST raise `ValueError` with no record, the failed write MUST
+  refuse the read with the log's error and the gateway edge MUST answer 503
+  `audit_unavailable`
 - Acceptance:
-  tests/unit/di_effect_governance/test_gateway_audit.py::test_a_malformed_request_records_nothing_and_a_failed_log_write_refuses_the_read
+  tests/unit/di_effect_governance/test_gateway_audit.py::test_a_malformed_request_records_nothing_and_a_failed_log_write_refuses_the_read,
+  tests/unit/di_effect_governance/test_gateway_audit.py::test_the_edge_answers_503_when_the_audit_record_cannot_be_written
 
 ### Requirement: The gateway service audits its served reads
 
-`GatewayService` MUST give its gateway an audit log and, with `--audit-log FILE`, append one
-JSON line per record to FILE. It MUST expose the log's records so a caller can filter them.
+`build_service` MUST give the gateway an audit log and, with `--audit-log FILE`, append one JSON
+line per record to FILE; `GatewayService.audit_log` MUST return that log. Without a file the
+log MUST hold the records in memory; with a file the file IS the log and the log holds no
+record in memory.
 
-#### Scenario: The service records each served read decision and appends it to the audit file
+#### Scenario: The service records each served read decision in memory or in the audit file
 
-- GIVEN a gateway service with `--audit-log FILE` and a signed bearer token
-- WHEN an admitted read and a refused read are served
-- THEN the service's audit log MUST hold one allow and one deny record and FILE MUST hold one
-  JSON line per record
+- GIVEN a gateway service built with `--audit-log FILE`, a second one without it and a signed
+  bearer token
+- WHEN an admitted read and a refused read are served by the first and a read by the second
+- THEN FILE MUST hold one JSON line per record of the first and its log no in-memory record,
+  and the second service's log MUST hold its read's record in memory
 - Acceptance:
   tests/unit/di_effect_governance/test_gateway_audit.py::test_the_service_records_each_served_read_decision_and_appends_it_to_the_audit_file

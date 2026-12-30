@@ -43,13 +43,17 @@ block of the multi-team work.
   same other fields and no matched rule.
 - **Malformed request.** `read()` checks the read mode, table and purpose before deciding, so
   a `ValueError` records nothing. The direct bucket refusal follows that check, so a direct
-  bucket request with an invalid read mode now raises the `ValueError` instead of
-  `AccessDeniedError`.
-- **Log and fail-closed rule.** `di_effect_governance.policy.audit.AuditLog(path=None)` keeps
-  records in a thread-safe list, finds them with `find_audit_records` filters, and with a
-  `path` appends one JSON line per record (`to_payload()`, sorted keys) and flushes. A record
-  enters the list only after its file line is written; a failed append raises and the read is
-  not admitted.
+  bucket request with an invalid read mode, table or purpose now raises the `ValueError`
+  instead of `AccessDeniedError`.
+- **Log and fail-closed rule.** `di_effect_governance.policy.audit.AuditLog(path=None)` is a
+  thread-safe log with two forms. Without a path it keeps records in memory and `find` filters
+  them with `find_audit_records`. With a path the file is the log: each record is one JSON line
+  (`to_payload()`, sorted keys) appended and flushed, and nothing stays in memory, so a
+  long-running service does not grow with every read. A failed append raises, leaves no record
+  and truncates any partly written line back to the previous size, so the next append starts a
+  fresh line.
+- **Edge on a failed audit write.** The read is not admitted, and `GatewayEdge` answers 503
+  `{"error": "audit_unavailable"}` instead of letting the error become a bare 500.
 - **Service.** `build_service` gives the gateway an `AuditLog` and accepts `--audit-log FILE`;
   `GatewayService.audit_log` returns that log. The WSGI handler stays quiet and adds no access
   log.
@@ -67,7 +71,8 @@ block of the multi-team work.
   read's reason code or the admitting rule, and a failure to record would come after the
   decision.
 - **Keep the log only in memory.** The service could report nothing after a restart; the JSON
-  lines file is the minimal durable trail without building an external sink.
+  lines file is the minimal durable trail without building an external sink. Keeping the
+  in-memory list beside the file would grow with every read served, so the file replaces it.
 - **Continue a read when the log write fails.** A read without its audit record defeats the
   record; the gateway refuses it instead.
 - **Record `/tables` and 401 requests.** The closed record requires a subject and team, which
@@ -93,9 +98,10 @@ empty pin vector, found by `team`, `purpose`, `read_mode`, `subject` and `policy
 filters; a direct bucket read and another team's table leave `deny` records with reason codes
 `direct_bucket_read` and `access_denied`; an invalid read mode, a blank table and a blank
 purpose raise `ValueError` and record nothing; a log whose file path cannot be opened refuses
-the read with `OSError` and keeps no record; and a `GatewayService` built with `--audit-log
-FILE` records one allow and one deny for two served HTTP requests and writes one JSON line per
-record to the file. Facts read: `policy/audit.py` (`AuditEvent`, `build_audit_record`,
+the read with `OSError` and keeps no record; the gateway edge answers 503 `audit_unavailable`
+for that read; and a `GatewayService` built with `--audit-log FILE` serves one allow and one
+deny for two HTTP requests and writes one JSON line per record to the file, while a service
+built without a file keeps its record in memory. Facts read: `policy/audit.py` (`AuditEvent`, `build_audit_record`,
 `find_audit_records`), `policy/gateway.py` (`AgentReadGateway.read`), `policy/gateway_http`
 (`edge.py`, `service.py`), and DR-0066, DR-0092 and DR-0093.
 

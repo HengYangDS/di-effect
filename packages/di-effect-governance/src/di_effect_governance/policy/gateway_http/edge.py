@@ -241,6 +241,12 @@ class GatewayEdge:
                 HTTPStatus.BAD_REQUEST,
                 {"error": "invalid_request", "detail": str(exc)},
             )
+        except OSError:
+            return _respond(
+                start_response,
+                HTTPStatus.SERVICE_UNAVAILABLE,
+                {"error": "audit_unavailable"},
+            )
         return _respond(
             start_response,
             HTTPStatus.OK,

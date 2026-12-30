@@ -283,9 +283,10 @@ di_effect_governance.policy.gateway_http.service --issuer URL --audience AUD --p
 JSON policy list file shaped like `PolicyList.to_payload()` (with `--host`, `--port`,
 `--leeway`, `--ttl`, `--refresh-cooldown` and `--timeout` optional), binds the edge and prints
 one JSON line with the listening URL before serving. `PolicyList.from_payload` and
-`PolicyRule.from_payload` read that file and refuse unknown keys. The service gives its gateway
-an `AuditLog`, returned as `GatewayService.audit_log`, so every served read decision is
-recorded; with `--audit-log FILE` it appends one JSON line per record to FILE. The service adds
+`PolicyRule.from_payload` read that file and refuse unknown keys. The service built by
+`build_service` gives its gateway an `AuditLog`, returned as `GatewayService.audit_log`, so
+every served read decision is recorded; with `--audit-log FILE` the file is the log and holds
+one JSON line per record, and without it the log holds the records in memory. The service adds
 no TLS, worker count or request logging; token checks and the read decision stay in
 `GatewayEdge` and `AgentReadGateway`. DR-0093 records the design and a live Zitadel v4.23.2
 run: a real access token was listed and admitted for an allowed table, denied with 403 for
@@ -334,7 +335,8 @@ subject means any principal of the rule's team, and there is no wildcard team.
   table, read mode, purpose, policy version and the admitting rule id; a refused read is
   `deny` with reason code `direct_bucket_read` or `access_denied`. The gateway checks the read
   mode, table and purpose first, so a malformed request raises `ValueError` and records
-  nothing; a failed log write refuses the read. DR-0097 records the design.
+  nothing; a failed log write refuses the read, which the edge answers with 503
+  `audit_unavailable`. DR-0097 records the design.
 
 `di_effect_governance.policy.audit` holds the closed `AuditEvent` record: subject, team, actor,
 acting-on-behalf-of, authentication method, action, resource type, dataset id, physical binding,
@@ -343,9 +345,10 @@ alias and version, run id, pipeline IR hash, code version, parameters digest, in
 environment, region, decision, policy version, matched rule, obligations, result, reason code,
 approval id and exception id. It has a fixed field set and no free-form payload, so raw row values
 cannot enter it. `find_audit_records` filters by subject, team, actor, purpose, policy version,
-read mode and the whole pin vector. `AuditLog(path=None)` is an append-only, thread-safe log of
-`AuditEvent` records that filters through `find_audit_records`; with a path it also appends one
-JSON line per record and flushes. The legacy `build_audit_event` payload stays.
+read mode and the whole pin vector. `AuditLog(path=None)` is an append-only, thread-safe log
+of `AuditEvent` records: without a path it keeps them in memory and filters through
+`find_audit_records`; with a path the file is the log and each record is one JSON line appended
+and flushed. The legacy `build_audit_event` payload stays.
 
 The OpenMetadata table request carries attributes (owners, tags, tier and domain) and refuses
 policy rule metadata keys such as `rules` or `conditions`.

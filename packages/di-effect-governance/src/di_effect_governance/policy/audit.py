@@ -158,9 +158,7 @@ class AuditEvent:
         if len(set(pins)) != len(pins):
             raise ValueError("input_pins must not repeat a pin")
         object.__setattr__(
-            self,
-            "input_pins",
-            tuple(sorted(pins, key=lambda pin: (pin.catalog, pin.snapshot_id))),
+            self, "input_pins", tuple(sorted(pins, key=lambda pin: (pin.catalog, pin.snapshot_id)))
         )
         obligations = tuple(self.obligations)
         if any(not isinstance(item, str) or not item.strip() for item in obligations):
@@ -327,31 +325,39 @@ def find_audit_records(
 
 
 class AuditLog:
-    """Append-only log of closed audit records, optionally mirrored to a JSON-lines file.
+    """Append-only log of closed audit records: in memory, or in a JSON-lines file.
 
-    A record is kept only after the file append, if any, has succeeded: a failed append raises
-    and leaves no record, so a caller can refuse the audited action.
+    Without a path the records stay in memory and ``find`` filters them. With a path each record
+    is one JSON line appended to that file and nothing stays in memory: the file is the log. A
+    failed append raises, leaves no record and truncates any partial line back, so a caller can
+    refuse the audited action.
     """
 
     def __init__(self, path: Path | None = None) -> None:
-        """Keep records in memory and, when given a path, append each one to that file."""
+        """Keep records in memory, or append each one as a JSON line to ``path``."""
         self._path = path
         self._records: list[AuditEvent] = []
         self._lock = threading.Lock()
 
     def record(self, event: AuditEvent) -> None:
         """Append one record, or raise when its JSON line cannot be written."""
-        line = json.dumps(event.to_payload(), sort_keys=True) + "\n"
         with self._lock:
-            if self._path is not None:
-                with self._path.open("a", encoding="utf-8") as stream:
+            if self._path is None:
+                self._records.append(event)
+                return
+            line = (json.dumps(event.to_payload(), sort_keys=True) + "\n").encode("utf-8")
+            with self._path.open("ab") as stream:
+                size = stream.tell()
+                try:
                     stream.write(line)
                     stream.flush()
-            self._records.append(event)
+                except OSError:
+                    stream.truncate(size)
+                    raise
 
     @property
     def records(self) -> tuple[AuditEvent, ...]:
-        """Return the records kept so far, oldest first."""
+        """Return the in-memory records, oldest first; empty when the log is a file."""
         with self._lock:
             return tuple(self._records)
 
