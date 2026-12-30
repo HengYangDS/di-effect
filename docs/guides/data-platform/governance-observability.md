@@ -320,6 +320,14 @@ any other success as existing. A team name must be `di-team-<slug>`, its display
 non-empty and its team type `Group`; anything else is refused with `ValueError` before any
 request. DR-0101 records the design.
 
+`di_effect_governance.policy.kubernetes_provisioning.apply_kubernetes_namespaces(kubectl, manifests)`
+applies the projected Namespace manifests through a kubectl runner, which runs kubectl's
+`apply` with the manifest on standard input and returns its output. kubectl's word for each namespace decides the
+result: `created`, `configured` or `unchanged`; any other answer raises `RuntimeError`. A
+manifest must be a `v1` `Namespace` named `di-team-<slug>` with a mapping of string
+annotations; anything else is refused with `ValueError` before any apply. DR-0102 records the
+design.
+
 `di_effect_governance.policy.declaration` holds the Git policy list. A `PolicyRule` has a unique
 `rule_id`, a required `team`, a `subject`, one or more `actions` (`discover`, `read`, `write`,
 `export`, `correct`, `approve`, `waive`, `administer`), a `resource`, `conditions` (`purpose`,
