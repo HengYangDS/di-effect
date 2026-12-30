@@ -3,22 +3,21 @@
 Responsibility: normalize the minimal audit record and the legacy audit payload for governance.
 Usage: use the closed ``AuditEvent`` for the append-only audit schema and the filters that find
 events by subject, actor, purpose, policy version, read mode and pin vector.
-Boundary: builds, filters and keeps an append-only log of records; does not ship them to an
-external audit sink and holds no raw row values.
+Boundary: builds, filters and keeps the in-memory sink of records; the durable store is
+``policy.audit_store`` and no record is shipped to an external owner. Holds no raw row values.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import json
 import threading
 import uuid
 from collections.abc import Mapping
 from collections.abc import Sequence
 from datetime import UTC
 from datetime import datetime
-from pathlib import Path
+from typing import Protocol
 
 from attrs import field
 from attrs import frozen
@@ -324,40 +323,33 @@ def find_audit_records(
     )
 
 
-class AuditLog:
-    """Append-only log of closed audit records: in memory, or in a JSON-lines file.
+class AuditSink(Protocol):
+    """A destination of closed audit records: the in-memory log or the durable store."""
 
-    Without a path the records stay in memory and ``find`` filters them. With a path each record
-    is one JSON line appended to that file and nothing stays in memory: the file is the log. A
-    failed append raises, leaves no record and truncates any partial line back, so a caller can
-    refuse the audited action.
+    def record(self, event: AuditEvent) -> None:
+        """Append one record, or raise ``OSError`` when it cannot be kept."""
+
+
+class AuditLog:
+    """In-memory, thread-safe, append-only sink of closed audit records.
+
+    ``find`` filters the records with ``find_audit_records``. The durable store is
+    ``di_effect_governance.policy.audit_store.AuditStore``; both implement ``AuditSink``.
     """
 
-    def __init__(self, path: Path | None = None) -> None:
-        """Keep records in memory, or append each one as a JSON line to ``path``."""
-        self._path = path
+    def __init__(self) -> None:
+        """Start an empty in-memory log."""
         self._records: list[AuditEvent] = []
         self._lock = threading.Lock()
 
     def record(self, event: AuditEvent) -> None:
-        """Append one record, or raise when its JSON line cannot be written."""
+        """Append one record to memory."""
         with self._lock:
-            if self._path is None:
-                self._records.append(event)
-                return
-            line = (json.dumps(event.to_payload(), sort_keys=True) + "\n").encode("utf-8")
-            with self._path.open("ab") as stream:
-                size = stream.tell()
-                try:
-                    stream.write(line)
-                    stream.flush()
-                except OSError:
-                    stream.truncate(size)
-                    raise
+            self._records.append(event)
 
     @property
     def records(self) -> tuple[AuditEvent, ...]:
-        """Return the in-memory records, oldest first; empty when the log is a file."""
+        """Return the records kept so far, oldest first."""
         with self._lock:
             return tuple(self._records)
 

@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
 import pytest
 
 from di_effect_governance.identity.principals import Principal
@@ -36,6 +34,13 @@ def _writer(audit: AuditLog | None = None) -> ControlledWriter:
         policy_version=VERSION,
         audit=audit,
     )
+
+
+class _FailingSink:
+    """An audit sink whose every write raises."""
+
+    def record(self, event: object) -> None:
+        raise OSError("disk full")
 
 
 def _writer_principal() -> Principal:
@@ -88,9 +93,7 @@ def test_a_refused_write_is_recorded_with_its_reason_code() -> None:
     assert all(record.matched_rule_id is None for record in log.records)
 
 
-def test_a_malformed_target_records_nothing_and_a_failed_log_write_refuses_the_write(
-    tmp_path: Path,
-) -> None:
+def test_a_malformed_target_records_nothing_and_a_failed_log_write_refuses_the_write() -> None:
     log = AuditLog()
     writer = _writer(log)
     with pytest.raises(ValueError, match="target"):
@@ -98,6 +101,6 @@ def test_a_malformed_target_records_nothing_and_a_failed_log_write_refuses_the_w
     with pytest.raises(ValueError, match="target"):
         writer.admit_write(_writer_principal(), "curated/bars//part.parquet")
     assert log.records == ()
-    failing = _writer(AuditLog(path=tmp_path / "missing" / "audit.jsonl"))
-    with pytest.raises(OSError):
+    failing = _writer(_FailingSink())
+    with pytest.raises(OSError, match="disk full"):
         failing.admit_write(_writer_principal(), TARGET)

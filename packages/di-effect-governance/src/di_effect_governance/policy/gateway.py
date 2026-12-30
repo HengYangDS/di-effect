@@ -21,7 +21,7 @@ from attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_governance.identity.principals import Principal
 from di_effect_governance.policy.audit import READ_MODES
-from di_effect_governance.policy.audit import AuditLog
+from di_effect_governance.policy.audit import AuditSink
 from di_effect_governance.policy.audit import build_audit_record
 from di_effect_governance.policy.declaration import PolicyList
 
@@ -63,7 +63,7 @@ class ControlledWriter:
     service_account: str
     purpose: str
     policy_version: str
-    audit: AuditLog | None = None
+    audit: AuditSink | None = None
 
     def __attrs_post_init__(self) -> None:
         """Validate the writer declaration."""
@@ -125,7 +125,7 @@ class AgentReadGateway:
 
     policy: PolicyList
     at: datetime | None = None
-    audit: AuditLog | None = None
+    audit: AuditSink | None = None
 
     def visible_tables(
         self,
@@ -272,7 +272,7 @@ def _normalize_path(value: object, name: str) -> str:
 
 
 def _record_decision(  # noqa: PLR0913
-    audit: AuditLog | None,
+    audit: AuditSink | None,
     principal: Principal,
     *,
     action: str,

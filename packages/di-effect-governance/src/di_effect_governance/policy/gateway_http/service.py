@@ -3,7 +3,7 @@
 Responsibility: load a policy list file, build the gateway edge and serve it on a local WSGI
 server.
 Usage: run `python -m di_effect_governance.policy.gateway_http.service --issuer URL --audience AUD
---policy FILE [--audit-log FILE] [--host 127.0.0.1] [--port 8080]`.
+--policy FILE [--audit-db FILE] [--host 127.0.0.1] [--port 8080]`.
 Boundary: process, argument and policy-file handling only; authentication, admission and the
 audit record stay in `GatewayEdge` and `AgentReadGateway`, and the server is the standard
 library's IPv4-only single-process WSGI server with no TLS termination and no access log.
@@ -29,6 +29,8 @@ from wsgiref.types import WSGIApplication
 from attrs import frozen
 
 from di_effect_governance.policy.audit import AuditLog
+from di_effect_governance.policy.audit import AuditSink
+from di_effect_governance.policy.audit_store import AuditStore
 from di_effect_governance.policy.declaration import PolicyList
 from di_effect_governance.policy.gateway import AgentReadGateway
 from di_effect_governance.policy.gateway_http.edge import GatewayEdge
@@ -82,8 +84,8 @@ class GatewayService:
             raise ValueError("port must be an integer between 0 and 65535")
 
     @property
-    def audit_log(self) -> AuditLog | None:
-        """Return the audit log the gateway records its read decisions in."""
+    def audit_sink(self) -> AuditSink | None:
+        """Return the sink the gateway records its read decisions in."""
         return self.edge.gateway.audit
 
     def server(self) -> WSGIServer:
@@ -117,10 +119,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--audience", required=True, help="API audience the access tokens carry")
     parser.add_argument("--policy", required=True, type=Path, help="JSON policy list file")
     parser.add_argument(
-        "--audit-log",
+        "--audit-db",
         type=Path,
         default=None,
-        help="append one JSON line per read decision to this file",
+        help="append each read decision to this SQLite audit database",
     )
     parser.add_argument("--host", default="127.0.0.1", help="listen address")
     parser.add_argument("--port", type=int, default=8080, help="listen port; 0 picks a free port")
@@ -149,7 +151,9 @@ def build_service(args: argparse.Namespace) -> GatewayService:
     edge = GatewayEdge(
         issuer=args.issuer,
         audience=args.audience,
-        gateway=AgentReadGateway(policy, audit=AuditLog(path=args.audit_log)),
+        gateway=AgentReadGateway(
+            policy, audit=AuditStore(args.audit_db) if args.audit_db else AuditLog()
+        ),
         leeway=args.leeway,
         ttl=args.ttl,
         refresh_cooldown=args.refresh_cooldown,

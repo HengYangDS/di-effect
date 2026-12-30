@@ -5,11 +5,7 @@
 # ============================================================================
 
 import json
-import threading
-import urllib.error
-import urllib.request
 from collections.abc import Iterator
-from pathlib import Path
 
 import pytest
 
@@ -21,8 +17,6 @@ from di_effect_governance.policy.declaration import PolicyRule
 from di_effect_governance.policy.gateway import AccessDeniedError
 from di_effect_governance.policy.gateway import AgentReadGateway
 from di_effect_governance.policy.gateway_http.edge import GatewayEdge
-from di_effect_governance.policy.gateway_http.service import build_service
-from di_effect_governance.policy.gateway_http.service import parse_args
 from tests.unit.di_effect_governance.test_gateway_edge import AUDIENCE
 from tests.unit.di_effect_governance.test_gateway_edge import _call
 from tests.unit.di_effect_governance.test_gateway_edge import _key
@@ -64,6 +58,13 @@ def _policy() -> PolicyList:
 
 def _agent() -> Principal:
     return agent_principal("agent:research", "person:alice", team="quant")
+
+
+class _FailingSink:
+    """An audit sink whose every write raises."""
+
+    def record(self, event: object) -> None:
+        raise OSError("disk full")
 
 
 @pytest.fixture
@@ -123,9 +124,7 @@ def test_a_refused_read_is_recorded_with_its_reason_code() -> None:
     assert all(record.policy_version == VERSION for record in log.records)
 
 
-def test_a_malformed_request_records_nothing_and_a_failed_log_write_refuses_the_read(
-    tmp_path: Path,
-) -> None:
+def test_a_malformed_request_records_nothing_and_a_failed_log_write_refuses_the_read() -> None:
     log = AuditLog()
     gateway = AgentReadGateway(_policy(), audit=log)
     with pytest.raises(ValueError, match="read_mode"):
@@ -135,120 +134,20 @@ def test_a_malformed_request_records_nothing_and_a_failed_log_write_refuses_the_
     with pytest.raises(ValueError, match="purpose"):
         gateway.read(_agent(), table="curated.bars", purpose="")
     assert log.records == ()
-    unwritable = AuditLog(path=tmp_path / "missing" / "audit.jsonl")
-    failing = AgentReadGateway(_policy(), audit=unwritable)
-    with pytest.raises(OSError):
+    failing = AgentReadGateway(_policy(), audit=_FailingSink())
+    with pytest.raises(OSError, match="disk full"):
         failing.read(_agent(), table="curated.bars", purpose="research")
-    assert unwritable.records == ()
-
-
-def test_the_service_records_each_served_read_decision_and_appends_it_to_the_audit_file(
-    provider: _Provider, tmp_path: Path
-) -> None:
-    private, jwk = _key("key-1")
-    provider.keys = [jwk]
-    policy_file = tmp_path / "policy.json"
-    policy_file.write_text(json.dumps(_policy().to_payload()), encoding="utf-8")
-    audit_file = tmp_path / "audit.jsonl"
-    service = build_service(
-        parse_args(
-            [
-                "--issuer",
-                provider.base,
-                "--audience",
-                AUDIENCE,
-                "--policy",
-                str(policy_file),
-                "--audit-log",
-                str(audit_file),
-                "--port",
-                "0",
-            ]
-        )
-    )
-    server = service.server()
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        base = f"http://127.0.0.1:{server.server_address[1]}"
-        bearer = "Bearer " + _token(
-            private,
-            "key-1",
-            provider.base,
-            sub="agent:research",
-            **{KIND: "agent", ACTOR: "person:alice"},
-        )
-        for table in ("curated.bars", "curated.risk"):
-            request = urllib.request.Request(
-                base + "/read",
-                data=json.dumps({"table": table, "purpose": "research"}).encode("utf-8"),
-                headers={"Authorization": bearer, "Content-Type": "application/json"},
-                method="POST",
-            )
-            try:
-                with urllib.request.urlopen(request, timeout=10) as response:
-                    assert response.status == 200
-            except urllib.error.HTTPError as error:
-                assert error.code == 403
-                error.close()
-    finally:
-        server.shutdown()
-        server.server_close()
-    assert service.audit_log is not None
-    assert service.audit_log.records == ()
-    lines = [json.loads(line) for line in audit_file.read_text(encoding="utf-8").splitlines()]
-    assert [(line["decision"], line["dataset_id"]) for line in lines] == [
-        ("allow", "curated.bars"),
-        ("deny", "curated.risk"),
-    ]
-    assert all(line["team"] == "quant" for line in lines)
-    assert all(line["policy_version"] == VERSION for line in lines)
-
-    memory_service = build_service(
-        parse_args(
-            [
-                "--issuer",
-                provider.base,
-                "--audience",
-                AUDIENCE,
-                "--policy",
-                str(policy_file),
-                "--port",
-                "0",
-            ]
-        )
-    )
-    server = memory_service.server()
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        base = f"http://127.0.0.1:{server.server_address[1]}"
-        request = urllib.request.Request(
-            base + "/read",
-            data=json.dumps({"table": "curated.bars", "purpose": "research"}).encode("utf-8"),
-            headers={"Authorization": bearer, "Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(request, timeout=10) as response:
-            assert response.status == 200
-    finally:
-        server.shutdown()
-        server.server_close()
-    assert memory_service.audit_log is not None
-    assert [
-        (record.decision, record.dataset_id) for record in memory_service.audit_log.records
-    ] == [("allow", "curated.bars")]
 
 
 def test_the_edge_answers_503_when_the_audit_record_cannot_be_written(
-    provider: _Provider, tmp_path: Path
+    provider: _Provider,
 ) -> None:
     private, jwk = _key("key-1")
     provider.keys = [jwk]
     edge = GatewayEdge(
         issuer=provider.base,
         audience=AUDIENCE,
-        gateway=AgentReadGateway(_policy(), audit=AuditLog(path=tmp_path / "missing" / "log")),
+        gateway=AgentReadGateway(_policy(), audit=_FailingSink()),
     )
     bearer = "Bearer " + _token(
         private,

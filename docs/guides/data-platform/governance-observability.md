@@ -284,9 +284,9 @@ JSON policy list file shaped like `PolicyList.to_payload()` (with `--host`, `--p
 `--leeway`, `--ttl`, `--refresh-cooldown` and `--timeout` optional), binds the edge and prints
 one JSON line with the listening URL before serving. `PolicyList.from_payload` and
 `PolicyRule.from_payload` read that file and refuse unknown keys. The service built by
-`build_service` gives its gateway an `AuditLog`, returned as `GatewayService.audit_log`, so
-every served read decision is recorded; with `--audit-log FILE` the file is the log and holds
-one JSON line per record, and without it the log holds the records in memory. The service adds
+`build_service` gives its gateway an `AuditSink` returned as `GatewayService.audit_sink`, so
+every served read decision is recorded; with `--audit-db FILE` the sink is an append-only
+SQLite `AuditStore` at that file, and without it the sink is an in-memory `AuditLog`. The service adds
 no TLS, worker count or request logging; token checks and the read decision stay in
 `GatewayEdge` and `AgentReadGateway`. DR-0093 records the design and a live Zitadel v4.23.2
 run: a real access token was listed and admitted for an allowed table, denied with 403 for
@@ -333,7 +333,7 @@ subject means any principal of the rule's team, and there is no wildcard team.
   or `deny` with reason code `not_writer_account` or `outside_prefix`; a failed log write
   refuses the write. DR-0098 records the design.
 - `AgentReadGateway(policy_list, at=None, audit=None)` records one `AuditEvent` per read
-  decision in the `AuditLog` it is given and records nothing without one. An admitted read is
+  decision in the `AuditSink` it is given and records nothing without one. An admitted read is
   `allow` with the principal's subject, team, actor, acting-on-behalf-of and auth method, the
   table, read mode, purpose, policy version and the admitting rule id; a refused read is
   `deny` with reason code `direct_bucket_read` or `access_denied`. The gateway checks the read
@@ -349,10 +349,12 @@ environment, region, decision, policy version, matched rule, obligations, result
 approval id and exception id. It has a fixed field set and no free-form payload, so raw row values
 cannot enter it. Its read mode belongs to a read record: a `read` record requires one, and a
 record of any other action, such as a write, carries none. `find_audit_records` filters by
-subject, team, actor, purpose, policy version, read mode and the whole pin vector. `AuditLog(path=None)` is an append-only, thread-safe log
-of `AuditEvent` records: without a path it keeps them in memory and filters through
-`find_audit_records`; with a path the file is the log and each record is one JSON line appended
-and flushed. The legacy `build_audit_event` payload stays.
+subject, team, actor, purpose, policy version, read mode and the whole pin vector. `AuditSink` is the one-method protocol both sinks satisfy.
+`AuditLog()` is the in-memory, thread-safe sink that filters through `find_audit_records`.
+`di_effect_governance.policy.audit_store.AuditStore(path)` is the durable store: one SQLite
+database file with one row and one column per closed-record field, triggers that refuse every
+update and delete, `record(event)` and `find` with the same filters, and `OSError` on a failed
+write. DR-0099 records the design. The legacy `build_audit_event` payload stays.
 
 The OpenMetadata table request carries attributes (owners, tags, tier and domain) and refuses
 policy rule metadata keys such as `rules` or `conditions`.

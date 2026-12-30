@@ -8,7 +8,7 @@ date: 2026-12-30
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0092
-  updated_by: [DR-0098]
+  updated_by: [DR-0098, DR-0099]
 ---
 
 # DR-0097: The Gateway Records Each Read Decision in the Closed Audit Record
@@ -110,5 +110,9 @@ The other minimal enforcement point records its write decisions in the same clos
 `deny` record per decision, and the record's read mode now belongs to a read record only.
 (Added to by DR-0098.)
 
-Revisit when an external audit sink or a durable audit store is built; when `/tables` or
-unauthenticated requests must be recorded; or when the service runs with several workers.
+The durable store is the append-only SQLite database of
+[DR-0099](dr-0099-audit-store.md): `AuditStore` replaces the JSON-lines form of `AuditLog` and
+the service writes there with `--audit-db FILE`. (Added to by DR-0099.)
+
+Revisit when an external audit owner is built; when `/tables` or unauthenticated requests must
+be recorded; or when the service runs with several workers.
