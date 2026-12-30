@@ -238,6 +238,12 @@ the user's metadata through the Actions v2 webhook, while the ID token has no `j
 gateway verifier therefore requires a non-empty `jti` claim, so an ID token presented as an
 access token is refused.
 
+`di_effect_governance.policy.zitadel_configuration.apply_zitadel_configuration` applies the
+provider configuration as code (DR-0106): given an HTTP client and declarations of team
+Organizations, a project, an OIDC app, an Actions v2 target and its execution, it searches each
+named resource by exact name, creates only what is missing, sets the execution on every run and
+reports the created and existing resources.
+
 `di_effect_governance.identity.zitadel_actions.verify_action_signature` verifies an Actions v2
 webhook call before its payload is mapped. The call must carry the `Zitadel-Signature` header
 Zitadel sends (`t=<unix>,v1=<hex>`, as measured by DR-0103): the function recomputes HMAC-SHA256
