@@ -8,7 +8,7 @@ date: 2026-12-31
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0093
-  updated_by: [DR-0107]
+  updated_by: [DR-0107, DR-0108]
 ---
 
 # DR-0105: The Gateway Service Pre-Forks a Configured Number of Worker Processes
@@ -70,3 +70,8 @@ built, or when a production WSGI server replaces the standard library one.
 
 TLS termination is added by [DR-0107](dr-0107-gateway-tls.md): the pre-forked workers inherit
 the wrapped listening socket. (Added to by DR-0107.)
+
+The service runs as a container image built from the workspace and a Compose stack by
+[DR-0108](dr-0108-gateway-container.md): the image installs the governance package with the
+`oidc` extra, runs as a non-root user and starts the module entry point, and the stack passes
+the worker count. (Added to by DR-0108.)

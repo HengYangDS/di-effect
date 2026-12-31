@@ -10,20 +10,37 @@ nothing here skips and nothing falls back to a double.
 # ============================================================================
 
 import contextlib
+import datetime as dt
+import json
 import secrets
 import socket
+import ssl
 import time
+import urllib.error
+import urllib.request
 import uuid
 from collections.abc import Iterable
 from collections.abc import Iterator
 from collections.abc import Mapping
+from dataclasses import dataclass
+from ipaddress import IPv4Address
 from pathlib import Path
 
 import httpx
 import pytest
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.x509.oid import NameOID
 from testcontainers.compose import DockerCompose
 
 from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file
+from tests.unit.di_effect_governance.test_gateway_edge import AUDIENCE
+from tests.unit.di_effect_governance.test_gateway_edge import _key
+from tests.unit.di_effect_governance.test_gateway_edge import _policy
+from tests.unit.di_effect_governance.test_gateway_edge import _Provider
+from tests.unit.di_effect_governance.test_gateway_edge import _token
 
 # ============================================================================
 # Test Data
@@ -42,6 +59,22 @@ COLLECTOR_PORT = "DI_EFFECT_IT_COLLECTOR_PORT"
 COLLECTOR_HEALTH_PORT = "DI_EFFECT_IT_COLLECTOR_HEALTH_PORT"
 COLLECTOR_OUTPUT = "DI_EFFECT_IT_COLLECTOR_OUTPUT"
 COLLECTOR_READY_S = 60
+GATEWAY_COMPOSE = "tools/gateway/docker-compose.gateway.yml"
+GATEWAY_PORT = "DI_EFFECT_IT_GATEWAY_PORT"
+GATEWAY_CONFIG = "DI_EFFECT_IT_GATEWAY_CONFIG"
+GATEWAY_ISSUER = "DI_EFFECT_IT_GATEWAY_ISSUER"
+GATEWAY_AUDIENCE = "DI_EFFECT_IT_GATEWAY_AUDIENCE"
+GATEWAY_READY_S = 120
+
+
+@dataclass(frozen=True)
+class GatewayStack:
+    """The running gateway stack over TLS: its URL, a signed bearer token and its certificate."""
+
+    url: str
+    bearer: str
+    certificate: Path
+
 
 # ============================================================================
 # Private Helpers
@@ -65,6 +98,7 @@ def _stack(
     *,
     env_file: str | None = None,
     profiles: list[str] | None = None,
+    build: bool = False,
 ) -> Iterator[None]:
     """Run one Compose file as a project of this run, with ``values`` in the environment.
 
@@ -82,7 +116,11 @@ def _stack(
         for name, value in values.items():
             patch.setenv(name, value)
         with DockerCompose(
-            ROOT, compose_file_name=compose_file, env_file=env_files, profiles=profiles
+            ROOT,
+            compose_file_name=compose_file,
+            env_file=env_files,
+            profiles=profiles,
+            build=build,
         ):
             yield
 
@@ -144,6 +182,90 @@ def collector(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, P
     with _stack(COLLECTOR_COMPOSE, values, tmp_path_factory.mktemp("compose")):
         _wait_for(f"http://127.0.0.1:{values[COLLECTOR_HEALTH_PORT]}/", COLLECTOR_READY_S)
         yield f"http://127.0.0.1:{values[COLLECTOR_PORT]}", output / "telemetry.jsonl"
+
+
+@pytest.fixture(scope="session")
+def gateway(tmp_path_factory: pytest.TempPathFactory) -> Iterator[GatewayStack]:
+    """Build and start the gateway stack over TLS and yield its URL and a signed token.
+
+    The configuration directory holds a self-signed certificate, its key and a policy list; the
+    stub provider binds every interface and advertises ``host.docker.internal`` so the container
+    fetches its discovery document and key set through the host gateway.
+    """
+    config = tmp_path_factory.mktemp("gateway")
+    config.chmod(0o755)
+    cert, _key_path = _self_signed(config)
+    (config / "cert.pem").chmod(0o644)
+    (config / "key.pem").chmod(0o644)
+    (config / "policy.json").write_text(json.dumps(_policy().to_payload()), encoding="utf-8")
+    private, jwk = _key("key-1")
+    provider = _Provider(host="0.0.0.0", advertised_host="host.docker.internal")  # noqa: S104
+    provider.keys = [jwk]
+    try:
+        values = _free_ports([GATEWAY_PORT])
+        values[GATEWAY_CONFIG] = str(config)
+        values[GATEWAY_ISSUER] = provider.base
+        values[GATEWAY_AUDIENCE] = AUDIENCE
+        with _stack(GATEWAY_COMPOSE, values, tmp_path_factory.mktemp("compose"), build=True):
+            url = f"https://127.0.0.1:{values[GATEWAY_PORT]}"
+            _wait_for_https(url, Path(cert), GATEWAY_READY_S)
+            bearer = "Bearer " + _token(private, "key-1", provider.base)
+            yield GatewayStack(url=url, bearer=bearer, certificate=Path(cert))
+    finally:
+        provider.close()
+
+
+def _self_signed(tmp_path: Path) -> tuple[str, str]:
+    """Write a self-signed certificate for 127.0.0.1 and its key into ``tmp_path``."""
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
+    now = dt.datetime.now(dt.UTC)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - dt.timedelta(minutes=1))
+        .not_valid_after(now + dt.timedelta(days=1))
+        .add_extension(
+            x509.SubjectAlternativeName(
+                [x509.DNSName("localhost"), x509.IPAddress(IPv4Address("127.0.0.1"))]
+            ),
+            critical=False,
+        )
+        .sign(key, hashes.SHA256())
+    )
+    cert_path = tmp_path / "cert.pem"
+    key_path = tmp_path / "key.pem"
+    cert_path.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
+    return str(cert_path), str(key_path)
+
+
+def _wait_for_https(url: str, certificate: Path, seconds: float) -> None:
+    """Return once `url` answers 401 over TLS; fail when it does not within `seconds`."""
+    context = ssl.create_default_context(cafile=str(certificate))
+    deadline = time.monotonic() + seconds
+    last: object = None
+    while time.monotonic() < deadline:
+        try:
+            urllib.request.urlopen(url + "/tables?purpose=research", timeout=10, context=context)
+        except urllib.error.HTTPError as error:
+            last = error.code
+            error.close()
+            if error.code == 401:
+                return
+        except (OSError, urllib.error.URLError) as error:
+            last = error
+        time.sleep(2)
+    pytest.fail(f"{url} did not answer 401 over TLS within {seconds} s; last answer: {last}")
 
 
 def _wait_for(url: str, seconds: float) -> None:

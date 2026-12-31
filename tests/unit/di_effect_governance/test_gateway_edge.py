@@ -96,10 +96,11 @@ def _policy() -> PolicyList:
 class _Provider:
     """Stub OpenID provider serving one discovery document and a rotatable key set."""
 
-    def __init__(self) -> None:
+    def __init__(self, host: str = "127.0.0.1", advertised_host: str | None = None) -> None:
         self.keys: list[dict[str, object]] = []
         self.paths: list[str] = []
         self.status = 200
+        self.advertised_host = advertised_host or host
         provider = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -125,13 +126,13 @@ class _Provider:
             def log_message(self, format: str, *args: object) -> None:  # noqa: A002
                 pass
 
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.server = ThreadingHTTPServer((host, 0), Handler)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
 
     @property
     def base(self) -> str:
-        return f"http://127.0.0.1:{self.server.server_address[1]}"
+        return f"http://{self.advertised_host}:{self.server.server_address[1]}"
 
     def close(self) -> None:
         self.server.shutdown()

@@ -1,0 +1,42 @@
+name: di-effect-gateway
+
+# The gateway service image built from the workspace by tools/gateway/Dockerfile. The directory
+# named by DI_EFFECT_IT_GATEWAY_CONFIG holds policy.json, cert.pem and key.pem and is mounted
+# read-only at /etc/gateway; the audit database lives in the named volume gateway-audit. The
+# HTTPS port is published on loopback only, and host.docker.internal reaches the host gateway so
+# the container reaches a provider on the host.
+
+services:
+  gateway:
+    build:
+      context: ../..
+      dockerfile: tools/gateway/Dockerfile
+    command:
+      - --issuer
+      - ${DI_EFFECT_IT_GATEWAY_ISSUER}
+      - --audience
+      - ${DI_EFFECT_IT_GATEWAY_AUDIENCE}
+      - --policy
+      - /etc/gateway/policy.json
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8443"
+      - --tls-cert
+      - /etc/gateway/cert.pem
+      - --tls-key
+      - /etc/gateway/key.pem
+      - --workers
+      - ${DI_EFFECT_IT_GATEWAY_WORKERS:-2}
+      - --audit-db
+      - /var/lib/gateway/audit.db
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - 127.0.0.1:${DI_EFFECT_IT_GATEWAY_PORT}:8443
+    volumes:
+      - ${DI_EFFECT_IT_GATEWAY_CONFIG}:/etc/gateway:ro
+      - gateway-audit:/var/lib/gateway
+
+volumes:
+  gateway-audit:

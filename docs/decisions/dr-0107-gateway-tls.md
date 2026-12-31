@@ -8,6 +8,7 @@ date: 2026-12-31
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: [DR-0093, DR-0105]
+  updated_by: [DR-0108]
 ---
 
 # DR-0107: The Gateway Service Terminates TLS with a Certificate and Key
@@ -71,6 +72,10 @@ Read on 2026-12-31 from the unit tests
 self-signed certificate and key prints an `https://` listening line and answers an HTTPS request
 without a token with 401 over TLS; one TLS path alone is refused and a missing file makes the
 entry point write one error line and return status 2.
+
+The service runs as a container image built from the workspace and a Compose stack by
+[DR-0108](dr-0108-gateway-container.md): the stack mounts the certificate and the key
+read-only at `/etc/gateway` and the container serves HTTPS with them. (Added to by DR-0108.)
 
 Revisit when certificate renewal without a restart is needed, when client certificates enter,
 or when a reverse proxy or container deployment is built.

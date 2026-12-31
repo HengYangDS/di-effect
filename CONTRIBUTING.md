@@ -57,6 +57,8 @@ Run one session with `uv run --frozen python -m nox -s <session>`.
   `tests/services/telemetry`, and removes the stacks.
   `nox -s services -- tests/services/openmetadata` starts the OpenMetadata stack under
   `tools/openmetadata` and runs the catalog and lineage tests.
+  `nox -s services -- tests/services/gateway` builds the gateway image from `tools/gateway` and
+  runs the gateway container test.
 - The settings of each tool are under `.config/checks/<tool>/`.
 
 `mise run check` leaves out `types`, `audit`, `coverage`, `services` and `ducklake`. Run them before

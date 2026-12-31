@@ -8,7 +8,7 @@ date: 2026-12-28
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
   updates: DR-0092
-  updated_by: [DR-0097, DR-0099, DR-0105, DR-0107]
+  updated_by: [DR-0097, DR-0099, DR-0105, DR-0107, DR-0108]
 ---
 
 # DR-0093: The Gateway Service Serves the HTTP Edge as a Runnable Standard-Library WSGI Process
@@ -104,3 +104,9 @@ socket once, fork that many children sharing it and supervise them. (Added to by
 The service terminates TLS when a certificate and key are given by
 [DR-0107](dr-0107-gateway-tls.md): the bound listening socket is wrapped in a standard library
 TLS server context and the listening line names `https`. (Added to by DR-0107.)
+
+The service runs as a container image built from the workspace and a Compose stack by
+[DR-0108](dr-0108-gateway-container.md): the image installs the governance package with the
+`oidc` extra, runs as a non-root user and starts the module entry point, and the stack mounts
+the policy list file, the certificate and the key and keeps the audit database in a named
+volume. (Added to by DR-0108.)

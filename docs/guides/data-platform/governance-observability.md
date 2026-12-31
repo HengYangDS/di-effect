@@ -292,6 +292,17 @@ bound listening socket in a standard library TLS server context, names the liste
 `https`, refuses one path without the other and reports an unreadable certificate or key as one
 configuration error line.
 
+The gateway service runs as a container image built from the workspace (DR-0108):
+`tools/gateway/Dockerfile` installs the governance package with the `oidc` extra from the
+lockfile into the digest-pinned uv image, runs as the non-root user `gateway` and starts the
+module entry point; `tools/gateway/docker-compose.gateway.yml` builds it and runs it with a
+configuration directory mounted read-only at `/etc/gateway` holding `policy.json`, `cert.pem`
+and `key.pem`, the audit database in the named volume `gateway-audit`, the worker count
+`DI_EFFECT_IT_GATEWAY_WORKERS` (default two) and the HTTPS port published on loopback only. A
+service test in `tests/services/gateway` builds and starts the stack with a self-signed
+certificate and a stub provider and requests the published HTTPS port; run it as
+`nox -s services -- tests/services/gateway`.
+
 `di_effect_governance.policy.gateway_http.edge.GatewayEdge` is the stdlib WSGI edge that calls the
 verifier and the read gateway. A request carries `Authorization: Bearer <token>`; the edge
 builds a `TokenVerifier` from its issuer, audience, algorithms, leeway and claim contract with

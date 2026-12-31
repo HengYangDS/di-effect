@@ -1,7 +1,7 @@
 # Tools
 
-Compose files of the three local service stacks that the `services` session starts and the service
-tests talk to. Nothing else lives here.
+Compose files of the four local service stacks that the `services` session starts and the service
+tests talk to, and the Dockerfile of the gateway image. Nothing else lives here.
 
 ---
 
@@ -15,6 +15,9 @@ tests talk to. Nothing else lives here.
   events.
 - [Collector stack](observability/docker-compose.collector.yml): the OpenTelemetry Collector, which
   receives OTLP over HTTP and writes every span and metric to a file.
+- [Gateway stack](gateway/docker-compose.gateway.yml): the gateway service image built from the
+  workspace by [gateway/Dockerfile](gateway/Dockerfile), serving the HTTP edge over TLS with a
+  policy list file, a certificate and key and an audit database.
 
 The integration stack's README gives its start and stop commands. The OpenMetadata and Collector
 stacks need the variables that the service tests set (see Env), and `nox -s services` starts them.
@@ -28,7 +31,8 @@ free host ports, runs `tests/services/connectors`, `tests/services/e2e` and
 `tests/services/telemetry` against them and removes the projects afterwards.
 `nox -s services -- tests/services/heavy` starts the integration stack with DolphinDB and runs the
 tests under that path; `nox -s services -- tests/services/openmetadata` starts the OpenMetadata
-stack and runs its tests.
+stack and runs its tests; `nox -s services -- tests/services/gateway` builds the gateway image,
+starts the gateway stack and runs its test.
 
 ---
 
@@ -38,17 +42,21 @@ stack and runs its tests.
   `--env-file`: throwaway local credentials, database names and default host ports. The service
   tests and the quant daily example read the same file. A variable set in the calling environment
   wins over the file.
-- The OpenMetadata and Collector stacks read no env file. The service tests' fixtures set their
-  variables: free ports for `DI_EFFECT_IT_OPENMETADATA_PORT`, `DI_EFFECT_IT_COLLECTOR_PORT` and
-  `DI_EFFECT_IT_COLLECTOR_HEALTH_PORT`, a password generated for the run for
-  `DI_EFFECT_IT_OPENMETADATA_DB_ROOT_PASSWORD`, and the run's output directory for
-  `DI_EFFECT_IT_COLLECTOR_OUTPUT`.
+- The OpenMetadata, Collector and Gateway stacks read no env file. The service tests' fixtures set
+  their variables: free ports for `DI_EFFECT_IT_OPENMETADATA_PORT`,
+  `DI_EFFECT_IT_COLLECTOR_PORT`, `DI_EFFECT_IT_COLLECTOR_HEALTH_PORT` and
+  `DI_EFFECT_IT_GATEWAY_PORT`, a password generated for the run for
+  `DI_EFFECT_IT_OPENMETADATA_DB_ROOT_PASSWORD`, the run's output directory for
+  `DI_EFFECT_IT_COLLECTOR_OUTPUT`, and for the gateway stack the directory holding `policy.json`,
+  `cert.pem` and `key.pem` for `DI_EFFECT_IT_GATEWAY_CONFIG`, the issuer URL for
+  `DI_EFFECT_IT_GATEWAY_ISSUER` and the audience for `DI_EFFECT_IT_GATEWAY_AUDIENCE`.
 
 ---
 
 ## State
 
-- The data lives in named volumes of each Compose project; `down --volumes` removes it.
+- The data lives in named volumes of each Compose project; `down --volumes` removes it. The
+  gateway stack keeps its audit database in the named volume `gateway-audit`.
 - No service mounts a directory of the repository. The Collector writes only into the directory that
   its caller mounts as `DI_EFFECT_IT_COLLECTOR_OUTPUT`.
 - Every port is published on `127.0.0.1` only.
