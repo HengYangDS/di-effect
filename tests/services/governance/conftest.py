@@ -50,7 +50,9 @@ def zitadel(tmp_path_factory: pytest.TempPathFactory) -> Iterator[ZitadelStack]:
 
     The bootstrap directory sits in the system temporary directory with mode 0777, so the
     container's user can write the personal access token into it on a host whose pytest
-    basetemp is private. The stack and the directory are removed at teardown.
+    basetemp is private. The token is a throwaway credential of a loopback-only instance and
+    other local users can read it until teardown removes the directory. The stack and the
+    directory are removed at teardown.
     """
     bootstrap = Path(tempfile.mkdtemp(prefix="di-effect-zitadel-"))
     bootstrap.chmod(0o777)  # noqa: S103 - the container writes the admin token here

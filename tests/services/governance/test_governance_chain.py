@@ -165,11 +165,16 @@ def _start_gateway(
     )
     assert process.stdout is not None
     line = process.stdout.readline()
-    if not line:
+    try:
+        listening = json.loads(line)["listening"]
+    except ValueError, KeyError, TypeError:
         process.terminate()
+        process.wait(timeout=10)
         assert process.stderr is not None
-        pytest.fail(f"the gateway service exited before listening: {process.stderr.read()[:500]}")
-    return process, json.loads(line)["listening"]
+        pytest.fail(
+            f"the gateway service printed no listening line: {line!r} {process.stderr.read()[:500]}"
+        )
+    return process, listening
 
 
 # ============================================================================
@@ -198,7 +203,12 @@ def test_the_gateway_serves_a_zitadel_token_over_tls_and_records_audit_rows(
                 ),
                 execution=ZitadelExecution(function=FUNCTION, target=TARGET),
             )
-            assert f"organization:{ORGANIZATION}" in configuration.created
+            assert configuration.created == (
+                f"organization:{ORGANIZATION}",
+                f"project:{PROJECT}",
+                f"app:{APP}",
+                f"target:{TARGET}",
+            )
             targets = admin.post(
                 "/v2/actions/targets/search",
                 json={
@@ -212,6 +222,7 @@ def test_the_gateway_serves_a_zitadel_token_over_tls_and_records_audit_rows(
                     ]
                 },
             ).json()["targets"]
+            assert configuration.execution_targets == (targets[0]["id"],)
             webhook.signing_key = targets[0]["signingKey"]
             orgs = admin.post(
                 "/admin/v1/orgs/_search",
@@ -268,7 +279,17 @@ def test_the_gateway_serves_a_zitadel_token_over_tls_and_records_audit_rows(
         assert claims.get(TEAM_CLAIM) == org_id
         assert claims.get("aud") == [client_id]
         assert isinstance(claims.get("jti"), str)
-        assert webhook.calls, "the claims webhook was not called"
+        assert any(call.endswith(FUNCTION) for call in webhook.calls)
+        refused = urllib.request.Request(
+            f"http://127.0.0.1:{webhook.port}/claims",
+            data=b"{}",
+            headers={"Content-Type": "application/json", "Zitadel-Signature": "t=1,v1=00"},
+            method="POST",
+        )
+        with pytest.raises(urllib.error.HTTPError) as raised:
+            urllib.request.urlopen(refused, timeout=10)
+        assert raised.value.code == 401
+        raised.value.close()
         subject = str(claims["sub"])
 
         policy = PolicyList(
@@ -296,7 +317,7 @@ def test_the_gateway_serves_a_zitadel_token_over_tls_and_records_audit_rows(
             key=key,
             audit=audit_path,
         )
-        _wait_for_https(listening, cert, 60)
+        _wait_for_https(listening, cert, 30)
         context = ssl.create_default_context(cafile=str(cert))
 
         status, body = _call(listening, "GET", TABLES, context, token)

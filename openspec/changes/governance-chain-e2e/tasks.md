@@ -13,6 +13,9 @@
 - [x] 2.2 Add the Zitadel fixture to the service tests. Done when it starts the stack, waits
       for the PAT file and the management API, and removes the stack and bootstrap directory
       at teardown.
+- [x] 2.3 Fix the Zitadel search helper to read an omitted or null result list as no match and
+      add its unit test. Done when the first apply on a fresh instance finds no organization
+      and the unit test covers the omitted list.
 
 ## 3. Chain tests
 
@@ -36,4 +39,9 @@
 
 ## 6. Review fixes
 
-- [ ] 6.1 Resolve the independent review findings.
+- [x] 6.1 Resolve the independent review findings: drop the inline invocation span and the
+      empty updates relation from DR-0109, add the search fix to the change artifacts, move
+      the Kubernetes cluster start and stop into a session fixture so it runs outside the
+      Docker stacks, exercise the webhook's 401 for a bad signature, assert the full Zitadel
+      configuration result, put the OpenMetadata and gateway cleanup in finally blocks, and
+      reuse the annotation constant.

@@ -7,7 +7,6 @@ decision_status: accepted
 date: 2026-12-31
 relations:
   current_owner: ../../openspec/specs/data-platform/spec.md
-  updates: []
 ---
 
 # DR-0109: The Governance Chain Is Accepted End to End on One Host
@@ -44,6 +43,10 @@ with two workers and the audit store, and the three team provisions from one pol
   table, `/read` allows the allowed table and refuses the other with 403, a request without a
   token receives 401, and `AuditStore.find` returns the allow and deny rows for the machine
   subject and the organization team.
+- **Empty search answer fix.** Zitadel's proto3 JSON omits an empty repeated field, so the
+  first search on a fresh instance answers no result list. `apply_zitadel_configuration`'s
+  search helper reads a missing or null list as no match, with a unit test. The end-to-end
+  acceptance found this gap.
 - **Provisions tests.** `tests/services/heavy/test_governance_provisions.py` projects one policy
   list into `dolphindb_group_grants`, `openmetadata_teams` and `kubernetes_namespaces`. One test
   applies the DolphinDB groups and OpenMetadata teams to the real systems and checks the
@@ -55,7 +58,7 @@ with two workers and the audit store, and the three team provisions from one pol
 ## Alternatives Rejected
 
 - **Keeping the separate probes as the acceptance.** The probes live under `build/evidence`,
-  use fixed ports and `docker run` scripts and do not run as repository checks; one service
+  use fixed ports and docker run scripts and do not run as repository checks; one service
   test per side of the chain reuses the repository's fixtures and Compose stacks.
 - **A stub issuer for the gateway.** DR-0092 and DR-0108 already cover a stub provider; the
   chain must prove the real Zitadel token and its claims.
@@ -65,8 +68,8 @@ with two workers and the audit store, and the three team provisions from one pol
 
 ## Consequences and Boundary
 
-The Change `governance-chain-e2e` adds the stack, the two tests, the data-platform requirement,
-the guide text and the tools and contribution notes. Out of scope and unproved: a human
+The Change `governance-chain-e2e` adds the stack, the service tests, the search fix and its
+unit test, the data-platform requirement, the guide text and the tools and contribution notes. Out of scope and unproved: a human
 authorization-code login in the chain, a production Zitadel deployment, running these tests in
 CI, and the chain on a host other than this one.
 

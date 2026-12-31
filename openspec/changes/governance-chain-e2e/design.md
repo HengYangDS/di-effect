@@ -32,11 +32,16 @@ DR-0099). The retrospective of 2026-12-31 asks for one acceptance of the chain o
   repository's interpreter, `--workers 2`, `--tls-cert/--tls-key` and `--audit-db`, against
   the Zitadel issuer and the machine user's client id as audience. The test reads the audit
   database with `AuditStore.find` for the machine subject and the org id team.
+- **Empty search answer.** Zitadel's proto3 JSON omits an empty repeated field, so a search
+  with no match answers no result list. `apply_zitadel_configuration` gains a unit test that
+  records this and its search helper reads a missing or null list as no match.
 - **Provisions from one policy list.** Two tests under `tests/services/heavy` project one
   `PolicyList` into the three native owners and apply them with the three provisioners; a
   second apply reports the same names as existing or unchanged. The Kubernetes test runs after
-  the DolphinDB and OpenMetadata test and starts no Docker stack, because starting the OrbStack
-  cluster restarts the Docker engine and stops running containers.
+  the DolphinDB and OpenMetadata test. Starting the OrbStack cluster restarts the Docker engine
+  and stops running containers, so a session fixture in `tests/services/heavy/conftest.py`
+  starts the cluster before the session's Docker stacks and stops it after their teardown when
+  the Kubernetes test is collected, and leaves an already running cluster as it was.
 
 ## Risks / Trade-offs
 

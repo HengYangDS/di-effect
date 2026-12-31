@@ -8,14 +8,11 @@ import base64
 import contextlib
 import json
 import subprocess
-import time
 from collections.abc import Mapping
-from pathlib import Path
 from typing import Protocol
 from typing import cast
 
 import httpx
-import pytest
 
 from di_effect_adapters.database.dolphindb.sessions.factory import create_dolphindb_session
 from di_effect_governance.catalog.openmetadata import openmetadata_client
@@ -23,10 +20,12 @@ from di_effect_governance.policy.declaration import PolicyList
 from di_effect_governance.policy.declaration import PolicyRule
 from di_effect_governance.policy.dolphindb_provisioning import apply_dolphindb_groups
 from di_effect_governance.policy.kubernetes_provisioning import apply_kubernetes_namespaces
+from di_effect_governance.policy.native_owners import KUBERNETES_TEAM_ANNOTATION
 from di_effect_governance.policy.native_owners import dolphindb_group_grants
 from di_effect_governance.policy.native_owners import kubernetes_namespaces
 from di_effect_governance.policy.native_owners import openmetadata_teams
 from di_effect_governance.policy.openmetadata_provisioning import apply_openmetadata_teams
+from tests.services.heavy.conftest import KUBECTL_ENV
 
 # ============================================================================
 # Test Data
@@ -38,11 +37,6 @@ RESOURCE = "dfs://governance_e2e/pt"
 POLICY_VERSION = "2026-12-31.e2e"
 ADMIN_EMAIL = "admin@open-metadata.org"
 ADMIN_PASSWORD = "admin"  # noqa: S105 - the default of the throwaway server the fixture starts
-KUBERNETES_TEAM_ANNOTATION = "di-effect/team"
-KUBECTL_ENV = {
-    "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
-    "HOME": str(Path("~").expanduser()),
-}
 
 
 # ============================================================================
@@ -86,26 +80,6 @@ def _kubectl(*args: str, stdin: str | None = None) -> subprocess.CompletedProces
         env=KUBECTL_ENV,
         check=False,
     )
-
-
-def _ensure_cluster() -> bool:
-    """Make sure the Kubernetes cluster answers; return whether this test started it."""
-    if _kubectl("get", "namespaces", "-o", "name").returncode == 0:
-        return False
-    subprocess.run(
-        ["orbctl", "start", "k8s"],
-        capture_output=True,
-        text=True,
-        timeout=300,
-        env=KUBECTL_ENV,
-        check=False,
-    )
-    deadline = time.monotonic() + 240
-    while time.monotonic() < deadline:
-        if _kubectl("get", "namespaces", "-o", "name").returncode == 0:
-            return True
-        time.sleep(3)
-    pytest.fail("the OrbStack Kubernetes cluster did not answer within 240 s")
 
 
 def _policy() -> PolicyList:
@@ -166,16 +140,18 @@ def test_the_team_provisions_apply_to_dolphindb_and_openmetadata(
         assert (second.created, second.existing) == ((), (NATIVE_NAME,))
 
         with openmetadata_client(openmetadata_url, token) as client:
-            teams = openmetadata_teams(policy)
-            first = apply_openmetadata_teams(client, teams)
-            assert first.created == (NATIVE_NAME,)
-            second = apply_openmetadata_teams(client, teams)
-            assert (second.created, second.existing) == ((), (NATIVE_NAME,))
-            team = client.get(f"/v1/teams/name/{NATIVE_NAME}").json()
-            assert team["displayName"] == TEAM
-            assert team["teamType"] == "Group"
-            with contextlib.suppress(Exception):
-                client.delete(f"/v1/teams/name/{NATIVE_NAME}", params={"hardDelete": "true"})
+            try:
+                teams = openmetadata_teams(policy)
+                first = apply_openmetadata_teams(client, teams)
+                assert first.created == (NATIVE_NAME,)
+                second = apply_openmetadata_teams(client, teams)
+                assert (second.created, second.existing) == ((), (NATIVE_NAME,))
+                team = client.get(f"/v1/teams/name/{NATIVE_NAME}").json()
+                assert team["displayName"] == TEAM
+                assert team["teamType"] == "Group"
+            finally:
+                with contextlib.suppress(Exception):
+                    client.delete(f"/v1/teams/name/{NATIVE_NAME}", params={"hardDelete": "true"})
     finally:
         with contextlib.suppress(Exception):
             dolphin.run(f'dropDatabase("{RESOURCE.rsplit("/", 1)[0]}")')
@@ -186,9 +162,6 @@ def test_the_team_provisions_apply_to_dolphindb_and_openmetadata(
 
 
 def test_the_team_provisions_apply_to_kubernetes() -> None:
-    # Starting the OrbStack cluster restarts the Docker engine, so this test runs on its own,
-    # after the Docker stacks of the other test, and starts no stack itself.
-    started_cluster = _ensure_cluster()
     try:
         manifests = kubernetes_namespaces(_policy())
         first = apply_kubernetes_namespaces(_Kubectl(), manifests)
@@ -201,12 +174,3 @@ def test_the_team_provisions_apply_to_kubernetes() -> None:
         assert json.loads(annotation.stdout)[KUBERNETES_TEAM_ANNOTATION] == TEAM
     finally:
         _kubectl("delete", "namespace", NATIVE_NAME, "--ignore-not-found")
-        if started_cluster:
-            subprocess.run(
-                ["orbctl", "stop", "k8s"],
-                capture_output=True,
-                text=True,
-                timeout=300,
-                env=KUBECTL_ENV,
-                check=False,
-            )

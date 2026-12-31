@@ -21,6 +21,8 @@ become one accepted path.
 - Service tests under `tests/services/heavy` that apply the three team provisions
   (DolphinDB groups, OpenMetadata teams, Kubernetes namespaces) from one policy list to the
   real systems and re-apply them.
+- Fix `apply_zitadel_configuration` to read an empty search answer whose result list Zitadel
+  omits as no match, with a unit test.
 - Record the decision in DR-0109; update the data-platform spec, the governance guide, the
   tools README and CONTRIBUTING.
 
@@ -37,8 +39,10 @@ None.
 ## Impact
 
 - `tools/governance/docker-compose.zitadel.yml` (new), `tools/governance/README.md` (new).
-- `tests/services/governance/` (new), `tests/services/heavy/test_governance_provisions.py` (new),
-  `tests/services/conftest.py` (heavy profile for the provisions test, shared helpers).
+- `tests/services/governance/` (new), `tests/services/heavy/conftest.py` (new),
+  `tests/services/heavy/test_governance_provisions.py` (new).
+- `packages/di-effect-governance/src/di_effect_governance/policy/zitadel_configuration.py`,
+  `tests/unit/di_effect_governance/test_zitadel_configuration.py` (empty search answer).
 - `docs/decisions/dr-0109-governance-chain-e2e.md` (new), `docs/decisions/README.md`,
   `docs/guides/data-platform/governance-observability.md`, `tools/README.md`,
   `CONTRIBUTING.md`.
