@@ -3,3 +3,13 @@
 build
 __pycache__
 *.py[cod]
+docs
+openspec
+tests
+resources
+examples
+system
+.config
+.github
+.claude
+.codex

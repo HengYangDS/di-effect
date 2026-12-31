@@ -37,3 +37,13 @@ def test_the_gateway_container_serves_https_and_verifies_a_token(gateway: Gatewa
     with urllib.request.urlopen(request, timeout=10, context=context) as response:
         assert response.status == 200
         assert json.loads(response.read()) == {"tables": ["curated.bars"]}
+
+
+def test_the_gateway_container_runs_as_a_non_root_user_on_loopback(gateway: GatewayStack) -> None:
+    assert gateway.user not in ("", "root", "0", "0:0")
+    assert gateway.entrypoint == (
+        "/app/.venv/bin/python",
+        "-m",
+        "di_effect_governance.policy.gateway_http.service",
+    )
+    assert gateway.published_host_ips == ("127.0.0.1",)

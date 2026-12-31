@@ -48,11 +48,13 @@ configuration directory and a named audit volume.**
   `/var/lib/gateway`. The HTTPS port is published on `127.0.0.1` only, and `host.docker.internal`
   is mapped to the host gateway so a container reaches a provider on the host.
 - **Service test builds and runs the stack.** A `gateway` fixture in the service tests starts
-  the stack with a build, a self-signed certificate and a stub provider bound to every interface
-  advertising `host.docker.internal`; the test `tests/services/gateway` checks the 401 for a
-  missing token and a 200 with a signed token listing only the allowed table. It runs in the
-  services session with the path `tests/services/gateway` and stays out of the default service
-  test paths.
+  the stack with a build, a self-signed certificate, a policy list and a stub provider bound to
+  every interface advertising `host.docker.internal`, in a configuration directory under the
+  system temporary directory with mode 0755; the test `tests/services/gateway` checks the 401
+  for a missing token and a 200 with a signed token listing only the allowed table, and
+  inspects the running container for the non-root user, the module entrypoint and the
+  loopback-only publication. It runs in the services session with the path
+  `tests/services/gateway` and stays out of the default service test paths.
 
 ## Alternatives Rejected
 

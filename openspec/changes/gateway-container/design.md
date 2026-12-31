@@ -39,12 +39,13 @@ which no package index serves.
   `127.0.0.1` only, and `host.docker.internal` is mapped to the host gateway so a container
   reaches a provider on the host.
 - **Service test builds and runs the stack.** `tests/services/conftest.py` gains a `gateway`
-  fixture that writes a self-signed certificate, a policy list and a stub provider on a loopback
-  port, starts the stack with a build through the shared `_stack` helper, and polls the HTTPS
-  port until it answers 401. The stub provider binds `0.0.0.0` and advertises
-  `host.docker.internal` so the container can fetch its discovery document and key set. The test
-  asserts the 401 for a missing token and a 200 with a signed token listing only the allowed
-  table.
+  fixture that writes a self-signed certificate, a policy list and a stub provider bound to
+  every interface and advertising `host.docker.internal`, starts the stack with a build through
+  the shared `_stack` helper, and polls the HTTPS port until it answers 401. The configuration
+  directory sits in the system temporary directory with mode 0755 so the container's user can
+  traverse it. The test asserts the 401 for a missing token and a 200 with a signed token
+  listing only the allowed table, and inspects the running container for the non-root user, the
+  module entrypoint and the loopback-only port publication.
 - **Run separately like the OpenMetadata stack.** The gateway stack needs a Docker build and is
   run as `nox -s services -- tests/services/gateway`; the default `services` paths stay as
   they are.
@@ -61,7 +62,8 @@ lockfile.
 - The image installs from PyPI during the build; the lockfile pins every version, and the base
   image is pinned by digest.
 - `host.docker.internal` and the published loopback port rely on Docker Desktop's port
-  forwarding; the test uses an unverified TLS context against the self-signed certificate.
+  forwarding; the test verifies the container certificate against the self-signed certificate
+  as its CA.
 - The container has no healthcheck; the fixture polls the HTTPS port instead.
 - Every `nox -s services -- tests/services/gateway` run rebuilds the image layers changed since
   the last build; the Docker layer cache keeps unchanged layers.

@@ -20,3 +20,12 @@ point as its entrypoint.
   table
 - Acceptance:
   tests/services/gateway/test_gateway_container.py::test_the_gateway_container_serves_https_and_verifies_a_token
+
+#### Scenario: The container runs as a non-root user on loopback only
+
+- GIVEN the gateway stack built from the workspace and started with a configuration directory
+- WHEN its running container is inspected
+- THEN its user MUST not be root, its entrypoint MUST be the gateway service module entry
+  point, and its published HTTPS port MUST bind `127.0.0.1` only
+- Acceptance:
+  tests/services/gateway/test_gateway_container.py::test_the_gateway_container_runs_as_a_non_root_user_on_loopback

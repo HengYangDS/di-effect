@@ -13,8 +13,10 @@ import contextlib
 import datetime as dt
 import json
 import secrets
+import shutil
 import socket
 import ssl
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -69,11 +71,14 @@ GATEWAY_READY_S = 120
 
 @dataclass(frozen=True)
 class GatewayStack:
-    """The running gateway stack over TLS: its URL, a signed bearer token and its certificate."""
+    """The running gateway stack over TLS: URL, signed bearer token, certificate and container."""
 
     url: str
     bearer: str
     certificate: Path
+    user: str
+    entrypoint: tuple[str, ...]
+    published_host_ips: tuple[str, ...]
 
 
 # ============================================================================
@@ -99,7 +104,7 @@ def _stack(
     env_file: str | None = None,
     profiles: list[str] | None = None,
     build: bool = False,
-) -> Iterator[None]:
+) -> Iterator[DockerCompose]:
     """Run one Compose file as a project of this run, with ``values`` in the environment.
 
     Compose lets the calling environment win over an env file, so the exported values are the
@@ -121,8 +126,8 @@ def _stack(
             env_file=env_files,
             profiles=profiles,
             build=build,
-        ):
-            yield
+        ) as compose:
+            yield compose
 
 
 # ============================================================================
@@ -188,35 +193,56 @@ def collector(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, P
 def gateway(tmp_path_factory: pytest.TempPathFactory) -> Iterator[GatewayStack]:
     """Build and start the gateway stack over TLS and yield its URL and a signed token.
 
-    The configuration directory holds a self-signed certificate, its key and a policy list; the
-    stub provider binds every interface and advertises ``host.docker.internal`` so the container
-    fetches its discovery document and key set through the host gateway.
+    The configuration directory sits in the system temporary directory with mode 0755, so the
+    container's user 10001 can traverse it on a host whose pytest basetemp is private. It holds
+    a self-signed certificate, its key and a policy list; the stub provider binds every interface
+    and advertises ``host.docker.internal`` so the container fetches its discovery document and
+    key set through the host gateway.
     """
-    config = tmp_path_factory.mktemp("gateway")
+    config = Path(tempfile.mkdtemp(prefix="di-effect-gateway-"))
     config.chmod(0o755)
-    cert, _key_path = _self_signed(config)
-    (config / "cert.pem").chmod(0o644)
-    (config / "key.pem").chmod(0o644)
-    (config / "policy.json").write_text(json.dumps(_policy().to_payload()), encoding="utf-8")
-    private, jwk = _key("key-1")
-    provider = _Provider(host="0.0.0.0", advertised_host="host.docker.internal")  # noqa: S104
-    provider.keys = [jwk]
     try:
-        values = _free_ports([GATEWAY_PORT])
-        values[GATEWAY_CONFIG] = str(config)
-        values[GATEWAY_ISSUER] = provider.base
-        values[GATEWAY_AUDIENCE] = AUDIENCE
-        with _stack(GATEWAY_COMPOSE, values, tmp_path_factory.mktemp("compose"), build=True):
-            url = f"https://127.0.0.1:{values[GATEWAY_PORT]}"
-            _wait_for_https(url, Path(cert), GATEWAY_READY_S)
-            bearer = "Bearer " + _token(private, "key-1", provider.base)
-            yield GatewayStack(url=url, bearer=bearer, certificate=Path(cert))
+        cert, _key_path = _self_signed(config)
+        (config / "policy.json").write_text(json.dumps(_policy().to_payload()), encoding="utf-8")
+        (config / "policy.json").chmod(0o644)
+        private, jwk = _key("key-1")
+        provider = _Provider(host="0.0.0.0", advertised_host="host.docker.internal")  # noqa: S104
+        provider.keys = [jwk]
+        try:
+            values = _free_ports([GATEWAY_PORT])
+            values[GATEWAY_CONFIG] = str(config)
+            values[GATEWAY_ISSUER] = provider.base
+            values[GATEWAY_AUDIENCE] = AUDIENCE
+            with _stack(
+                GATEWAY_COMPOSE, values, tmp_path_factory.mktemp("compose"), build=True
+            ) as compose:
+                url = f"https://127.0.0.1:{values[GATEWAY_PORT]}"
+                _wait_for_https(url, cert, GATEWAY_READY_S)
+                info = compose.get_container("gateway").get_container_info()
+                assert info is not None
+                assert info.Config is not None
+                assert info.HostConfig is not None
+                bindings = (info.HostConfig.PortBindings or {}).get("8443/tcp") or []
+                bearer = "Bearer " + _token(private, "key-1", provider.base)
+                yield GatewayStack(
+                    url=url,
+                    bearer=bearer,
+                    certificate=cert,
+                    user=info.Config.User or "",
+                    entrypoint=tuple(info.Config.Entrypoint or ()),
+                    published_host_ips=tuple(binding.HostIp or "" for binding in bindings),
+                )
+        finally:
+            provider.close()
     finally:
-        provider.close()
+        shutil.rmtree(config, ignore_errors=True)
 
 
-def _self_signed(tmp_path: Path) -> tuple[str, str]:
-    """Write a self-signed certificate for 127.0.0.1 and its key into ``tmp_path``."""
+def _self_signed(tmp_path: Path) -> tuple[Path, Path]:
+    """Write a self-signed certificate for 127.0.0.1 and its key into ``tmp_path``.
+
+    Both files get mode 0644 because the container's user 10001 reads them through the mount.
+    """
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
     now = dt.datetime.now(dt.UTC)
@@ -246,7 +272,9 @@ def _self_signed(tmp_path: Path) -> tuple[str, str]:
             serialization.NoEncryption(),
         )
     )
-    return str(cert_path), str(key_path)
+    cert_path.chmod(0o644)
+    key_path.chmod(0o644)
+    return cert_path, key_path
 
 
 def _wait_for_https(url: str, certificate: Path, seconds: float) -> None:

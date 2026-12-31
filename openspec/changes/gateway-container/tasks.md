@@ -29,3 +29,11 @@
 
 - [x] 5.1 Run OpenSpec validation, Ruff, Prettier, the type check and the governance tests.
       Done when all pass.
+
+## 6. Review fixes
+
+- [x] 6.1 Fix the independent review findings: put the configuration directory in the system
+      temporary directory with mode 0755 and remove it at teardown, return `Path` from the
+      certificate helper and set the file modes there, assert the non-root user, the module
+      entrypoint and the loopback-only publication in a second scenario, correct the design
+      wording, extend the dockerignore, and comment the key file mode.
