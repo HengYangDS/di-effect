@@ -1,6 +1,6 @@
 # Tools
 
-Compose files of the four local service stacks that the `services` session starts and the service
+Compose files of the five local service stacks that the `services` session starts and the service
 tests talk to, and the Dockerfile of the gateway image. Nothing else lives here.
 
 ---
@@ -18,6 +18,9 @@ tests talk to, and the Dockerfile of the gateway image. Nothing else lives here.
 - [Gateway stack](gateway/docker-compose.gateway.yml): the gateway service image built from the
   workspace by [gateway/Dockerfile](gateway/Dockerfile), serving the HTTP edge over TLS with a
   policy list file, a certificate and key and an audit database.
+- [Governance stack](governance/README.md): Zitadel v4.23.2 with its Postgres database for the
+  governance-chain acceptance; the first instance writes the administrator personal access token
+  into a mounted bootstrap directory.
 
 The integration stack's README gives its start and stop commands. The OpenMetadata and Collector
 stacks need the variables that the service tests set (see Env), and `nox -s services` starts them.
@@ -32,7 +35,10 @@ free host ports, runs `tests/services/connectors`, `tests/services/e2e` and
 `nox -s services -- tests/services/heavy` starts the integration stack with DolphinDB and runs the
 tests under that path; `nox -s services -- tests/services/openmetadata` starts the OpenMetadata
 stack and runs its tests; `nox -s services -- tests/services/gateway` builds the gateway image,
-starts the gateway stack and runs its test.
+starts the gateway stack and runs its test; `nox -s services -- tests/services/governance` starts
+the Zitadel stack and runs the governance-chain test; `nox -s services --
+tests/services/heavy/test_governance_provisions.py` starts DolphinDB and OpenMetadata and runs the
+team-provisions test against them and the OrbStack Kubernetes cluster.
 
 ---
 
@@ -49,7 +55,11 @@ starts the gateway stack and runs its test.
   `DI_EFFECT_IT_OPENMETADATA_DB_ROOT_PASSWORD`, the run's output directory for
   `DI_EFFECT_IT_COLLECTOR_OUTPUT`, and for the gateway stack the directory holding `policy.json`,
   `cert.pem` and `key.pem` for `DI_EFFECT_IT_GATEWAY_CONFIG`, the issuer URL for
-  `DI_EFFECT_IT_GATEWAY_ISSUER` and the audience for `DI_EFFECT_IT_GATEWAY_AUDIENCE`.
+  `DI_EFFECT_IT_GATEWAY_ISSUER` and the audience for `DI_EFFECT_IT_GATEWAY_AUDIENCE`. For the
+  governance stack the fixture sets a free port for `DI_EFFECT_IT_ZITADEL_PORT`, the run's
+  bootstrap directory for `DI_EFFECT_IT_ZITADEL_BOOTSTRAP`, a password generated for the run for
+  `DI_EFFECT_IT_ZITADEL_DB_PASSWORD` and the 32-character master key for
+  `DI_EFFECT_IT_ZITADEL_MASTERKEY`.
 
 ---
 
@@ -58,5 +68,7 @@ starts the gateway stack and runs its test.
 - The data lives in named volumes of each Compose project; `down --volumes` removes it. The
   gateway stack keeps its audit database in the named volume `gateway-audit`.
 - No service mounts a directory of the repository. The Collector writes only into the directory that
-  its caller mounts as `DI_EFFECT_IT_COLLECTOR_OUTPUT`.
+  its caller mounts as `DI_EFFECT_IT_COLLECTOR_OUTPUT`; the governance stack writes the
+  administrator token into the directory that its caller mounts as
+  `DI_EFFECT_IT_ZITADEL_BOOTSTRAP`.
 - Every port is published on `127.0.0.1` only.

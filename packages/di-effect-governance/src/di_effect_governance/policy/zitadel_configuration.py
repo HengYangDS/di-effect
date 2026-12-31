@@ -216,6 +216,9 @@ def _search(
     client: httpx.Client, step: str, path: str, body: dict[str, object], key: str
 ) -> list[object]:
     found = _answer(client.post(path, json=body), step).get(key)
+    if found is None:
+        # Zitadel's proto3 JSON omits an empty repeated field.
+        return []
     if not isinstance(found, list):
         raise TypeError(f"Zitadel {step} answered no {key} list")
     return found

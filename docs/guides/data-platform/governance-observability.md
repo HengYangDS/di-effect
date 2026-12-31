@@ -303,6 +303,19 @@ service test in `tests/services/gateway` builds and starts the stack with a self
 certificate and a stub provider and requests the published HTTPS port; run it as
 `nox -s services -- tests/services/gateway`.
 
+The chain is accepted end to end on one host (DR-0109). `tools/governance/docker-compose.zitadel.yml`
+runs Zitadel v4.23.2 with its Postgres database on loopback and writes the administrator
+personal access token into the mounted bootstrap directory.
+`tests/services/governance/test_governance_chain.py` applies the configuration with
+`apply_zitadel_configuration`, serves the claims webhook with `verify_action_signature`, creates
+a machine user with the kind metadata, obtains its access token, runs the gateway service over
+HTTPS with two workers and an audit database, checks `/tables`, `/read` and a request without a
+token, and reads the allow and deny rows back with `AuditStore.find`.
+`tests/services/heavy/test_governance_provisions.py` applies the DolphinDB groups and
+OpenMetadata teams projected from one policy list in one test and the Kubernetes namespaces in
+another, and applies each again; run them as `nox -s services -- tests/services/governance` and
+`nox -s services -- tests/services/heavy/test_governance_provisions.py`.
+
 `di_effect_governance.policy.gateway_http.edge.GatewayEdge` is the stdlib WSGI edge that calls the
 verifier and the read gateway. A request carries `Authorization: Bearer <token>`; the edge
 builds a `TokenVerifier` from its issuer, audience, algorithms, leeway and claim contract with

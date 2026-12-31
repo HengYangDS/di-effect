@@ -242,3 +242,45 @@ def test_an_unexpected_answer_raises_runtime_error() -> None:
     client, _ = _client(failing)
     with pytest.raises(RuntimeError, match="organization search answered 500"):
         apply_zitadel_configuration(client, **_declaration())
+
+
+def test_a_search_that_omits_its_result_list_finds_nothing() -> None:
+    """Zitadel omits an empty repeated field, so a missing list means no match."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path == "/admin/v1/orgs/_search":
+            return httpx.Response(200, json={"details": {"totalResult": "0"}})
+        if path == "/management/v1/orgs":
+            return httpx.Response(200, json={"id": "o-1"})
+        if path == "/management/v1/projects/_search":
+            return httpx.Response(200, json={})
+        if path == "/management/v1/projects":
+            return httpx.Response(200, json={"id": PROJECT_ID})
+        if path == f"/management/v1/projects/{PROJECT_ID}/apps/_search":
+            return httpx.Response(200, json={"result": None})
+        if path == f"/management/v1/projects/{PROJECT_ID}/apps/oidc":
+            return httpx.Response(200, json={"appId": "a-1"})
+        if path == "/v2/actions/targets/search":
+            return httpx.Response(200, json={"details": {"totalResult": "0"}})
+        if path == "/v2/actions/targets":
+            return httpx.Response(200, json={"id": TARGET_ID})
+        if path == "/v2/actions/executions":
+            return httpx.Response(200, json={"setDate": "2026-12-31T00:00:00Z"})
+        raise AssertionError(f"unexpected request {request.method} {path}")
+
+    client, _ = _client(handler)
+    result = apply_zitadel_configuration(
+        client,
+        organizations=("team-a",),
+        project="di-effect",
+        app=ZitadelApp(name="di-effect-gateway", redirect_uris=("https://gw.test/callback",)),
+        target=ZitadelTarget(name="di-effect-claims", endpoint="https://claims.test/webhook"),
+        execution=ZitadelExecution(function="preaccesstoken", target="di-effect-claims"),
+    )
+    assert result.created == (
+        "organization:team-a",
+        "project:di-effect",
+        "app:di-effect-gateway",
+        "target:di-effect-claims",
+    )

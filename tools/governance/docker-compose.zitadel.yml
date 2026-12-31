@@ -1,0 +1,54 @@
+name: di-effect-zitadel
+
+# Zitadel v4.23.2 with its Postgres database for the governance-chain acceptance. The first
+# instance writes the administrator personal access token into the directory named by
+# DI_EFFECT_IT_ZITADEL_BOOTSTRAP, which must be writable by the container. The HTTP port is
+# published on loopback only, and the external port equals the published host port so the
+# issuer is http://localhost:<port>. host.docker.internal reaches the host gateway so Zitadel
+# can call the claims webhook that the test serves.
+
+services:
+  zitadel-db:
+    image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+    environment:
+      POSTGRES_PASSWORD: ${DI_EFFECT_IT_ZITADEL_DB_PASSWORD}
+      POSTGRES_DB: zitadel
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d zitadel"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  zitadel:
+    image: ghcr.io/zitadel/zitadel:v4.23.2@sha256:4faf6b9c782592d2292f608baa730b9f93d24bba0104d0eb77475e7f6be95323
+    command:
+      - start-from-init
+      - --masterkey
+      - ${DI_EFFECT_IT_ZITADEL_MASTERKEY}
+      - --tlsMode
+      - disabled
+    depends_on:
+      zitadel-db:
+        condition: service_healthy
+    environment:
+      ZITADEL_PORT: "8080"
+      ZITADEL_EXTERNALDOMAIN: localhost
+      ZITADEL_EXTERNALPORT: ${DI_EFFECT_IT_ZITADEL_PORT}
+      ZITADEL_EXTERNALSECURE: "false"
+      ZITADEL_TLS_ENABLED: "false"
+      ZITADEL_DATABASE_POSTGRES_DSN: postgresql://postgres:${DI_EFFECT_IT_ZITADEL_DB_PASSWORD}@zitadel-db:5432/zitadel?sslmode=disable
+      ZITADEL_MASTERKEY: ${DI_EFFECT_IT_ZITADEL_MASTERKEY}
+      ZITADEL_HTTPCLIENT_DENYLIST: blocked.invalid
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: "Password1!"
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORDCHANGEREQUIRED: "false"
+      ZITADEL_FIRSTINSTANCE_PATPATH: /zitadel/bootstrap/admin.pat
+      ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_USERNAME: e2e-admin
+      ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_NAME: E2E Admin
+      ZITADEL_FIRSTINSTANCE_ORG_MACHINE_PAT_EXPIRATIONDATE: "2099-01-01T00:00:00Z"
+      ZITADEL_FIRSTINSTANCE_TRUSTEDDOMAINS: host.docker.internal
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - 127.0.0.1:${DI_EFFECT_IT_ZITADEL_PORT}:8080
+    volumes:
+      - ${DI_EFFECT_IT_ZITADEL_BOOTSTRAP}:/zitadel/bootstrap

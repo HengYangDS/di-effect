@@ -58,7 +58,10 @@ Run one session with `uv run --frozen python -m nox -s <session>`.
   `nox -s services -- tests/services/openmetadata` starts the OpenMetadata stack under
   `tools/openmetadata` and runs the catalog and lineage tests.
   `nox -s services -- tests/services/gateway` builds the gateway image from `tools/gateway` and
-  runs the gateway container test.
+  runs the gateway container test. `nox -s services -- tests/services/governance` starts the
+  Zitadel stack under `tools/governance` and runs the governance-chain test, and
+  `nox -s services -- tests/services/heavy/test_governance_provisions.py` runs the team-provisions
+  test against DolphinDB, OpenMetadata and the OrbStack Kubernetes cluster.
 - The settings of each tool are under `.config/checks/<tool>/`.
 
 `mise run check` leaves out `types`, `audit`, `coverage`, `services` and `ducklake`. Run them before
