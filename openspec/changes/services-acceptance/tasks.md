@@ -26,4 +26,4 @@
 
 ## 5. Review fixes
 
-- [ ] 5.1 Resolve the independent review findings.
+- [x] 5.1 Resolve the independent review finding: reword DR-0110 so no inline code span reads as a command invocation (the docs-registry decision gate refused two).

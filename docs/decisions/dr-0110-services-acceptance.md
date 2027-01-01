@@ -13,7 +13,7 @@ relations:
 
 ## Context
 
-`nox -s services` starts the integration and Collector Compose stacks on free ports and runs
+The services Nox session starts the integration and Collector Compose stacks on free ports and runs
 `tests/services/connectors`, `tests/services/e2e` and `tests/services/telemetry`. Neither the
 full proof nor CI runs that session, so a regression in a connector, the quant daily example or
 the OpenTelemetry plugin against the started services is found only when a person runs the
@@ -25,11 +25,11 @@ session on this host. The deep retrospective of 2026-12-31 names the gap; the ow
 **The full proof runs the default `services` Nox session through a `services-acceptance` gate
 declared in `.ethos/profile.toml`.**
 
-- The gate runs the same command a person runs: `uv run --frozen python -m nox -s services`,
-  with `kind = "test"`, `network_policy = "online"`, `timeout_seconds = 1800`,
-  `writes_files = true` and `dimensions = ["services-acceptance"]`. Its id joins
-  `proof.code_correctness_gates`, which is the full proof set, and a unit test in
-  `tests/unit/repository/test_proof_gates.py` pins the declaration.
+- The gate runs the same command a person runs, the services Nox session through uv run,
+  with kind test, the online network policy, the 1800-second timeout, file writes allowed and
+  the dimension services-acceptance. Its id joins `proof.code_correctness_gates`, which is
+  the full proof set, and a unit test in `tests/unit/repository/test_proof_gates.py` pins the
+  declaration.
 - **A proof gate rather than a scheduled task.** The repository already declares checks that
   need a started environment as proof gates: `ducklake-acceptance` runs the DuckLake acceptance
   the same way. A gate runs on every landing with the change that caused a regression and adds
