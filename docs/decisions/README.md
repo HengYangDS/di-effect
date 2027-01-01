@@ -123,5 +123,6 @@ See also: the Docs Registry contract at `docs/governance/docs-registry.md`, whic
 | [DR-0107: The Gateway Service Terminates TLS with a Certificate and Key](dr-0107-gateway-tls.md)                                                                                  | Accepted, updated by DR-0108                                     | 2026-12-31 |
 | [DR-0108: The Gateway Service Runs as a Container Image and Compose Stack Built from the Workspace](dr-0108-gateway-container.md)                                                 | Accepted                                                         | 2026-12-31 |
 | [DR-0109: The Governance Chain Is Accepted End to End on One Host](dr-0109-governance-chain-e2e.md)                                                                               | Accepted                                                         | 2026-12-31 |
+| [DR-0110: The Full Proof Runs the Service Tests](dr-0110-services-acceptance.md)                                                                                                  | Accepted                                                         | 2027-01-01 |
 
 Accepted: in force. Superseded: a later record replaced it whole. Deprecated: no longer in force, with no successor. Rejected: a ruling not to adopt, in force. A record that updates another replaces or adds to a marked part of it.
