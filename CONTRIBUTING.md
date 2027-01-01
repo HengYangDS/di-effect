@@ -54,8 +54,8 @@ Run one session with `uv run --frozen python -m nox -s <session>`.
   group installs.
 - `services` needs a Docker daemon. It starts the Compose stacks under `tools/integration` and
   `tools/observability` on free ports, runs `tests/services/connectors`, `tests/services/e2e` and
-  `tests/services/telemetry`, and removes the stacks. The full proof runs this session over its
-  default paths through the `services-acceptance` gate (DR-0110).
+  `tests/services/telemetry`, and removes the stacks. The service tests run by hand and in the
+  weekly scheduled check on this host (DR-0111); the proof does not run them.
   `nox -s services -- tests/services/openmetadata` starts the OpenMetadata stack under
   `tools/openmetadata` and runs the catalog and lineage tests.
   `nox -s services -- tests/services/gateway` builds the gateway image from `tools/gateway` and

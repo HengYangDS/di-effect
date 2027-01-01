@@ -3,13 +3,17 @@ subject: di-effect:decision:services-acceptance
 role: decision
 state: canonical
 decision_id: DR-0110
-decision_status: accepted
+decision_status: superseded
 date: 2027-01-01
 relations:
   current_owner: ../../openspec/specs/repository-checks/spec.md
+  superseded_by: DR-0111
 ---
 
 # DR-0110: The Full Proof Runs the Service Tests
+
+> Superseded by [DR-0111](dr-0111-services-acceptance-host.md) on 2027-01-01. This record no
+> longer governs.
 
 ## Context
 

@@ -37,12 +37,3 @@ def test_the_proof_runs_exactly_the_gates_it_declares() -> None:
     # ETHOS runs the full proof over exactly the gates its policy names, so a gate declared in the
     # profile but missing from that list is never run; this repository's policy names them all.
     assert declared == full
-
-
-def test_the_proof_runs_the_service_tests() -> None:
-    gates = {gate["id"]: gate for gate in _proof()["gates"]}
-    gate = gates["services-acceptance"]
-    assert gate["command"] == ["uv", "run", "--frozen", "python", "-m", "nox", "-s", "services"]
-    assert gate["network_policy"] == "online"
-    assert gate["timeout_seconds"] == 1800
-    assert "services-acceptance" in _proof()["code_correctness_gates"]

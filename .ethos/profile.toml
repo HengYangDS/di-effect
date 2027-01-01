@@ -15,7 +15,6 @@ code_correctness_gates = [
   "dependency-declarations",
   "dependency-audit",
   "ducklake-acceptance",
-  "services-acceptance",
   "source-integrity",
   "behavior",
 ]
@@ -131,21 +130,6 @@ kind = "test"
 command = ["uv", "run", "--frozen", "python", "-m", "nox", "-s", "ducklake"]
 asset_classes = ["python-code", "tests"]
 dimensions = ["ducklake-acceptance"]
-evidence_class = "proof"
-trust_bearing = true
-writes_files = true
-timeout_seconds = 1800
-network_policy = "online"
-
-# The service tests run against the Compose stacks they start on free ports and remove them;
-# the session needs a running Docker daemon. Its default paths are the connectors, the quant
-# daily example and the OpenTelemetry plugin; the opt-in paths stay manual.
-[[proof.gates]]
-id = "services-acceptance"
-kind = "test"
-command = ["uv", "run", "--frozen", "python", "-m", "nox", "-s", "services"]
-asset_classes = ["python-code", "tests"]
-dimensions = ["services-acceptance"]
 evidence_class = "proof"
 trust_bearing = true
 writes_files = true

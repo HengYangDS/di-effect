@@ -31,9 +31,9 @@ stacks need the variables that the service tests set (see Env), and `nox -s serv
 
 `nox -s services` needs a Docker daemon. It starts each stack as a Compose project of its own on
 free host ports, runs `tests/services/connectors`, `tests/services/e2e` and
-`tests/services/telemetry` against them and removes the projects afterwards. The full proof runs
-this session over those default paths through the `services-acceptance` gate (DR-0110); the
-paths named below stay manual.
+`tests/services/telemetry` against them and removes the projects afterwards. The service tests
+run by hand and in the weekly scheduled check on this host (DR-0111); the proof does not run them,
+and the paths named below stay manual.
 `nox -s services -- tests/services/heavy` starts the integration stack with DolphinDB and runs the
 tests under that path; `nox -s services -- tests/services/openmetadata` starts the OpenMetadata
 stack and runs its tests; `nox -s services -- tests/services/gateway` builds the gateway image,
