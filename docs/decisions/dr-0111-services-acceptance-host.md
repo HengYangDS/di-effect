@@ -39,7 +39,7 @@ tests in the weekly scheduled task `services-tests-weekly`.**
   not. The owner created it on 2027-01-01 with the approval 「按照你的建议」 for wiring the
   service tests into a periodic check or the proof.
 - The service tests remain runnable by hand through the services Nox session; the opt-in paths stay
-manual.
+  manual.
 
 ## Alternatives Rejected
 
