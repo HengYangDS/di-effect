@@ -15,3 +15,7 @@
 ## 4. Checks
 
 - [x] 4.1 Run OpenSpec validation, Ruff, Prettier, the type check and the repository unit tests. Done when all pass.
+
+## 5. Review fixes
+
+- [x] 5.1 Resolve the independent review findings: repeat the superseded banner under each DR-0110 section heading, and give the REMOVED delta its Reason and Migration lines.

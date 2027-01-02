@@ -17,6 +17,9 @@ relations:
 
 ## Context
 
+> Superseded by [DR-0111](dr-0111-services-acceptance-host.md) on 2027-01-01. This record no
+> longer governs.
+
 The services Nox session starts the integration and Collector Compose stacks on free ports and runs
 `tests/services/connectors`, `tests/services/e2e` and `tests/services/telemetry`. Neither the
 full proof nor CI runs that session, so a regression in a connector, the quant daily example or
@@ -25,6 +28,9 @@ session on this host. The deep retrospective of 2026-12-31 names the gap; the ow
 2027-01-01 to wire the service tests into a check.
 
 ## Decision
+
+> Superseded by [DR-0111](dr-0111-services-acceptance-host.md) on 2027-01-01. This record no
+> longer governs.
 
 **The full proof runs the default `services` Nox session through a `services-acceptance` gate
 declared in `.ethos/profile.toml`.**
@@ -46,6 +52,9 @@ declared in `.ethos/profile.toml`.**
 
 ## Alternatives Rejected
 
+> Superseded by [DR-0111](dr-0111-services-acceptance-host.md) on 2027-01-01. This record no
+> longer governs.
+
 - **A scheduled task running the service tests.** It adds an entity with its own schedule,
   notification and failure path, and a change that breaks a service test could land before the
   next run; the proof already runs on every landing.
@@ -58,6 +67,9 @@ declared in `.ethos/profile.toml`.**
 
 ## Consequences and Boundary
 
+> Superseded by [DR-0111](dr-0111-services-acceptance-host.md) on 2027-01-01. This record no
+> longer governs.
+
 The Change `services-acceptance` adds the gate declaration, its unit test, the
 `repository-checks` requirement and the notes in CONTRIBUTING and the tools README. The proof
 now needs a running Docker daemon on the proof host, and a gate that cannot start the stacks
@@ -65,6 +77,9 @@ fails rather than skips. Out of scope and unproved: the opt-in service test path
 tests in CI, and a scheduled run.
 
 ## Evidence and Revisit
+
+> Superseded by [DR-0111](dr-0111-services-acceptance-host.md) on 2027-01-01. This record no
+> longer governs.
 
 The retrospective of 2026-12-31 records that `tests/services` runs only locally; the
 `services` Nox session and its default paths are documented in CONTRIBUTING and
