@@ -94,6 +94,11 @@ it. ETHOS takes the names from the last commit: `ethos lane format --apply` and
 Change the parameters, then run `ethos lane project`: it previews the regenerated file as a patch,
 and its `--apply` form writes it. `ethos lane project --check` reports drift.
 
+The CI workflow runs the full proof on both its runners, `ubuntu-24.04-arm` and `macos-latest`.
+ETHOS gives a proof gate no host condition, so a gate declared in `.ethos/profile.toml` must be
+satisfiable on both runners; a gate that needs a host service such as a running Docker daemon
+fails the CI of a runner without it (DR-0111).
+
 ## Conventions
 
 The code follows twelve conventions. Each entry says what the code does and what checks it. The word
