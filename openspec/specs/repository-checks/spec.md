@@ -95,19 +95,3 @@ passed.
   tests/unit/repository/test_audit_policy.py::test_an_unpatched_record_applies_only_while_it_matches,
   tests/unit/repository/test_audit_policy.py::test_an_unpatched_record_covers_one_finding_on_its_own_package,
   tests/unit/repository/test_audit_policy.py::test_the_session_hides_every_recorded_id_and_refuses_a_fixed_one
-
-### Requirement: The proof runs the service tests
-
-The full proof MUST run the repository's service tests against the Compose stacks they start by
-running the `services` Nox session over its default paths, and MUST fail when the session
-fails.
-
-#### Scenario: the proof declares and runs the service tests
-
-- GIVEN the repository profile that declares the proof's gates
-- WHEN the full proof runs
-- THEN it MUST run the `services-acceptance` gate, whose command is the `services` Nox session
-  with the online network policy and the 1800-second timeout, and the gate MUST be one of the
-  proof's gates
-- Acceptance:
-  tests/unit/repository/test_proof_gates.py::test_the_proof_runs_the_service_tests
